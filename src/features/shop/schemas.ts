@@ -2,6 +2,7 @@ import { z } from 'zod'
 import type { ShopRules } from '../../lib/pricing'
 import { SizeUnitSchema, dbAmount } from '../../lib/measure'
 import { dbMoney, dbMoneyNullable } from '../../lib/zodMoney'
+import { ThemeSchema } from '../../lib/shopTheme'
 import { DELIVERY_MODES, NUTRITION_KEYS, PublishChecklistItems } from '../storefront/contract'
 
 /** The owner's own `shops` row (row-level security shows only theirs). */
@@ -25,11 +26,13 @@ export const ShopSchema = z.object({
   lead_time_hours: z.number().int(),
   pay_upi: z.boolean(),
   pay_cod: z.boolean(),
+  /** The shop's own look; null = the standard look. */
+  theme: ThemeSchema.nullish().transform((v) => v ?? null),
 })
 export type Shop = z.infer<typeof ShopSchema>
 
 export const SHOP_COLUMNS =
-  'slug, tagline, banner_text, city, fssai_no, delivery_note, closed_message, whatsapp, logo_path, is_published, ever_published, accepts_orders, delivery_mode, delivery_fee, min_order, free_delivery_above, lead_time_hours, pay_upi, pay_cod'
+  'slug, tagline, banner_text, city, fssai_no, delivery_note, closed_message, whatsapp, logo_path, is_published, ever_published, accepts_orders, delivery_mode, delivery_fee, min_order, free_delivery_above, lead_time_hours, pay_upi, pay_cod, theme'
 
 export const shopRules = (s: Shop): ShopRules => ({
   deliveryFee: s.delivery_fee,

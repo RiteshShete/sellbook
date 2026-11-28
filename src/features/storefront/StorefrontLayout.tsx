@@ -1,7 +1,8 @@
 import { ShoppingBag, User } from 'lucide-react'
 import { Suspense, useEffect, type ReactNode } from 'react'
 import { Link, Outlet, useParams } from 'react-router-dom'
-import { fontsHref, themeStyle, type Theme } from '../../lib/shopTheme'
+import { themeStyle, type Theme } from '../../lib/shopTheme'
+import { useShopFonts } from '../../lib/useShopFonts'
 import { RESERVED_SLUGS } from '../../lib/slug'
 import { Skeleton } from '../../components/ui'
 import { rememberShop } from '../auth/lastShop'
@@ -63,22 +64,12 @@ function StoreHeader({ slug }: { slug: string }) {
 }
 
 /**
- * The shop's own look, beyond the colour variables on the wrapper: the fonts it chose (one Google Fonts stylesheet, only
- * when a chosen font is not already in the app) and the page background behind and around it (overscroll, the browser's
- * form controls). All of it is put back when the customer leaves the shop.
+ * The shop's own look, beyond the colour variables on the wrapper: the fonts it chose (see useShopFonts) and the page
+ * background behind and around it (overscroll, the browser's form controls). All of it is put back when the customer
+ * leaves the shop.
  */
 function useShopLook(theme: Theme | undefined) {
-  useEffect(() => {
-    const href = theme ? fontsHref(theme.fonts) : null
-    if (!href) return
-    const link = document.createElement('link')
-    link.rel = 'stylesheet'
-    link.href = href
-    link.referrerPolicy = 'no-referrer'
-    document.head.appendChild(link)
-    return () => link.remove()
-  }, [theme])
-
+  useShopFonts(theme?.fonts)
   useEffect(() => {
     if (!theme) return
     const { documentElement: html, body } = document

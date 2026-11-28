@@ -8,6 +8,7 @@ import { PublishPanel } from './components/PublishPanel'
 import { SetupChecklist } from './components/SetupChecklist'
 import { ShareCard } from './components/ShareCard'
 import { ShopProfileForm } from './components/ShopProfileForm'
+import { ThemeForm } from './components/ThemeForm'
 import { useShop } from './hooks/useShop'
 
 /** Shop > Online shop: the set-up checklist, whether the shop is live, its link, and how it looks to customers. */
@@ -53,7 +54,9 @@ export function OnlineShopBody() {
       <PublishPanel shop={shop.data} />
       <ShareCard shop={shop.data} />
       {/* key: a fresh form after every save, so it always shows what the server holds */}
-      <ShopProfileForm key={shop.dataUpdatedAt} shop={shop.data} />
+      {/* Two different keys: siblings that share a key can be drawn twice after a refresh. */}
+      <ShopProfileForm key={`profile-${shop.dataUpdatedAt}`} shop={shop.data} />
+      <ThemeForm key={`look-${shop.dataUpdatedAt}`} shop={shop.data} />
       <Link to="/pricing" className="min-h-11 font-medium underline underline-offset-4">
         Prices, offers and delivery
       </Link>
