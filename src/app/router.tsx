@@ -97,10 +97,8 @@ const routes: RouteObject[] = [
         path: 'orders/:id/edit',
         lazy: writePage(() => import('../features/orders/OrderPages'), 'OrderEditPage', 'Edit order'),
       },
-      {
-        path: 'delivery',
-        lazy: lazyPage(() => import('../features/delivery/DeliveryPage'), 'DeliveryPage'),
-      },
+      // Old address of the hand-over list: it is the Ready filter of Orders now.
+      { path: 'delivery', element: <Navigate to="/orders?tab=ready" replace /> },
       {
         path: 'analytics',
         lazy: lazyPage(() => import('../features/analytics/MoneyPage'), 'MoneyPage'),

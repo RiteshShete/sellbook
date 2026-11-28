@@ -22,7 +22,7 @@ describe('HomeOverview', () => {
     expect(screen.queryByText('To make')).toBeNull()
     const prepare = screen.getByRole('link', { name: /To prepare/ })
     expect(prepare.getAttribute('href')).toBe('/?view=prep')
-    expect(screen.getByRole('link', { name: /To deliver/ }).getAttribute('href')).toBe('/delivery')
+    expect(screen.getByRole('link', { name: /To deliver/ }).getAttribute('href')).toBe('/orders?tab=ready')
     expect(screen.getByRole('link', { name: /Unpaid/ }).getAttribute('href')).toBe('/analytics')
   })
 

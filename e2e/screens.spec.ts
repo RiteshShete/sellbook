@@ -21,7 +21,7 @@ const orderId = ORDERS[0]?.id ?? ''
 const SCREENS: Screen[] = [
   { name: '01-home', path: '/' },
   { name: '02-home-to-prepare', path: '/?view=prep' },
-  { name: '03-delivery', path: '/delivery' },
+  { name: '03-orders-ready', path: '/orders?tab=ready' },
   { name: '04-products', path: '/catalog' },
   { name: '05-products-categories', path: '/catalog', categories: true, afterOnly: true },
   { name: '06-categories-manager', path: '/catalog/categories', categories: true, afterOnly: true },
@@ -64,6 +64,7 @@ const SCREENS: Screen[] = [
   { name: '18-activity-products', path: '/activity?tab=product', afterOnly: true },
   { name: '19-money-pending', path: '/analytics', afterOnly: true },
   { name: '20-money-reports', path: '/analytics?view=reports', afterOnly: true },
+  { name: '22-orders', path: '/orders', afterOnly: true },
   {
     name: '21-account-menu',
     path: '/',
@@ -140,6 +141,29 @@ test.describe(`screens (${label})`, () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Money' })).toBeVisible()
     await expect(page.getByRole('radio', { name: 'Pending' })).toBeChecked()
     expect(new URL(page.url()).pathname).toBe(`${BASE}/analytics`)
+  })
+
+  test('the old /delivery address opens Orders on the Ready filter', async ({ page }) => {
+    test.skip(label !== 'after')
+    await signIn(page)
+    await mockApi(page)
+    await page.goto(`${BASE}/delivery`)
+    await expect(page.getByRole('heading', { level: 1, name: 'Orders' })).toBeVisible()
+    await expect(page.getByRole('radio', { name: 'Ready' })).toBeChecked()
+    expect(new URL(page.url()).search).toBe('?tab=ready')
+  })
+
+  test('the bottom bar has Today, Orders, New order, Money and Products; New order opens the order form', async ({ page }) => {
+    test.skip(label !== 'after')
+    await signIn(page)
+    await mockApi(page, { categories: TEST_CATEGORIES })
+    await page.goto(`${BASE}/`)
+    const bar = page.getByRole('navigation', { name: 'Main' })
+    for (const name of ['Today', 'Orders', 'New order', 'Money', 'Products']) {
+      await expect(bar.getByRole('link', { name: new RegExp(name) })).toBeVisible()
+    }
+    await bar.getByRole('link', { name: 'New order' }).click()
+    await expect(page).toHaveURL(/\/orders\/new$/)
   })
 
   test('a deep link and a refresh both work under the base path', async ({ page }) => {
