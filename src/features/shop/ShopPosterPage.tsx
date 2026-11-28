@@ -16,7 +16,7 @@ export function ShopPosterPage() {
   const qr = useQuery({ queryKey: ['shopPosterQr', link], queryFn: () => upiQrDataUrl(link), enabled: link !== '' })
 
   return (
-    <Page title="QR poster" back="/more/shop">
+    <Page title="QR poster" back="/catalog?view=shop">
       {shop.isPending || qr.isPending ? (
         <Skeleton className="h-96 w-full" />
       ) : shop.isError || qr.isError ? (

@@ -65,6 +65,7 @@ const SCREENS: Screen[] = [
   { name: '19-money-pending', path: '/analytics', afterOnly: true },
   { name: '20-money-reports', path: '/analytics?view=reports', afterOnly: true },
   { name: '22-orders', path: '/orders', afterOnly: true },
+  { name: '23-shop-online', path: '/catalog?view=shop', afterOnly: true },
   {
     name: '21-account-menu',
     path: '/',
@@ -143,6 +144,16 @@ test.describe(`screens (${label})`, () => {
     expect(new URL(page.url()).pathname).toBe(`${BASE}/analytics`)
   })
 
+  test('the old /more/shop address opens Shop on the Online shop view', async ({ page }) => {
+    test.skip(label !== 'after')
+    await signIn(page)
+    await mockApi(page)
+    await page.goto(`${BASE}/more/shop`)
+    await expect(page.getByRole('heading', { level: 1, name: 'Shop' })).toBeVisible()
+    await expect(page.getByRole('radio', { name: 'Online shop' })).toBeChecked()
+    await expect(page.getByRole('heading', { name: 'Set up your shop' })).toBeVisible()
+  })
+
   test('the old /delivery address opens Orders on the Ready filter', async ({ page }) => {
     test.skip(label !== 'after')
     await signIn(page)
@@ -153,13 +164,13 @@ test.describe(`screens (${label})`, () => {
     expect(new URL(page.url()).search).toBe('?tab=ready')
   })
 
-  test('the bottom bar has Today, Orders, New order, Money and Products; New order opens the order form', async ({ page }) => {
+  test('the bottom bar has Today, Orders, New order, Money and Shop; New order opens the order form', async ({ page }) => {
     test.skip(label !== 'after')
     await signIn(page)
     await mockApi(page, { categories: TEST_CATEGORIES })
     await page.goto(`${BASE}/`)
     const bar = page.getByRole('navigation', { name: 'Main' })
-    for (const name of ['Today', 'Orders', 'New order', 'Money', 'Products']) {
+    for (const name of ['Today', 'Orders', 'New order', 'Money', 'Shop']) {
       await expect(bar.getByRole('link', { name: new RegExp(name) })).toBeVisible()
     }
     await bar.getByRole('link', { name: 'New order' }).click()
@@ -171,9 +182,9 @@ test.describe(`screens (${label})`, () => {
     await signIn(page)
     await mockApi(page)
     await page.goto(`${BASE}/catalog`)
-    await expect(page.getByRole('heading', { level: 1, name: 'Products' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Shop' })).toBeVisible()
     await page.reload()
-    await expect(page.getByRole('heading', { level: 1, name: 'Products' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Shop' })).toBeVisible()
     await page.goto(`${BASE}/more`)
     await expect(page.getByText(/Version /)).toBeVisible()
   })

@@ -5,9 +5,9 @@ describe('activeTab', () => {
   it('puts the main screens under their tab', () => {
     expect(activeTab('/')).toBe('today')
     expect(activeTab('/analytics')).toBe('money')
-    expect(activeTab('/catalog')).toBe('products')
-    expect(activeTab('/catalog/categories')).toBe('products')
-    expect(activeTab('/catalog/00000000-0000-4000-8000-000000000102')).toBe('products')
+    expect(activeTab('/catalog')).toBe('shop')
+    expect(activeTab('/catalog/categories')).toBe('shop')
+    expect(activeTab('/catalog/00000000-0000-4000-8000-000000000102')).toBe('shop')
   })
 
   it('keeps every order screen under Orders', () => {

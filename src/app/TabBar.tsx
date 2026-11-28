@@ -1,4 +1,4 @@
-import { ChartBar, House, ListChecks, Package, type Icon } from '@phosphor-icons/react'
+import { ChartBar, House, ListChecks, Storefront, type Icon } from '@phosphor-icons/react'
 import { Plus } from 'lucide-react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { useCanWrite } from '../features/plan/hooks/usePlan'
@@ -24,7 +24,7 @@ function useTabs(): Tab[] {
     { id: 'today', to: '/', label: 'Today', Icon: House, count: waiting > 0 ? waiting : fresh.data?.length },
     { id: 'orders', to: '/orders', label: 'Orders', Icon: ListChecks, count: ready.data?.length },
     { id: 'money', to: '/analytics', label: 'Money', Icon: ChartBar },
-    { id: 'products', to: '/catalog', label: 'Products', Icon: Package },
+    { id: 'shop', to: '/catalog', label: 'Shop', Icon: Storefront },
   ]
 }
 

@@ -142,10 +142,8 @@ const routes: RouteObject[] = [
         path: 'pricing',
         lazy: writePage(() => import('../features/shop/PricingOffersPage'), 'PricingOffersPage', 'Prices & offers'),
       },
-      {
-        path: 'more/shop',
-        lazy: writePage(() => import('../features/shop/ShopProfilePage'), 'ShopProfilePage', 'Online shop'),
-      },
+      // Old address of the online shop screen: it is the Online shop view of Shop now.
+      { path: 'more/shop', element: <Navigate to="/catalog?view=shop" replace /> },
       {
         path: 'more/shop/poster',
         lazy: lazyPage(() => import('../features/shop/ShopPosterPage'), 'ShopPosterPage'),

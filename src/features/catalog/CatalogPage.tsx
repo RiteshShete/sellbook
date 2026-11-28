@@ -1,9 +1,10 @@
 import { FileUp, Plus, Tags, Tag } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Page } from '../../app/Page'
-import { Badge, EmptyState, ErrorState, Skeleton } from '../../components/ui'
+import { Badge, EmptyState, ErrorState, Skeleton, UnderlineTabs } from '../../components/ui'
 import { pluralize } from '../../lib/format'
 import { useCanWrite } from '../plan/hooks/usePlan'
+import { OnlineShopBody } from '../shop/OnlineShopBody'
 import { ImportEntryCards } from '../productImport/components/ImportEntryCards'
 import { ProductCard } from './components/ProductCard'
 import { SoldOutSwitch } from './components/SoldOutSwitch'
@@ -17,8 +18,17 @@ import { useProductBrowser } from './hooks/useProductBrowser'
 const addLink =
   'inline-flex min-h-11 items-center gap-1 rounded-xl border border-text bg-surface px-4 text-sm font-semibold text-text active:bg-surface-2'
 
+type View = 'products' | 'shop'
+
+const VIEWS: { value: View; label: string }[] = [
+  { value: 'products', label: 'Products' },
+  { value: 'shop', label: 'Online shop' },
+]
+
+/** Shop: what you sell (Products) and how it sells online (Online shop: set-up checklist, publish, link, look). */
 export function CatalogPage() {
-  const b = useProductBrowser()
+  const [params, setParams] = useSearchParams()
+  const view: View = params.get('view') === 'shop' ? 'shop' : 'products'
   const canWrite = useCanWrite()
 
   const addButton = (
@@ -28,7 +38,41 @@ export function CatalogPage() {
   )
 
   return (
-    <Page title="Products" action={canWrite ? addButton : undefined} menu>
+    <Page title="Shop" action={view === 'products' && canWrite ? addButton : undefined} menu>
+      <div className="flex flex-col gap-4">
+        <UnderlineTabs
+          label="Shop view"
+          options={VIEWS}
+          value={view}
+          onChange={(v) => setParams(v === 'shop' ? { view: 'shop' } : {}, { replace: true })}
+        />
+        {view === 'products' ? (
+          <ProductsBody />
+        ) : canWrite ? (
+          <OnlineShopBody />
+        ) : (
+          // The online shop screen changes things, so an ended plan sees this message instead (as the other edit screens do).
+          <EmptyState
+            title="The shop is read-only"
+            description="Your plan has ended, so the online shop cannot be changed. Your data is safe."
+            action={
+              <Link to="/plan" className="font-medium underline underline-offset-4">
+                See plans
+              </Link>
+            }
+          />
+        )}
+      </div>
+    </Page>
+  )
+}
+
+function ProductsBody() {
+  const b = useProductBrowser()
+  const canWrite = useCanWrite()
+
+  return (
+    <>
       {b.products.isPending ? (
         <div className="grid grid-cols-2 gap-3" role="status" aria-label="Loading">
           {[0, 1, 2, 3].map((i) => (
@@ -110,6 +154,6 @@ export function CatalogPage() {
           )}
         </div>
       )}
-    </Page>
+    </>
   )
 }
