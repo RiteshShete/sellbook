@@ -33,6 +33,7 @@ test('owner builds and publishes a shop', async ({ page }) => {
   await page.getByText('Chakli').first().click()
   await expect(page.getByText('In your online shop')).toBeVisible()
   await page.getByLabel('Description').fill('Crunchy, made fresh')
+  await page.getByRole('switch', { name: 'This is a food item' }).check()
   await page.getByLabel('Veg mark').selectOption('veg')
   await page.getByRole('button', { name: 'Save online details' }).click()
   await expect(page.getByText('Online details saved').first()).toBeVisible()
