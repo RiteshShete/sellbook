@@ -17,8 +17,9 @@ function gitSha(): string {
 
 /**
  * Production-only Content-Security-Policy (GitHub Pages cannot send headers, so it is a <meta> tag;
- * dev is skipped because Vite's HMR needs inline scripts). Allows only this origin and the project's
- * Supabase host; style-src keeps 'unsafe-inline' because React/Recharts set inline style attributes.
+ * dev is skipped because Vite's HMR needs inline scripts). Allows only this origin, the project's
+ * Supabase host, Cloudflare Turnstile and Google Fonts (only a shop that picks its own fonts loads them); style-src
+ * keeps 'unsafe-inline' because React/Recharts set inline style attributes.
  */
 function csp(): Plugin {
   let host = ''
@@ -40,9 +41,9 @@ function csp(): Plugin {
         "default-src 'self'",
         "script-src 'self' https://challenges.cloudflare.com",
         "frame-src https://challenges.cloudflare.com",
-        "style-src 'self' 'unsafe-inline'",
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
         `img-src 'self' data: blob: ${host}`.trim(),
-        "font-src 'self' data:",
+        "font-src 'self' data: https://fonts.gstatic.com",
         `connect-src 'self' ${host} ${ws} https://challenges.cloudflare.com`.trim(),
         "object-src 'none'",
         "base-uri 'self'",

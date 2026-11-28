@@ -32,6 +32,8 @@
   --ochre: #e8b94a;
   --mint: #a4d4c5;
   --coral: #ff6b5a;
+  /* Text on the --teal fill (the shop's add button). A shop's own look sets it to whichever of white / near-black reads better. */
+  --on-accent: #ffffff;
 
   /*
    * Semantic. The spec's #ef4444 / #22c55e / #f59e0b are too light for text on cream
@@ -137,6 +139,7 @@
   --color-ochre: var(--ochre);
   --color-mint: var(--mint);
   --color-coral: var(--coral);
+  --color-on-accent: var(--on-accent);
   --color-kpi-sales: var(--kpi-sales);
   --color-kpi-outstanding: var(--kpi-outstanding);
   --color-kpi-collected: var(--kpi-collected);
@@ -217,6 +220,36 @@ textarea {
 .font-display {
   font-weight: 500;
   letter-spacing: -0.02em;
+}
+
+/*
+ * A shop's own look (src/lib/shopTheme.ts sets the colour variables and the two font stacks on this wrapper, so the
+ * owner app never changes). The variables are read at the wrapper, hence the background, colour and fonts are set here.
+ */
+.shop-theme {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--shop-secondary, var(--font-sans));
+}
+
+.shop-theme .font-display {
+  font-family: var(--shop-primary, var(--font-sans));
+}
+
+/*
+ * Dark shops: the status colours for text and soft fills need light-on-dark steps (the light ones are 1.3:1 to 3:1 on dark).
+ * The solid danger red stays bright enough for text on dark and still reads as a dot.
+ */
+.shop-theme[data-shop-mode='dark'] {
+  --danger: #ef4444;
+  --danger-ink: #fca5a5;
+  --danger-deep: #fca5a5;
+  --danger-soft: #3b1618;
+  --success: #4ade80;
+  --success-ink: #86efac;
+  --success-soft: #12301b;
+  --info-ink: #93c5fd;
+  --info-soft: #14284d;
 }
 
 /*

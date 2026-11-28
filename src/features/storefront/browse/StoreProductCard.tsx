@@ -57,7 +57,7 @@ export function StoreProductCard({ slug, product }: { slug: string; product: Sto
             add(only.id, only.effective_price)
             toast.success(t('product.added'))
           }}
-          className="absolute right-3 bottom-3 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-teal px-4 text-sm font-medium text-white active:opacity-80"
+          className="absolute right-3 bottom-3 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-teal px-4 text-sm font-medium text-on-accent active:opacity-80"
         >
           + {t('cart.add')}
         </button>
