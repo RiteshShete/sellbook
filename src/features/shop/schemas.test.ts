@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { PublishChecklistItems } from '../storefront/contract'
-import { MISSING_TEXT, OfferVariantSchema, ShopSchema, parseAllergens, parseNutrition, shopRules } from './schemas'
+import { MISSING_TEXT, OfferVariantSchema, ShopSchema, hasFoodDetails, parseAllergens, parseNutrition, shopRules } from './schemas'
 
 const shopRow = {
   slug: 'a-foods', tagline: null, banner_text: null, city: 'Pune', fssai_no: null, delivery_note: null,
@@ -62,5 +62,17 @@ describe('parseNutrition', () => {
   it('names the first bad field', () => {
     expect(parseNutrition({ sugars_g: 'lots' })).toEqual({ ok: false, error: 'Sugars (g): enter a number from 0 to 100000' })
     expect(parseNutrition({ fat_g: '-1' }).ok).toBe(false)
+  })
+})
+
+describe('hasFoodDetails', () => {
+  const base = { description: 'x', ingredients: null, allergens: [], veg_type: null, shelf_life: null, is_available: true, image_paths: [], nutrition: null }
+  it('is false for a product with only the normal details', () => {
+    expect(hasFoodDetails(base)).toBe(false)
+  })
+  it('is true when any food-only detail is saved', () => {
+    expect(hasFoodDetails({ ...base, veg_type: 'veg' })).toBe(true)
+    expect(hasFoodDetails({ ...base, allergens: ['nuts'] })).toBe(true)
+    expect(hasFoodDetails({ ...base, nutrition: { protein_g: 3 } })).toBe(true)
   })
 })

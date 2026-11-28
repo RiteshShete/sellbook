@@ -1,6 +1,6 @@
 import { Plus } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { Page } from '../../../app/Page'
 import { Button, ConfirmDialog, Input, Select, Switch, toast } from '../../../components/ui'
 import {
@@ -18,6 +18,8 @@ type Pending = { kind: 'product' } | { kind: 'variant'; variant: VariantDraft } 
 
 export function ProductForm({ product }: { product?: Product }) {
   const navigate = useNavigate()
+  const startAsFood = (useLocation().state as { food?: boolean } | null)?.food === true
+  const [isFood, setIsFood] = useState(false)
   const form = useProductDraft(product ? draftFromProduct(product) : undefined)
   const categories = useCategories().data?.categories ?? []
   const save = useSaveProduct()
@@ -33,8 +35,13 @@ export function ProductForm({ product }: { product?: Product }) {
     save.mutate(result.payload, {
       onSuccess: (id) => {
         // A new product opens its own page, so pictures and online details can be added straight away.
-        toast.success(product ? 'Product saved' : 'Product added. Add pictures and online details below.')
-        void navigate(product ? '/catalog' : `/catalog/${id}`)
+        toast.success(
+          product ? 'Product saved' : 'Product added. Add pictures and online details below.',
+        )
+        void navigate(
+          product ? '/catalog' : `/catalog/${id}`,
+          product ? undefined : { state: { food: isFood } },
+        )
       },
     })
   }
@@ -85,6 +92,7 @@ export function ProductForm({ product }: { product?: Product }) {
             onChange={(e) => form.setCategory(e.target.value || null)}
           />
         )}
+        {!product && <Switch label="This is a food item" checked={isFood} onChange={setIsFood} />}
         <Switch
           label={form.draft.is_active ? 'Active' : 'Inactive (hidden when taking orders)'}
           checked={form.draft.is_active}
@@ -124,7 +132,7 @@ export function ProductForm({ product }: { product?: Product }) {
         )}
       </form>
 
-      {product && <ProductOnlineCard productId={product.id} />}
+      {product && <ProductOnlineCard productId={product.id} startAsFood={startAsFood} />}
 
       <ConfirmDialog
         open={confirm !== null}

@@ -51,7 +51,12 @@ export const OfferVariantSchema = z.object({
   offer_label: z.string().nullable(),
   offer_starts_at: z.string().nullable(),
   offer_ends_at: z.string().nullable(),
-  products: z.object({ id: z.string(), name: z.string(), is_active: z.boolean(), sort_order: z.number() }),
+  products: z.object({
+    id: z.string(),
+    name: z.string(),
+    is_active: z.boolean(),
+    sort_order: z.number(),
+  }),
 })
 export type OfferVariant = z.infer<typeof OfferVariantSchema>
 
@@ -86,6 +91,17 @@ export const OnlineDetailsSchema = z.object({
 })
 export type OnlineDetails = z.infer<typeof OnlineDetailsSchema>
 
+/** A product counts as food when any food-only detail is saved; there is no separate flag to keep in sync. */
+export function hasFoodDetails(d: OnlineDetails): boolean {
+  return !!(
+    d.veg_type ||
+    d.ingredients ||
+    d.shelf_life ||
+    d.allergens.length ||
+    (d.nutrition && Object.keys(d.nutrition).length)
+  )
+}
+
 export type NutritionKey = (typeof NUTRITION_KEYS)[number]
 export const NUTRITION_FIELDS: { key: NutritionKey; label: string }[] = [
   { key: 'energy_kcal', label: 'Energy (kcal)' },
@@ -101,13 +117,17 @@ export const NUTRITION_FIELDS: { key: NutritionKey; label: string }[] = [
  * The nutrition boxes (text per field, blank = not given) as the stored object, or an error naming the first bad field.
  * No box filled = null (nothing shown to customers).
  */
-export function parseNutrition(draft: Partial<Record<NutritionKey, string>>): { ok: true; value: Partial<Record<NutritionKey, number>> | null } | { ok: false; error: string } {
+export function parseNutrition(
+  draft: Partial<Record<NutritionKey, string>>,
+):
+  { ok: true; value: Partial<Record<NutritionKey, number>> | null } | { ok: false; error: string } {
   const out: Partial<Record<NutritionKey, number>> = {}
   for (const { key, label } of NUTRITION_FIELDS) {
     const text = (draft[key] ?? '').trim().replace(',', '.')
     if (text === '') continue
     const n = Number(text)
-    if (!Number.isFinite(n) || n < 0 || n > 100000) return { ok: false, error: `${label}: enter a number from 0 to 100000` }
+    if (!Number.isFinite(n) || n < 0 || n > 100000)
+      return { ok: false, error: `${label}: enter a number from 0 to 100000` }
     out[key] = n
   }
   return { ok: true, value: Object.keys(out).length > 0 ? out : null }
