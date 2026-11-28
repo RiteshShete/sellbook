@@ -5,6 +5,7 @@ import {
   PlaceOrderRequest,
   StorefrontShopSchema,
   StorefrontVariantSchema,
+  UpdateShopRequest,
 } from './contract'
 import {
   EXAMPLE_PLACE_ORDER,
@@ -49,6 +50,20 @@ describe('strict public responses', () => {
   it('parses the shop example and converts money to paise', () => {
     const shop = StorefrontShopSchema.parse(EXAMPLE_SHOP)
     expect([shop.delivery_fee, shop.free_delivery_above, shop.min_order]).toEqual([4000, 50000, 20000])
+  })
+
+  it('accepts a shop with a theme, and refuses a malformed one', () => {
+    const theme = {
+      mode: 'dark',
+      colors: { background: '#101418', card: '#1a2027', text: '#eef2f6', muted: '#a9b4c0', border: '#2c353f', primary: '#8ab4f8', on_primary: '#0b1624', accent: '#f2b880' },
+      fonts: { primary: 'lora', secondary: 'inter' },
+    }
+    expect(StorefrontShopSchema.parse({ ...EXAMPLE_SHOP, theme }).theme?.fonts.primary).toBe('lora')
+    expect(StorefrontShopSchema.parse(EXAMPLE_SHOP).theme).toBeUndefined()
+    expect(StorefrontShopSchema.safeParse({ ...EXAMPLE_SHOP, theme: { ...theme, mode: 'sepia' } }).success).toBe(false)
+    expect(UpdateShopRequest.safeParse({ theme }).success).toBe(true)
+    expect(UpdateShopRequest.safeParse({ theme: null }).success).toBe(true)
+    expect(UpdateShopRequest.safeParse({ theme: { ...theme, extra: 1 } }).success).toBe(false)
   })
 
   it.each(['upi_id', 'owner_id', 'payee_name'])('fails when the shop response leaks %s', (key) => {

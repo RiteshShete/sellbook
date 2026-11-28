@@ -162,6 +162,7 @@ export const PRIVACY: TermsSection[] = [
     points: [
       'Our cloud database and sign-in provider (Supabase) stores the data. Our email provider sends sign-in, reset and payment emails.',
       'If you use voice ordering, your phone’s speech service (Google or Apple) hears what you say.',
+      'If a shop picks its own fonts for its pages, a font may be loaded from Google Fonts, so a visitor’s browser contacts Google to show it.',
       'We look inside a shop’s data only when needed to fix a problem or when the law requires it.',
     ],
   },

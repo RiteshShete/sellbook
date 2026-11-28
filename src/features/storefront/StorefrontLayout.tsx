@@ -1,6 +1,7 @@
 import { ShoppingBag, User } from 'lucide-react'
 import { Suspense, useEffect, type ReactNode } from 'react'
 import { Link, Outlet, useParams } from 'react-router-dom'
+import { fontsHref, themeStyle, type Theme } from '../../lib/shopTheme'
 import { RESERVED_SLUGS } from '../../lib/slug'
 import { Skeleton } from '../../components/ui'
 import { rememberShop } from '../auth/lastShop'
@@ -61,6 +62,54 @@ function StoreHeader({ slug }: { slug: string }) {
   )
 }
 
+/**
+ * The shop's own look, beyond the colour variables on the wrapper: the fonts it chose (one Google Fonts stylesheet, only
+ * when a chosen font is not already in the app) and the page background behind and around it (overscroll, the browser's
+ * form controls). All of it is put back when the customer leaves the shop.
+ */
+function useShopLook(theme: Theme | undefined) {
+  useEffect(() => {
+    const href = theme ? fontsHref(theme.fonts) : null
+    if (!href) return
+    const link = document.createElement('link')
+    link.rel = 'stylesheet'
+    link.href = href
+    link.referrerPolicy = 'no-referrer'
+    document.head.appendChild(link)
+    return () => link.remove()
+  }, [theme])
+
+  useEffect(() => {
+    if (!theme) return
+    const { documentElement: html, body } = document
+    const before = { bg: body.style.backgroundColor, scheme: html.style.colorScheme }
+    body.style.backgroundColor = theme.colors.background
+    html.style.colorScheme = theme.mode
+    return () => {
+      body.style.backgroundColor = before.bg
+      html.style.colorScheme = before.scheme
+    }
+  }, [theme])
+}
+
+/** The page frame of one shop: its look (if it has chosen one), the header and the page. */
+function ShopFrame({ slug }: { slug: string }) {
+  const theme = useStoreShop(slug).data?.theme
+  useShopLook(theme)
+  return (
+    <div
+      className={`min-h-dvh bg-bg${theme ? ' shop-theme' : ''}`}
+      data-shop-mode={theme?.mode}
+      style={themeStyle(theme)}
+    >
+      <StoreHeader slug={slug} />
+      <Suspense fallback={<Skeleton className="m-4 h-40" />}>
+        <Outlet />
+      </Suspense>
+    </div>
+  )
+}
+
 export function StorefrontLayout() {
   const { slug = '' } = useParams()
   const reserved = RESERVED_SLUGS.includes(slug)
@@ -69,12 +118,5 @@ export function StorefrontLayout() {
   }, [slug, reserved])
   // A reserved word (login, admin, ...) is never a shop: say so without asking the server anything.
   if (reserved) return <ShopNotFound />
-  return (
-    <div className="min-h-dvh bg-bg">
-      <StoreHeader slug={slug} />
-      <Suspense fallback={<Skeleton className="m-4 h-40" />}>
-        <Outlet />
-      </Suspense>
-    </div>
-  )
+  return <ShopFrame slug={slug} />
 }

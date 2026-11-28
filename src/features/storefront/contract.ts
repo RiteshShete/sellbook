@@ -8,6 +8,7 @@
  */
 import { z } from 'zod'
 import { SizeUnitSchema, dbAmount } from '../../lib/measure'
+import { ThemeSchema } from '../../lib/shopTheme'
 import { dbMoney } from '../../lib/zodMoney'
 
 // ---- Shared pieces ----------------------------------------------------------------------------------
@@ -101,6 +102,8 @@ export const StorefrontShopSchema = z.strictObject({
   pickup_address: z.string().nullable(),
   /** IST date computed on the server so a wrong phone clock cannot change it. */
   earliest_date: DateOnly,
+  /** The shop's own colours and fonts; the key is absent for a shop that has not chosen a look. */
+  theme: ThemeSchema.optional(),
 })
 /** null = unpublished, deleted or unknown slug (all look the same). */
 export const StorefrontShopResponse = StorefrontShopSchema.nullable()
@@ -277,6 +280,8 @@ export const UpdateShopRequest = z.strictObject({
   lead_time_hours: z.number().int().min(0).max(720).optional(),
   pay_upi: z.boolean().optional(),
   pay_cod: z.boolean().optional(),
+  /** null puts the standard look back. */
+  theme: ThemeSchema.nullish(),
 })
 
 export const PublishChecklistItems = [
