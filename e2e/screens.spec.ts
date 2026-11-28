@@ -144,6 +144,21 @@ test.describe(`screens (${label})`, () => {
     expect(new URL(page.url()).pathname).toBe(`${BASE}/analytics`)
   })
 
+  test('the shop look form: a starter changes the preview, faint colours block saving', async ({ page }) => {
+    test.skip(label !== 'after')
+    await signIn(page)
+    await mockApi(page)
+    await page.goto(`${BASE}/catalog?view=shop`)
+    const preview = page.locator('.shop-theme[inert]')
+    await expect(preview).toHaveAttribute('data-shop-mode', 'light')
+    await page.getByRole('button', { name: 'Midnight' }).click()
+    await expect(preview).toHaveAttribute('data-shop-mode', 'dark')
+    await expect(page.getByRole('button', { name: 'Save look' })).toBeEnabled()
+    await page.getByLabel('Text', { exact: true }).fill('#101418')
+    await expect(page.getByRole('alert').filter({ hasText: 'too faint' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Save look' })).toBeDisabled()
+  })
+
   test('the old /more/shop address opens Shop on the Online shop view', async ({ page }) => {
     test.skip(label !== 'after')
     await signIn(page)
