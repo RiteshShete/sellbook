@@ -37,7 +37,7 @@ export function HomeOverview() {
         label="To deliver"
         value={ready.data?.length}
         failed={ready.isError}
-        to="/delivery"
+        to="/orders?tab=ready"
       />
       <Card
         tone="bg-(image:--card-unpaid)"

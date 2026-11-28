@@ -5,10 +5,10 @@ import { EmptyArt, EmptyState, ErrorState, Skeleton, UnderlineTabs } from '../..
 import { OrderCardList } from './components/OrderCardList'
 import { ProfileMenu } from '../settings/ProfileMenu'
 import { HomeOverview } from './components/HomeOverview'
-import { FAB_CLEARANCE, NewOrderFab } from './components/NewOrderFab'
 import { NeedsActionList } from './components/NeedsActionList'
 import { NewOrderCard } from './components/NewOrderCard'
 import { PrepList } from './components/PrepList'
+import { ReadyToHandOver } from './components/ReadyToHandOver'
 import { ProGate } from '../plan/components/ProGate'
 import { useOrders } from './hooks/useOrders'
 
@@ -20,9 +20,9 @@ const VIEWS: { value: View; label: string }[] = [
 ]
 
 /**
- * Home: the "make it" screen. Overview of the day, then the New orders (one tap to mark Ready)
- * or the same orders summed per product ("To prepare"). Ready orders live on Delivery; older
- * orders are one search away (All orders).
+ * Today: what needs the owner now. Overview cards, customer orders waiting for a decision, the first ready
+ * orders to hand over (Delivered is one tap), then the New orders (one tap to mark Ready) or the same orders
+ * summed per product ("To prepare"). Every order, and the full Ready list, is in Orders.
  */
 export function HomePage() {
   const [params, setParams] = useSearchParams()
@@ -34,7 +34,7 @@ export function HomePage() {
       <div className="relative pt-[env(safe-area-inset-top)]">
         <HeaderBackdrop />
         <header className="relative mx-auto flex min-h-14 max-w-2xl lg:max-w-[75vw] items-center justify-between gap-1 px-4">
-          <h1 className="font-display min-w-0 flex-1 truncate text-2xl leading-[1.6]">Sellbook</h1>
+          <h1 className="font-display min-w-0 flex-1 truncate text-2xl leading-[1.6]">Today</h1>
           <SearchLink />
           <ProfileMenu />
         </header>
@@ -43,9 +43,10 @@ export function HomePage() {
         </div>
       </div>
       <div
-        className={`mx-auto flex w-full max-w-2xl lg:max-w-[75vw] min-w-0 flex-col gap-4 px-4 pt-4 ${FAB_CLEARANCE}`}
+        className={`mx-auto flex w-full max-w-2xl lg:max-w-[75vw] min-w-0 flex-col gap-4 px-4 pt-4 pb-4`}
       >
         <NeedsActionList />
+        <ReadyToHandOver />
         <UnderlineTabs label="Show" options={VIEWS} value={view} onChange={setView} />
         {view === 'prep' ? (
           <ProGate feature="To Prepare">
@@ -55,7 +56,6 @@ export function HomePage() {
           <NewOrders />
         )}
       </div>
-      <NewOrderFab />
     </>
   )
 }
@@ -73,11 +73,11 @@ function HeaderBackdrop() {
   )
 }
 
-/** Search field look-alike beside the title: opens the all-orders search, ready to type. */
+/** Search field look-alike beside the title: opens Orders with the search box ready to type. */
 function SearchLink() {
   return (
     <Link
-      to="/orders"
+      to="/orders?search=1"
       aria-label="Search all orders"
       className="flex min-h-11 w-[183px] max-w-[55%] shrink-0 lg:w-[40%] lg:max-w-none items-center gap-3 rounded-xl border border-border-strong bg-surface/60 px-3 text-sm font-medium text-body"
     >

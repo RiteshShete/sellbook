@@ -141,7 +141,7 @@ export function AnalyticsReports({ tabs }: { tabs: ReactNode }) {
                 description="Delivered orders and payments marked paid this month show up here."
                 action={
                   <Link to="/" className="font-medium underline underline-offset-4">
-                    Go to Home
+                    Go to Today
                   </Link>
                 }
               />
