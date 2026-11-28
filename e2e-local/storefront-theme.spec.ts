@@ -23,6 +23,9 @@ test('an owner picks a look and the public shop page wears it', async ({ page })
   await visitor.goto(`/${slug}/products`)
   await expect(visitor.locator('.shop-theme')).toHaveAttribute('data-shop-mode', 'dark')
   await expect(visitor.locator('body')).toHaveCSS('background-color', 'rgb(16, 20, 24)') // Midnight's page background
+  // the page fades in and the chosen fonts arrive after the first paint: let both finish before the accessibility scan
+  await visitor.waitForLoadState('networkidle')
+  await visitor.waitForTimeout(800)
   const results = await new AxeBuilder({ page: visitor })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze()
