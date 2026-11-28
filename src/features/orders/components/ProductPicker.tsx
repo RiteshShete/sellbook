@@ -39,7 +39,7 @@ export function ProductPicker({ form }: { form: OrderDraftState }) {
         <p className="rounded-xl bg-surface-2 p-3 text-sm text-muted">
           No active products.{' '}
           <Link to="/catalog/new" className="font-medium underline underline-offset-4">
-            Add one in Products
+            Add one in Shop
           </Link>
         </p>
         <ImportCardCompact />

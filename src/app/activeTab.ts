@@ -1,4 +1,4 @@
-export type TabId = 'today' | 'orders' | 'money' | 'products'
+export type TabId = 'today' | 'orders' | 'money' | 'shop'
 
 /**
  * Which bottom-bar tab a screen belongs to; null = none (the centre "+" screen, account pages, ...).
@@ -9,6 +9,6 @@ export function activeTab(pathname: string): TabId | null {
   if (pathname === '/orders/new') return null
   if (pathname === '/orders' || pathname.startsWith('/orders/')) return 'orders'
   if (pathname.startsWith('/analytics')) return 'money'
-  if (pathname.startsWith('/catalog')) return 'products'
+  if (pathname.startsWith('/catalog')) return 'shop'
   return null
 }

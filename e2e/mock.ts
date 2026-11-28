@@ -177,6 +177,29 @@ export const ORDERS = [
   ], true),
 ]
 
+/** An unpublished shop that still needs a WhatsApp number (shows the set-up checklist). */
+const SHOP = {
+  slug: 'demo-shop',
+  tagline: null,
+  banner_text: null,
+  city: null,
+  fssai_no: null,
+  delivery_note: null,
+  closed_message: null,
+  whatsapp: null,
+  logo_path: null,
+  is_published: false,
+  ever_published: false,
+  accepts_orders: true,
+  delivery_mode: 'both',
+  delivery_fee: 40,
+  min_order: 0,
+  free_delivery_above: null,
+  lead_time_hours: 0,
+  pay_upi: false,
+  pay_cod: true,
+}
+
 const SETTINGS = {
   id: id(2),
   owner_id: OWNER,
@@ -323,6 +346,10 @@ export async function mockApi(page: Page, opts: MockOptions = {}): Promise<void>
     if (path.startsWith('/storage/v1/object')) {
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="540" height="700"><rect width="540" height="700" fill="#f5f0e0"/><rect x="20" y="20" width="500" height="660" rx="24" fill="#fffaf0"/><text x="50" y="80" font-size="24" font-family="sans-serif">Test Shop</text><rect x="60" y="120" width="420" height="260" rx="16" fill="#faf5e8"/><text x="150" y="260" font-size="22" font-family="sans-serif">Scan to pay | ₹800</text><text x="50" y="440" font-size="20" font-family="sans-serif">Order #15 · test data</text></svg>`
       return route.fulfill({ status: 200, headers: { ...CORS, 'content-type': 'image/svg+xml' }, body: svg })
+    }
+    if (path === '/rest/v1/shops') {
+      const wantsObject = (req.headers()['accept'] ?? '').includes('vnd.pgrst.object')
+      return wantsObject ? json(SHOP) : json([SHOP])
     }
     if (path === '/rest/v1/settings') return json([SETTINGS])
     if (path === '/rest/v1/orders') {

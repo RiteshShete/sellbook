@@ -53,7 +53,7 @@ export function OfferList() {
   if (variants.isPending) return <Skeleton className="h-40 w-full" />
   if (variants.isError) return <ErrorState error={variants.error} onRetry={() => void variants.refetch()} />
   if (variants.data.length === 0) {
-    return <EmptyState title="No products yet" description="Add products in Products, then set offers here." />
+    return <EmptyState title="No products yet" description="Add products in Shop, then set offers here." />
   }
 
   const byProduct = new Map<string, OfferVariant[]>()

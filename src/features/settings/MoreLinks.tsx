@@ -8,7 +8,7 @@ import { useAuth } from '../auth/useAuth'
 
 const LINKS = [
   { to: '/plan', label: 'Your plan' },
-  { to: '/more/shop', label: 'Online shop' },
+  { to: '/catalog?view=shop', label: 'Online shop' },
   { to: '/pricing', label: 'Prices & offers' },
   { to: '/account', label: 'Account & security' },
   { to: '/analytics', label: 'Pending payments' },
