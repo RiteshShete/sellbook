@@ -69,8 +69,10 @@ test('owner builds and publishes a shop', async ({ page }) => {
   // publishing is refused and says exactly what is missing
   await page.goto('/more/shop')
   await page.getByText('Hidden: only you can see it').click() // the visible label, as a finger would
-  await expect(page.getByText('Add your WhatsApp number below.')).toBeVisible()
-  await expect(page.getByText('Confirm a recovery email in Account & security.')).toBeVisible()
+  // the set-up checklist above says the same words, so look inside the Publish alert
+  const refused = page.getByRole('alert')
+  await expect(refused.getByText('Add your WhatsApp number below.')).toBeVisible()
+  await expect(refused.getByText('Confirm a recovery email in Account & security.')).toBeVisible()
 
   await page.getByLabel('WhatsApp number customers can message').fill('9876543210')
   await page.getByRole('button', { name: 'Save', exact: true }).click()

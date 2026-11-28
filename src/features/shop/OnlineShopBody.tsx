@@ -1,5 +1,9 @@
 import { Link } from 'react-router-dom'
 import { ErrorState, Skeleton } from '../../components/ui'
+import { useAuthUser } from '../auth/RecoveryEmail'
+import { useProducts } from '../catalog/hooks/useCatalog'
+import { usePlan } from '../plan/hooks/usePlan'
+import { useSettings } from '../settings/hooks/useSettings'
 import { PublishPanel } from './components/PublishPanel'
 import { SetupChecklist } from './components/SetupChecklist'
 import { ShareCard } from './components/ShareCard'
@@ -9,7 +13,17 @@ import { useShop } from './hooks/useShop'
 /** Shop > Online shop: the set-up checklist, whether the shop is live, its link, and how it looks to customers. */
 export function OnlineShopBody() {
   const shop = useShop()
-  return shop.isPending ? (
+  const settings = useSettings()
+  const products = useProducts()
+  const user = useAuthUser()
+  const plan = usePlan()
+
+  // The checklist needs four more reads. Wait for them (a failed read just leaves the checklist out), so it never
+  // appears late above the Publish switch and pushes it down while it is being tapped.
+  const needsChecklist = shop.data != null && !shop.data.ever_published
+  const waiting = needsChecklist && (settings.isPending || products.isPending || user.isPending)
+
+  return shop.isPending || waiting ? (
     <div className="flex flex-col gap-3" role="status" aria-label="Loading">
       <Skeleton className="h-64 w-full" />
       <Skeleton className="h-32 w-full" />
@@ -25,7 +39,17 @@ export function OnlineShopBody() {
     </div>
   ) : (
     <div className="flex flex-col gap-4">
-      <SetupChecklist shop={shop.data} />
+      {needsChecklist && settings.data && products.data && user.data && (
+        <SetupChecklist
+          input={{
+            shop: shop.data,
+            settings: settings.data,
+            products: products.data,
+            recoveryEmailVerified: user.data.verified,
+            planStatus: plan.data?.status ?? null,
+          }}
+        />
+      )}
       <PublishPanel shop={shop.data} />
       <ShareCard shop={shop.data} />
       {/* key: a fresh form after every save, so it always shows what the server holds */}

@@ -1,29 +1,14 @@
 import { Check, Circle } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { useAuthUser } from '../../auth/RecoveryEmail'
-import { useProducts } from '../../catalog/hooks/useCatalog'
-import { usePlan } from '../../plan/hooks/usePlan'
-import { useSettings } from '../../settings/hooks/useSettings'
-import { CHECKLIST_ROWS, missingForPublish } from '../checklist'
-import { MISSING_TEXT, type Shop } from '../schemas'
+import { CHECKLIST_ROWS, missingForPublish, type ChecklistInput } from '../checklist'
+import { MISSING_TEXT } from '../schemas'
 
-/** Until the shop has been published: what is still needed, each row with a link to where it is fixed. */
-export function SetupChecklist({ shop }: { shop: Shop }) {
-  const settings = useSettings()
-  const products = useProducts()
-  const user = useAuthUser()
-  const plan = usePlan()
-  if (shop.ever_published || !settings.data || !products.data || !user.data) return null
-
-  const missing = new Set(
-    missingForPublish({
-      shop,
-      settings: settings.data,
-      products: products.data,
-      recoveryEmailVerified: user.data.verified,
-      planStatus: plan.data?.status ?? null,
-    }),
-  )
+/**
+ * Until the shop has been published: what is still needed, each row with a link to where it is fixed.
+ * It gets everything already loaded (the screen waits for it, so the checklist never pops in above the Publish switch).
+ */
+export function SetupChecklist({ input }: { input: ChecklistInput }) {
+  const missing = new Set(missingForPublish(input))
   const done = CHECKLIST_ROWS.length - missing.size
 
   return (
