@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { AdminShopSchema, AdminStatsSchema, FREE_DB_BYTES, FREE_STORAGE_BYTES, fillLevel } from './adminApi'
+import { AdminShopSchema, AdminStatsSchema, FREE_DB_BYTES, FREE_STORAGE_BYTES, fillLevel, stuckAt } from './adminApi'
 
 describe('AdminShopSchema', () => {
   const row = {
@@ -50,5 +50,26 @@ describe('AdminStatsSchema', () => {
 
   it('rejects a response that is not the stats', () => {
     expect(() => AdminStatsSchema.parse({ shops: 3 })).toThrow()
+  })
+})
+
+describe('stuckAt', () => {
+  const ready = {
+    owner_id: '11111111-1111-4111-8111-111111111111',
+    pay_ok: true,
+    has_product: true,
+    has_whatsapp: true,
+    email_confirmed: true,
+    is_published: true,
+    orders_total: 0,
+    last_order_at: null,
+  }
+  it('names the first step not done, in the owner guide order', () => {
+    expect(stuckAt({ ...ready, is_published: false, has_product: false })).toBe('First product')
+    expect(stuckAt({ ...ready, email_confirmed: false, is_published: false })).toBe('Recovery email')
+    expect(stuckAt({ ...ready, is_published: false })).toBe('Publish')
+  })
+  it('is null once the shop is ready for customers', () => {
+    expect(stuckAt(ready)).toBeNull()
   })
 })
