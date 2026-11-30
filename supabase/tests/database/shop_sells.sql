@@ -18,7 +18,11 @@ select lives_ok($$select public.update_shop('{"sells":"food"}'::jsonb)$$, 'the o
 select is((select sells from public.shops), 'food', 'the choice is stored');
 select throws_ok($$select public.update_shop('{"sells":"cars"}'::jsonb)$$, '23514', null, 'only food, other or both');
 select is((select sells from public.shops), 'food', 'a refused save keeps the old choice');
-select ok(not (public.storefront_shop('sells-shop') ? 'sells'), 'the public shop JSON does not carry it');
+reset role;
+update public.shops set is_published = true where slug = 'sells-shop';
+set local role anon;
+select is((select public.storefront_shop('sells-shop') ? 'sells'), false, 'the public shop JSON does not carry it');
+reset role;
 
 select * from finish();
 rollback;
