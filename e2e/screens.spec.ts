@@ -58,6 +58,7 @@ const SCREENS: Screen[] = [
   },
   { name: '13-more', path: '/more' },
   { name: '13b-get-set-up', path: '/more/start', afterOnly: true },
+  { name: '13c-help', path: '/more/help', afterOnly: true },
   { name: '14-bill-receipt', path: `/orders/${orderId}`, afterOnly: true },
   { name: '15-activity-all', path: '/activity', afterOnly: true },
   { name: '16-activity-orders', path: '/activity?tab=order', afterOnly: true },
@@ -181,6 +182,10 @@ test.describe(`screens (${label})`, () => {
     await page.getByLabel('Language').selectOption('mr')
     await expect(page.getByRole('heading', { level: 1, name: 'सुरुवात करा' })).toBeVisible()
     await page.getByLabel('भाषा').selectOption('en')
+    await page.goto(`${BASE}/more/help`)
+    await expect(page.getByRole('heading', { level: 1, name: 'Help' })).toBeVisible()
+    await page.getByText('How do I add a product?').click()
+    await expect(page.getByText(/Turn "Show online" on/)).toBeVisible()
 
     // hiding the card is remembered on this phone
     await page.goto(`${BASE}/`)

@@ -5,7 +5,9 @@ import { Select, Skeleton } from '../../components/ui'
 import { useShop } from '../shop/hooks/useShop'
 import { ShareCard } from '../shop/components/ShareCard'
 import { LANGS, useOnbLang, type Lang } from './i18n'
+import { PlanCard } from './PlanCard'
 import { ProgressBar } from './ProgressBar'
+import { StayInLoopCard } from './StayInLoopCard'
 import { useOnboarding } from './useOnboarding'
 
 /** Get set up: the owner's steps with progress, each opening the screen that fixes it. Reached after creating a shop. */
@@ -82,8 +84,12 @@ export function OnboardingPage() {
               </section>
             )}
             {onboarding.steps.find((s) => s.id === 'publish')?.done && shop.data && (
-              <ShareCard shop={shop.data} />
+              <>
+                <ShareCard shop={shop.data} />
+                <StayInLoopCard />
+              </>
             )}
+            <PlanCard />
           </>
         )}
       </div>

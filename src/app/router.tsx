@@ -144,6 +144,7 @@ const routes: RouteObject[] = [
       },
       // Old address of the online shop screen: it is the Online shop view of Shop now.
       { path: 'more/start', lazy: lazyPage(() => import('../features/onboarding/OnboardingPage'), 'OnboardingPage') },
+      { path: 'more/help', lazy: lazyPage(() => import('../features/onboarding/HelpPage'), 'HelpPage') },
       { path: 'more/shop', element: <Navigate to="/catalog?view=shop" replace /> },
       {
         path: 'more/shop/poster',

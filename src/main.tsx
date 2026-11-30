@@ -5,6 +5,7 @@ import { EnvErrorScreen } from './app/EnvErrorScreen'
 import { ErrorBoundary } from './app/ErrorBoundary'
 import { Providers } from './app/providers'
 import { router } from './app/router'
+import { listenForInstallPrompt } from './lib/installPrompt'
 import { parseEnv } from './lib/env'
 import '@fontsource/hanken-grotesk/400.css'
 import '@fontsource/hanken-grotesk/500.css'
@@ -18,6 +19,7 @@ import './index.css'
 const rootEl = document.getElementById('root')
 if (!rootEl) throw new Error('Root element #root not found')
 
+listenForInstallPrompt()
 const envResult = parseEnv(import.meta.env)
 
 createRoot(rootEl).render(

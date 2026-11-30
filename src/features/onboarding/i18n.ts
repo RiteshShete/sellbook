@@ -35,6 +35,24 @@ const en = {
   'card.continue': 'Continue',
   'card.hide': 'Hide',
   'next.link': 'Next step: {step}',
+  'tip.hide': 'Got it',
+  'tip.newOrder':
+    'Add the customer, pick what they ordered and save. Every status change can be undone.',
+  'tip.orders':
+    'An order goes New, Ready, Delivered. Open one to make the bill, share it on WhatsApp and mark it paid.',
+  'plan.title': 'Your plan',
+  'plan.trial': 'Free trial: {days} left.',
+  'plan.paid': '{plan} plan.',
+  'plan.limits.month': 'Up to {orders} orders a month and {products} products.',
+  'plan.limits.total': 'Up to {orders} orders and {products} products during the trial.',
+  'plan.any': 'any number of',
+  'plan.link': 'See plans',
+  'stay.title': 'Stay in the loop',
+  'stay.install': 'Add Sellbook to your home screen so it opens like an app.',
+  'stay.installButton': 'Add to home screen',
+  'stay.installIphone': 'On an iPhone: tap Share, then Add to Home Screen.',
+  'help.title': 'Help',
+  'help.start': 'Go to the Get set up steps',
 }
 
 const mr: typeof en = {
@@ -68,6 +86,24 @@ const mr: typeof en = {
   'card.continue': 'पुढे चला',
   'card.hide': 'लपवा',
   'next.link': 'पुढची पायरी: {step}',
+  'tip.hide': 'समजले',
+  'tip.newOrder':
+    'ग्राहक जोडा, त्यांनी काय मागवले ते निवडा आणि सेव्ह करा. प्रत्येक स्टेटस बदल मागे घेता येतो.',
+  'tip.orders':
+    'ऑर्डर नवीन, तयार, दिली अशी पुढे जाते. एक उघडून बिल बनवा, WhatsApp वर शेअर करा आणि पैसे मिळाले म्हणून चिन्हांकित करा.',
+  'plan.title': 'तुमचा प्लॅन',
+  'plan.trial': 'मोफत ट्रायल: {days} बाकी.',
+  'plan.paid': '{plan} प्लॅन.',
+  'plan.limits.month': 'महिन्याला {orders} ऑर्डर आणि {products} पदार्थ.',
+  'plan.limits.total': 'ट्रायलमध्ये {orders} ऑर्डर आणि {products} पदार्थ.',
+  'plan.any': 'कितीही',
+  'plan.link': 'प्लॅन पहा',
+  'stay.title': 'माहिती मिळत राहा',
+  'stay.install': 'Sellbook होम स्क्रीनवर जोडा म्हणजे ते अॅपसारखे उघडेल.',
+  'stay.installButton': 'होम स्क्रीनवर जोडा',
+  'stay.installIphone': 'आयफोनवर: शेअर दाबा, मग होम स्क्रीनवर जोडा.',
+  'help.title': 'मदत',
+  'help.start': 'सुरुवातीच्या पायऱ्यांवर जा',
 }
 
 const hi: typeof en = {
@@ -101,6 +137,24 @@ const hi: typeof en = {
   'card.continue': 'आगे बढ़ें',
   'card.hide': 'छिपाएं',
   'next.link': 'अगला कदम: {step}',
+  'tip.hide': 'समझ गया',
+  'tip.newOrder':
+    'ग्राहक जोड़ें, उन्होंने जो मंगाया वह चुनें और सेव करें। हर स्टेटस बदलाव वापस लिया जा सकता है।',
+  'tip.orders':
+    'ऑर्डर नया, तैयार, डिलीवर होता है। एक खोलकर बिल बनाएं, WhatsApp पर शेयर करें और पैसे मिलने पर चिह्नित करें।',
+  'plan.title': 'आपका प्लान',
+  'plan.trial': 'मुफ़्त ट्रायल: {days} बाकी।',
+  'plan.paid': '{plan} प्लान।',
+  'plan.limits.month': 'महीने में {orders} ऑर्डर और {products} प्रोडक्ट।',
+  'plan.limits.total': 'ट्रायल में {orders} ऑर्डर और {products} प्रोडक्ट।',
+  'plan.any': 'कितने भी',
+  'plan.link': 'प्लान देखें',
+  'stay.title': 'जुड़े रहें',
+  'stay.install': 'Sellbook को होम स्क्रीन पर जोड़ें ताकि यह ऐप की तरह खुले।',
+  'stay.installButton': 'होम स्क्रीन पर जोड़ें',
+  'stay.installIphone': 'आईफ़ोन पर: शेयर दबाएं, फिर होम स्क्रीन पर जोड़ें।',
+  'help.title': 'मदद',
+  'help.start': 'शुरुआत के कदमों पर जाएं',
 }
 
 export type OnbKey = keyof typeof en
