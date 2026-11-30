@@ -2,6 +2,7 @@ import { Download } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Page } from '../../app/Page'
+import { NextStepLink } from '../onboarding/NextStepLink'
 import { EmptyState, ErrorState, SegmentedControl, Skeleton } from '../../components/ui'
 import { formatMonth, formatMonthShort, isMonthKey, isoMonth, previousMonth } from '../../lib/dates'
 import { usePro } from '../plan/hooks/usePlan'
@@ -140,9 +141,12 @@ export function AnalyticsReports({ tabs }: { tabs: ReactNode }) {
                 title={`No sales in ${formatMonth(month)}`}
                 description="Delivered orders and payments marked paid this month show up here."
                 action={
-                  <Link to="/" className="font-medium underline underline-offset-4">
-                    Go to Today
-                  </Link>
+                  <div className="flex flex-col items-center gap-2">
+                    <Link to="/" className="font-medium underline underline-offset-4">
+                      Go to Today
+                    </Link>
+                    <NextStepLink />
+                  </div>
                 }
               />
             ) : (

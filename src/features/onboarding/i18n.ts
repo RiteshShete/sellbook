@@ -1,0 +1,145 @@
+import { useState } from 'react'
+
+/**
+ * Onboarding text in three languages. English is the source of truth; the Marathi and Hindi wording is a DRAFT
+ * until the owner has reviewed it. `{n}` style placeholders are filled by `fill`.
+ */
+const en = {
+  'lang.label': 'Language',
+  'page.title': 'Get set up',
+  'page.intro': 'A few steps and your shop is ready for customers. Do them in any order.',
+  progress: '{done} of {total} done',
+  'step.optional': 'Optional',
+  'step.done': 'Done',
+  'step.open': 'Open',
+  'step.pay': 'A way for customers to pay',
+  'step.pay.hint': 'Add your UPI ID and name in Settings, or keep pay on delivery on.',
+  'step.product': 'Add your first product',
+  'step.product.hint': 'A name, a size and a price. Add a picture and say if it is food.',
+  'step.whatsapp': 'Add your WhatsApp number',
+  'step.whatsapp.hint': 'Customers use it to message you about an order.',
+  'step.email': 'Confirm your recovery email',
+  'step.email.hint': 'So you can get back in if you forget your password.',
+  'step.look': 'Choose colours and fonts',
+  'step.look.hint': 'Give your shop page its own look. You can change it any time.',
+  'step.publish': 'Publish your shop',
+  'step.publish.hint': 'Switch it on so customers can order. Then share the link.',
+  'step.order': 'Take your first order',
+  'step.order.hint': 'Add one yourself, or wait for a customer.',
+  'all.title': 'You are ready for customers',
+  'all.body':
+    'Your shop is live. Share the link below on WhatsApp and put the QR poster where customers can see it.',
+  'all.today': 'Go to Today',
+  'card.title': 'Finish setting up',
+  'card.next': 'Next: {step}',
+  'card.continue': 'Continue',
+  'card.hide': 'Hide',
+  'next.link': 'Next step: {step}',
+}
+
+const mr: typeof en = {
+  'lang.label': 'भाषा',
+  'page.title': 'सुरुवात करा',
+  'page.intro': 'काही पायऱ्या आणि तुमचे दुकान ग्राहकांसाठी तयार. कोणत्याही क्रमाने करा.',
+  progress: '{total} पैकी {done} पूर्ण',
+  'step.optional': 'ऐच्छिक',
+  'step.done': 'पूर्ण',
+  'step.open': 'उघडा',
+  'step.pay': 'ग्राहकांना पैसे देण्याचा मार्ग',
+  'step.pay.hint': 'सेटिंग्जमध्ये तुमचा UPI आयडी आणि नाव भरा, किंवा डिलिव्हरीवर पैसे चालू ठेवा.',
+  'step.product': 'तुमचा पहिला पदार्थ जोडा',
+  'step.product.hint': 'नाव, आकार आणि किंमत. फोटो जोडा आणि तो खाद्यपदार्थ आहे का ते सांगा.',
+  'step.whatsapp': 'तुमचा WhatsApp नंबर जोडा',
+  'step.whatsapp.hint': 'ऑर्डरबद्दल ग्राहक याच नंबरवर संदेश पाठवतात.',
+  'step.email': 'तुमचा रिकव्हरी ईमेल पक्का करा',
+  'step.email.hint': 'पासवर्ड विसरल्यास पुन्हा आत येता यावे म्हणून.',
+  'step.look': 'रंग आणि फॉन्ट निवडा',
+  'step.look.hint': 'तुमच्या दुकानाच्या पानाला स्वतःचा लुक द्या. कधीही बदलता येतो.',
+  'step.publish': 'तुमचे दुकान प्रकाशित करा',
+  'step.publish.hint': 'ग्राहकांना ऑर्डर करता यावी म्हणून ते चालू करा. मग लिंक शेअर करा.',
+  'step.order': 'पहिली ऑर्डर घ्या',
+  'step.order.hint': 'स्वतः एक जोडा, किंवा ग्राहकाची वाट पहा.',
+  'all.title': 'तुम्ही ग्राहकांसाठी तयार आहात',
+  'all.body':
+    'तुमचे दुकान चालू आहे. खालील लिंक WhatsApp वर शेअर करा आणि QR पोस्टर ग्राहकांना दिसेल अशा ठिकाणी लावा.',
+  'all.today': 'आजच्या पानावर जा',
+  'card.title': 'सुरुवात पूर्ण करा',
+  'card.next': 'पुढे: {step}',
+  'card.continue': 'पुढे चला',
+  'card.hide': 'लपवा',
+  'next.link': 'पुढची पायरी: {step}',
+}
+
+const hi: typeof en = {
+  'lang.label': 'भाषा',
+  'page.title': 'शुरुआत करें',
+  'page.intro': 'कुछ कदम और आपकी दुकान ग्राहकों के लिए तैयार। किसी भी क्रम में करें।',
+  progress: '{total} में से {done} पूरे',
+  'step.optional': 'वैकल्पिक',
+  'step.done': 'पूरा',
+  'step.open': 'खोलें',
+  'step.pay': 'ग्राहकों के पैसे देने का तरीका',
+  'step.pay.hint': 'सेटिंग्स में अपना UPI आईडी और नाम डालें, या डिलीवरी पर भुगतान चालू रखें।',
+  'step.product': 'अपना पहला प्रोडक्ट जोड़ें',
+  'step.product.hint': 'नाम, साइज़ और कीमत। फोटो जोड़ें और बताएं कि यह खाने की चीज़ है या नहीं।',
+  'step.whatsapp': 'अपना WhatsApp नंबर जोड़ें',
+  'step.whatsapp.hint': 'ऑर्डर के बारे में ग्राहक इसी नंबर पर संदेश भेजते हैं।',
+  'step.email': 'अपना रिकवरी ईमेल पक्का करें',
+  'step.email.hint': 'ताकि पासवर्ड भूलने पर आप फिर अंदर आ सकें।',
+  'step.look': 'रंग और फ़ॉन्ट चुनें',
+  'step.look.hint': 'अपनी दुकान के पेज को अपना लुक दें। कभी भी बदल सकते हैं।',
+  'step.publish': 'अपनी दुकान प्रकाशित करें',
+  'step.publish.hint': 'इसे चालू करें ताकि ग्राहक ऑर्डर कर सकें। फिर लिंक शेयर करें।',
+  'step.order': 'पहला ऑर्डर लें',
+  'step.order.hint': 'खुद एक जोड़ें, या ग्राहक का इंतज़ार करें।',
+  'all.title': 'आप ग्राहकों के लिए तैयार हैं',
+  'all.body':
+    'आपकी दुकान चालू है। नीचे दिया लिंक WhatsApp पर शेयर करें और QR पोस्टर ऐसी जगह लगाएं जहां ग्राहक देख सकें।',
+  'all.today': 'आज के पेज पर जाएं',
+  'card.title': 'शुरुआत पूरी करें',
+  'card.next': 'अगला: {step}',
+  'card.continue': 'आगे बढ़ें',
+  'card.hide': 'छिपाएं',
+  'next.link': 'अगला कदम: {step}',
+}
+
+export type OnbKey = keyof typeof en
+export const LANGS = [
+  { value: 'en', label: 'English' },
+  { value: 'mr', label: 'मराठी' },
+  { value: 'hi', label: 'हिन्दी' },
+] as const
+export type Lang = (typeof LANGS)[number]['value']
+export const DICTIONARIES: Record<Lang, Record<OnbKey, string>> = { en, mr, hi }
+
+const STORE = 'sellbook.onbLang'
+
+function readLang(): Lang {
+  try {
+    const v = localStorage.getItem(STORE)
+    return v === 'mr' || v === 'hi' ? v : 'en'
+  } catch {
+    return 'en'
+  }
+}
+
+/** Fill `{name}` placeholders. */
+export function fill(text: string, values?: Record<string, string | number>): string {
+  return values ? text.replace(/\{(\w+)\}/g, (_, k: string) => String(values[k] ?? '')) : text
+}
+
+/** The chosen language (kept on this phone) and a `t()` for it. */
+export function useOnbLang() {
+  const [lang, setLangState] = useState<Lang>(readLang)
+  const setLang = (l: Lang) => {
+    setLangState(l)
+    try {
+      localStorage.setItem(STORE, l)
+    } catch {
+      /* private window: the choice just lasts until the page closes */
+    }
+  }
+  const t = (key: OnbKey, values?: Record<string, string | number>) =>
+    fill(DICTIONARIES[lang][key], values)
+  return { lang, setLang, t }
+}
