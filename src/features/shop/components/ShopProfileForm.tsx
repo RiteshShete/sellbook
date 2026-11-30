@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { Button, Input, Switch } from '../../../components/ui'
+import { Button, Input, Select, Switch } from '../../../components/ui'
 import { normalizePhone, toNationalPhone } from '../../../lib/phone'
 import { useUpdateShop } from '../hooks/useShop'
 import type { Shop } from '../schemas'
@@ -11,6 +11,7 @@ export function ShopProfileForm({ shop }: { shop: Shop }) {
   const [city, setCity] = useState(shop.city ?? '')
   const [fssai, setFssai] = useState(shop.fssai_no ?? '')
   const [whatsapp, setWhatsapp] = useState(shop.whatsapp ? toNationalPhone(shop.whatsapp) : '')
+  const [sells, setSells] = useState(shop.sells)
   const [payUpi, setPayUpi] = useState(shop.pay_upi)
   const [payCod, setPayCod] = useState(shop.pay_cod)
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -24,7 +25,7 @@ export function ShopProfileForm({ shop }: { shop: Shop }) {
     if (!payUpi && !payCod) found.pay = 'Keep at least one way to pay switched on'
     setErrors(found)
     if (Object.keys(found).length > 0) return
-    save.mutate({ tagline, city, fssai_no: fssai, whatsapp: phone, pay_upi: payUpi, pay_cod: payCod })
+    save.mutate({ tagline, city, fssai_no: fssai, whatsapp: phone, pay_upi: payUpi, pay_cod: payCod, sells })
   }
 
   return (
@@ -41,6 +42,16 @@ export function ShopProfileForm({ shop }: { shop: Shop }) {
         value={whatsapp}
         onChange={(e) => setWhatsapp(e.target.value)}
         error={errors.whatsapp}
+      />
+      <Select
+        label="What does your shop sell?"
+        value={sells}
+        options={[
+          { value: 'both', label: 'Food and other things' },
+          { value: 'food', label: 'Food only' },
+          { value: 'other', label: 'Not food (gifts, decor, clothes...)' },
+        ]}
+        onChange={(e) => setSells(e.target.value as Shop['sells'])}
       />
       <Switch label="Customers can pay by UPI" checked={payUpi} onChange={setPayUpi} />
       <Switch label="Customers can pay on delivery or pickup" checked={payCod} onChange={setPayCod} />

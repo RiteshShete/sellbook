@@ -10,6 +10,11 @@ const shopRow = {
 }
 
 describe('ShopSchema', () => {
+  it('treats a shop with no "sells" value as selling both, and refuses an unknown one', () => {
+    expect(ShopSchema.parse(shopRow).sells).toBe('both')
+    expect(ShopSchema.parse({ ...shopRow, sells: 'food' }).sells).toBe('food')
+    expect(ShopSchema.safeParse({ ...shopRow, sells: 'cars' }).success).toBe(false)
+  })
   it('turns the database rupees into integer paise', () => {
     const shop = ShopSchema.parse(shopRow)
     expect([shop.delivery_fee, shop.min_order, shop.free_delivery_above]).toEqual([4000, 20000, 50000])

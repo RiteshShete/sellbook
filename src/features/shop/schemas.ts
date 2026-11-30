@@ -5,6 +5,8 @@ import { dbMoney, dbMoneyNullable } from '../../lib/zodMoney'
 import { ThemeSchema } from '../../lib/shopTheme'
 import { DELIVERY_MODES, NUTRITION_KEYS, PublishChecklistItems } from '../storefront/contract'
 
+export const SELLS = ['food', 'other', 'both'] as const
+
 /** The owner's own `shops` row (row-level security shows only theirs). */
 export const ShopSchema = z.object({
   slug: z.string(),
@@ -28,11 +30,13 @@ export const ShopSchema = z.object({
   pay_cod: z.boolean(),
   /** The shop's own look; null = the standard look. */
   theme: ThemeSchema.nullish().transform((v) => v ?? null),
+  /** What the shop sells; decides whether food-only product details are offered. */
+  sells: z.enum(SELLS).default('both'),
 })
 export type Shop = z.infer<typeof ShopSchema>
 
 export const SHOP_COLUMNS =
-  'slug, tagline, banner_text, city, fssai_no, delivery_note, closed_message, whatsapp, logo_path, is_published, ever_published, accepts_orders, delivery_mode, delivery_fee, min_order, free_delivery_above, lead_time_hours, pay_upi, pay_cod, theme'
+  'slug, tagline, banner_text, city, fssai_no, delivery_note, closed_message, whatsapp, logo_path, is_published, ever_published, accepts_orders, delivery_mode, delivery_fee, min_order, free_delivery_above, lead_time_hours, pay_upi, pay_cod, theme, sells'
 
 export const shopRules = (s: Shop): ShopRules => ({
   deliveryFee: s.delivery_fee,

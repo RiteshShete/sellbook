@@ -8,7 +8,7 @@ import {
   Switch,
   Textarea,
 } from '../../../components/ui'
-import { useOnlineDetails, useSaveOnlineDetails } from '../../shop/hooks/useShop'
+import { useOnlineDetails, useSaveOnlineDetails, useShop } from '../../shop/hooks/useShop'
 import {
   NUTRITION_FIELDS,
   hasFoodDetails,
@@ -16,6 +16,7 @@ import {
   parseNutrition,
   type NutritionKey,
   type OnlineDetails,
+  type Shop,
 } from '../../shop/schemas'
 import { ProductPhotos } from './ProductPhotos'
 
@@ -23,12 +24,14 @@ function OnlineForm({
   productId,
   d,
   startAsFood,
+  sells,
 }: {
   productId: string
   d: OnlineDetails
   startAsFood: boolean
+  sells: Shop['sells']
 }) {
-  const [food, setFood] = useState(startAsFood || hasFoodDetails(d))
+  const [food, setFood] = useState(startAsFood || sells === 'food' || hasFoodDetails(d))
   const [description, setDescription] = useState(d.description ?? '')
   const [ingredients, setIngredients] = useState(d.ingredients ?? '')
   const [allergens, setAllergens] = useState(d.allergens.join(', '))
@@ -66,7 +69,10 @@ function OnlineForm({
         maxLength={2000}
         onChange={(e) => setDescription(e.target.value)}
       />
-      <Switch label="This is a food item" checked={food} onChange={setFood} />
+      {/* A non-food shop never sees the switch, unless this product already has food details to clear. */}
+      {(sells !== 'other' || hasFoodDetails(d)) && (
+        <Switch label="This is a food item" checked={food} onChange={setFood} />
+      )}
       {food && (
         <>
           <Textarea
@@ -139,13 +145,14 @@ export function ProductOnlineCard({
   startAsFood?: boolean
 }) {
   const details = useOnlineDetails(productId)
+  const shop = useShop()
   return (
     <section
       className="mt-6 flex flex-col gap-4 rounded-2xl border border-border bg-surface p-4"
       aria-label="Online shop details"
     >
       <h2 className="font-display text-xl">In your online shop</h2>
-      {details.isPending ? (
+      {details.isPending || shop.isPending ? (
         <Skeleton className="h-40 w-full" />
       ) : details.isError ? (
         <ErrorState error={details.error} onRetry={() => void details.refetch()} />
@@ -157,6 +164,7 @@ export function ProductOnlineCard({
             productId={productId}
             d={details.data}
             startAsFood={startAsFood}
+            sells={shop.data?.sells ?? 'both'}
           />
         </>
       )}
