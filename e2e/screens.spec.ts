@@ -57,6 +57,7 @@ const SCREENS: Screen[] = [
     },
   },
   { name: '13-more', path: '/more' },
+  { name: '13b-get-set-up', path: '/more/start', afterOnly: true },
   { name: '14-bill-receipt', path: `/orders/${orderId}`, afterOnly: true },
   { name: '15-activity-all', path: '/activity', afterOnly: true },
   { name: '16-activity-orders', path: '/activity?tab=order', afterOnly: true },
@@ -165,6 +166,29 @@ test.describe(`screens (${label})`, () => {
     await expect(page.getByText('Look saved').first()).toBeVisible()
     await expect(page.getByLabel('WhatsApp number customers can message')).toHaveCount(1)
     await expect(page.getByRole('heading', { name: 'Colours and fonts' })).toHaveCount(1)
+  })
+
+  test('onboarding: Today card, the Get set up page and the language choice', async ({ page }) => {
+    test.skip(label !== 'after')
+    await signIn(page)
+    await mockApi(page)
+    await page.goto(`${BASE}/`)
+    const card = page.getByRole('region', { name: 'Finish setting up' })
+    await expect(card).toBeVisible()
+    await card.getByRole('link', { name: 'Continue' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Get set up' })).toBeVisible()
+    await expect(page.getByRole('progressbar')).toBeVisible()
+    await page.getByLabel('Language').selectOption('mr')
+    await expect(page.getByRole('heading', { level: 1, name: 'सुरुवात करा' })).toBeVisible()
+    await page.getByLabel('भाषा').selectOption('en')
+
+    // hiding the card is remembered on this phone
+    await page.goto(`${BASE}/`)
+    await page.getByRole('region', { name: 'Finish setting up' }).getByRole('button', { name: 'Hide' }).click()
+    await expect(page.getByRole('region', { name: 'Finish setting up' })).toHaveCount(0)
+    await page.reload()
+    await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Finish setting up' })).toHaveCount(0)
   })
 
   test('the old /more/shop address opens Shop on the Online shop view', async ({ page }) => {

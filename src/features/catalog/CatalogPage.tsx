@@ -1,6 +1,7 @@
 import { FileUp, Plus, Tags, Tag } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Page } from '../../app/Page'
+import { NextStepLink } from '../onboarding/NextStepLink'
 import { Badge, EmptyState, ErrorState, Skeleton, UnderlineTabs } from '../../components/ui'
 import { pluralize } from '../../lib/format'
 import { useCanWrite } from '../plan/hooks/usePlan'
@@ -86,6 +87,7 @@ function ProductsBody() {
           <EmptyState
             title="No products yet"
             description="Add the things you sell, with a price for each size or flavour."
+            action={<NextStepLink />}
           />
           {canWrite && <ImportEntryCards />}
         </div>

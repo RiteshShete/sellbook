@@ -1,4 +1,5 @@
 import { Search } from 'lucide-react'
+import { Suspense, lazy } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import headerBg from '../../assets/home/header-bg.png'
 import { EmptyArt, EmptyState, ErrorState, Skeleton, UnderlineTabs } from '../../components/ui'
@@ -10,7 +11,11 @@ import { NewOrderCard } from './components/NewOrderCard'
 import { PrepList } from './components/PrepList'
 import { ReadyToHandOver } from './components/ReadyToHandOver'
 import { ProGate } from '../plan/components/ProGate'
+import { NextStepLink } from '../onboarding/NextStepLink'
 import { useOrders } from './hooks/useOrders'
+
+// Loaded on demand so the set-up text does not weigh down Today for a finished shop.
+const GetStartedCard = lazy(() => import('../onboarding/GetStartedCard'))
 
 type View = 'orders' | 'prep'
 
@@ -45,6 +50,9 @@ export function HomePage() {
       <div
         className={`mx-auto flex w-full max-w-2xl lg:max-w-[75vw] min-w-0 flex-col gap-4 px-4 pt-4 pb-4`}
       >
+        <Suspense fallback={null}>
+          <GetStartedCard />
+        </Suspense>
         <NeedsActionList />
         <ReadyToHandOver />
         <UnderlineTabs label="Show" options={VIEWS} value={view} onChange={setView} />
@@ -106,6 +114,7 @@ function NewOrders() {
         art={<EmptyArt />}
         title="No new orders"
         description="Orders you add show up here until you mark them ready."
+        action={<NextStepLink />}
       />
     )
   }

@@ -49,10 +49,10 @@ export function CreateShopPage() {
 
   const create = useMutation({
     mutationFn: () => createShop(client, { invite, slug, name }),
-    onSuccess: async (shop) => {
+    onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.myContext })
       toast.success('Your shop is set up')
-      navigate(`/more?shop=${shop.slug}`, { replace: true })
+      navigate('/more/start', { replace: true })
     },
     onError: (e: Error) => setErrors({ form: e.message }),
   })
