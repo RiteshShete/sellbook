@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { Tip } from '../../onboarding/Tip'
 import { Page } from '../../../app/Page'
 import { Button, Input, Textarea, toast } from '../../../components/ui'
 import { uuid } from '../../../lib/id'
@@ -68,6 +69,7 @@ export function OrderForm({ order, notice }: { order?: OrderWithItems; notice?: 
     >
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         {notice}
+        {!order && <Tip id="newOrder" text="tip.newOrder" />}
         {!order && pro && <VoiceOrder form={form} />}
         <CustomerFields form={form} />
         <div className="grid grid-cols-2 gap-2">
