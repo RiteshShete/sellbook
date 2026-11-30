@@ -282,6 +282,8 @@ export const UpdateShopRequest = z.strictObject({
   pay_cod: z.boolean().optional(),
   /** null puts the standard look back. */
   theme: ThemeSchema.nullish(),
+  /** Owner app only: what the shop sells (decides if food-only product details are offered). */
+  sells: z.enum(['food', 'other', 'both']).optional(),
 })
 
 export const PublishChecklistItems = [

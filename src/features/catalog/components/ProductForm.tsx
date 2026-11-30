@@ -11,6 +11,7 @@ import {
 } from '../hooks/useCatalog'
 import { useProductDraft } from '../hooks/useProductDraft'
 import { draftFromProduct, validateProductDraft, type Product, type VariantDraft } from '../schemas'
+import { useShop } from '../../shop/hooks/useShop'
 import { ProductOnlineCard } from './ProductOnlineCard'
 import { VariantFields } from './VariantFields'
 
@@ -19,7 +20,9 @@ type Pending = { kind: 'product' } | { kind: 'variant'; variant: VariantDraft } 
 export function ProductForm({ product }: { product?: Product }) {
   const navigate = useNavigate()
   const startAsFood = (useLocation().state as { food?: boolean } | null)?.food === true
-  const [isFood, setIsFood] = useState(false)
+  const sells = useShop().data?.sells ?? 'both'
+  const [chosenFood, setIsFood] = useState<boolean | null>(null) // null = follow what the shop sells
+  const isFood = chosenFood ?? sells === 'food'
   const form = useProductDraft(product ? draftFromProduct(product) : undefined)
   const categories = useCategories().data?.categories ?? []
   const save = useSaveProduct()
@@ -92,7 +95,9 @@ export function ProductForm({ product }: { product?: Product }) {
             onChange={(e) => form.setCategory(e.target.value || null)}
           />
         )}
-        {!product && <Switch label="This is a food item" checked={isFood} onChange={setIsFood} />}
+        {!product && sells !== 'other' && (
+          <Switch label="This is a food item" checked={isFood} onChange={setIsFood} />
+        )}
         <Switch
           label={form.draft.is_active ? 'Active' : 'Inactive (hidden when taking orders)'}
           checked={form.draft.is_active}

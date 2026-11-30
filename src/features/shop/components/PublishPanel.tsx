@@ -22,7 +22,9 @@ export function PublishPanel({ shop }: { shop: Shop }) {
     <section className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4">
       <h2 className="font-display text-xl">Publish</h2>
       <Switch
-        label={shop.is_published ? 'Live: customers can see and order' : 'Hidden: only you can see it'}
+        label={
+          shop.is_published ? 'Live: customers can see and order' : 'Hidden: only you can see it'
+        }
         checked={shop.is_published}
         disabled={publish.isPending}
         onChange={onToggle}

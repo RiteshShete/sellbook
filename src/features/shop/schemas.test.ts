@@ -1,23 +1,59 @@
 import { describe, expect, it } from 'vitest'
 import { PublishChecklistItems } from '../storefront/contract'
-import { MISSING_TEXT, OfferVariantSchema, ShopSchema, hasFoodDetails, parseAllergens, parseNutrition, shopRules } from './schemas'
+import {
+  MISSING_TEXT,
+  OfferVariantSchema,
+  ShopSchema,
+  hasFoodDetails,
+  parseAllergens,
+  parseNutrition,
+  shopRules,
+} from './schemas'
 
 const shopRow = {
-  slug: 'a-foods', tagline: null, banner_text: null, city: 'Pune', fssai_no: null, delivery_note: null,
-  closed_message: null, whatsapp: '919876543210', logo_path: null, is_published: false, ever_published: false,
-  accepts_orders: true, delivery_mode: 'both', delivery_fee: '40.00', min_order: 200, free_delivery_above: '500.00',
-  lead_time_hours: 24, pay_upi: true, pay_cod: true,
+  slug: 'a-foods',
+  tagline: null,
+  banner_text: null,
+  city: 'Pune',
+  fssai_no: null,
+  delivery_note: null,
+  closed_message: null,
+  whatsapp: '919876543210',
+  logo_path: null,
+  is_published: false,
+  ever_published: false,
+  accepts_orders: true,
+  delivery_mode: 'both',
+  delivery_fee: '40.00',
+  min_order: 200,
+  free_delivery_above: '500.00',
+  lead_time_hours: 24,
+  pay_upi: true,
+  pay_cod: true,
 }
 
 describe('ShopSchema', () => {
+  it('treats a shop with no "sells" value as selling both, and refuses an unknown one', () => {
+    expect(ShopSchema.parse(shopRow).sells).toBe('both')
+    expect(ShopSchema.parse({ ...shopRow, sells: 'food' }).sells).toBe('food')
+    expect(ShopSchema.safeParse({ ...shopRow, sells: 'cars' }).success).toBe(false)
+  })
   it('turns the database rupees into integer paise', () => {
     const shop = ShopSchema.parse(shopRow)
-    expect([shop.delivery_fee, shop.min_order, shop.free_delivery_above]).toEqual([4000, 20000, 50000])
-    expect(shopRules(shop)).toEqual({ deliveryFee: 4000, freeDeliveryAbove: 50000, minOrder: 20000 })
+    expect([shop.delivery_fee, shop.min_order, shop.free_delivery_above]).toEqual([
+      4000, 20000, 50000,
+    ])
+    expect(shopRules(shop)).toEqual({
+      deliveryFee: 4000,
+      freeDeliveryAbove: 50000,
+      minOrder: 20000,
+    })
   })
 
   it('keeps "no free delivery threshold" as null', () => {
-    expect(shopRules(ShopSchema.parse({ ...shopRow, free_delivery_above: null })).freeDeliveryAbove).toBeNull()
+    expect(
+      shopRules(ShopSchema.parse({ ...shopRow, free_delivery_above: null })).freeDeliveryAbove,
+    ).toBeNull()
   })
 
   it('refuses an unknown delivery mode', () => {
@@ -28,8 +64,15 @@ describe('ShopSchema', () => {
 describe('OfferVariantSchema', () => {
   it('reads a variant with its product and an offer in paise', () => {
     const v = OfferVariantSchema.parse({
-      id: 'v1', name: 'Retail', size_amount: '500', size_unit: 'g', price: '150.00', offer_price: '120.00', offer_label: 'Diwali',
-      offer_starts_at: '2026-11-23T18:30:00+00:00', offer_ends_at: '2026-11-25T18:30:00+00:00',
+      id: 'v1',
+      name: 'Retail',
+      size_amount: '500',
+      size_unit: 'g',
+      price: '150.00',
+      offer_price: '120.00',
+      offer_label: 'Diwali',
+      offer_starts_at: '2026-11-23T18:30:00+00:00',
+      offer_ends_at: '2026-11-25T18:30:00+00:00',
       products: { id: 'p1', name: 'Chakli', is_active: true, sort_order: 0 },
     })
     expect([v.price, v.offer_price]).toEqual([15000, 12000])
@@ -54,19 +97,34 @@ describe('parseAllergens', () => {
 
 describe('parseNutrition', () => {
   it('turns filled boxes into numbers and skips blank ones', () => {
-    expect(parseNutrition({ energy_kcal: '250', protein_g: ' 6,5 ', fat_g: '' })).toEqual({ ok: true, value: { energy_kcal: 250, protein_g: 6.5 } })
+    expect(parseNutrition({ energy_kcal: '250', protein_g: ' 6,5 ', fat_g: '' })).toEqual({
+      ok: true,
+      value: { energy_kcal: 250, protein_g: 6.5 },
+    })
   })
   it('is null when nothing is filled in', () => {
     expect(parseNutrition({})).toEqual({ ok: true, value: null })
   })
   it('names the first bad field', () => {
-    expect(parseNutrition({ sugars_g: 'lots' })).toEqual({ ok: false, error: 'Sugars (g): enter a number from 0 to 100000' })
+    expect(parseNutrition({ sugars_g: 'lots' })).toEqual({
+      ok: false,
+      error: 'Sugars (g): enter a number from 0 to 100000',
+    })
     expect(parseNutrition({ fat_g: '-1' }).ok).toBe(false)
   })
 })
 
 describe('hasFoodDetails', () => {
-  const base = { description: 'x', ingredients: null, allergens: [], veg_type: null, shelf_life: null, is_available: true, image_paths: [], nutrition: null }
+  const base = {
+    description: 'x',
+    ingredients: null,
+    allergens: [],
+    veg_type: null,
+    shelf_life: null,
+    is_available: true,
+    image_paths: [],
+    nutrition: null,
+  }
   it('is false for a product with only the normal details', () => {
     expect(hasFoodDetails(base)).toBe(false)
   })

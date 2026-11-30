@@ -30,9 +30,15 @@ export function ShopLogo({ path }: { path: string | null }) {
   return (
     <div className="flex items-center gap-4">
       {path ? (
-        <img src={catalogImageUrl(client, path)} alt="Shop logo" className="h-16 w-16 rounded-xl border border-border object-cover" />
+        <img
+          src={catalogImageUrl(client, path)}
+          alt="Shop logo"
+          className="h-16 w-16 rounded-xl border border-border object-cover"
+        />
       ) : (
-        <div className="grid h-16 w-16 place-items-center rounded-xl border border-dashed border-border-strong text-xs text-muted">No logo</div>
+        <div className="grid h-16 w-16 place-items-center rounded-xl border border-dashed border-border-strong text-xs text-muted">
+          No logo
+        </div>
       )}
       <div className="flex flex-col gap-1">
         <input
@@ -46,11 +52,20 @@ export function ShopLogo({ path }: { path: string | null }) {
             if (file) change.mutate(file)
           }}
         />
-        <Button variant="secondary" disabled={change.isPending} onClick={() => input.current?.click()}>
+        <Button
+          variant="secondary"
+          disabled={change.isPending}
+          onClick={() => input.current?.click()}
+        >
           {change.isPending ? 'Uploading…' : path ? 'Change logo' : 'Add logo'}
         </Button>
         {path && (
-          <Button variant="ghost" className="text-danger" disabled={remove.isPending} onClick={() => remove.mutate()}>
+          <Button
+            variant="ghost"
+            className="text-danger"
+            disabled={remove.isPending}
+            onClick={() => remove.mutate()}
+          >
             Remove
           </Button>
         )}

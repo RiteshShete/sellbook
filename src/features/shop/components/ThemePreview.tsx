@@ -34,13 +34,29 @@ const sample = (id: string, name: string, v: ReturnType<typeof variant>) => ({
 const SAMPLES = StorefrontCatalogSchema.parse({
   categories: [],
   products: [
-    sample('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1', 'Besan Ladoo', variant('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1', '160.00', '140.00')),
-    sample('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2', 'Chakli', variant('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2', '90.00', null)),
+    sample(
+      'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1',
+      'Besan Ladoo',
+      variant('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1', '160.00', '140.00'),
+    ),
+    sample(
+      'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2',
+      'Chakli',
+      variant('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2', '90.00', null),
+    ),
   ],
 }).products
 
 /** A small shop page drawn with the look being edited. Not interactive (`inert`): it is a picture of the page. */
-export function ThemePreview({ theme, shopName, slug }: { theme: Theme; shopName: string; slug: string }) {
+export function ThemePreview({
+  theme,
+  shopName,
+  slug,
+}: {
+  theme: Theme
+  shopName: string
+  slug: string
+}) {
   useShopFonts(theme.fonts)
   return (
     <div className="flex flex-col gap-2">
@@ -55,7 +71,9 @@ export function ThemePreview({ theme, shopName, slug }: { theme: Theme; shopName
           <span className="font-display text-xl">{shopName || 'Your shop'}</span>
         </div>
         <div className="flex flex-col gap-3 p-4">
-          <p className="rounded-xl bg-info-soft px-3 py-2 text-sm text-info-ink">Free delivery above ₹500</p>
+          <p className="rounded-xl bg-info-soft px-3 py-2 text-sm text-info-ink">
+            Free delivery above ₹500
+          </p>
           <ul className="grid grid-cols-2 gap-3">
             {SAMPLES.map((p) => (
               <StoreProductCard key={p.id} slug={slug} product={p} />

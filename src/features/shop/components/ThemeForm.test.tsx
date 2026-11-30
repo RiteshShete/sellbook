@@ -11,7 +11,9 @@ let call = 0
 vi.mock('../hooks/useShop', () => ({
   useUpdateShop: () => ({ mutate: call++ % 2 === 0 ? save : reset, isPending: false }),
 }))
-vi.mock('../../settings/hooks/useSettings', () => ({ useSettings: () => ({ data: { shop_name: 'Sellora' } }) }))
+vi.mock('../../settings/hooks/useSettings', () => ({
+  useSettings: () => ({ data: { shop_name: 'Sellora' } }),
+}))
 // The preview draws the real shop card; it has its own look in the browser tests.
 vi.mock('./ThemePreview', () => ({ ThemePreview: () => <div>preview</div> }))
 
@@ -22,8 +24,7 @@ afterEach(() => {
   call = 0
 })
 
-const shop = (theme: Shop['theme'] = null): Shop =>
-  ({ slug: 'sellora', theme }) as unknown as Shop
+const shop = (theme: Shop['theme'] = null): Shop => ({ slug: 'sellora', theme }) as unknown as Shop
 
 const byName = (id: string) => {
   const found = THEME_PRESETS.find((p) => p.id === id)
@@ -49,7 +50,9 @@ describe('ThemeForm', () => {
   it('refuses to save colours that are too faint, and says which', () => {
     render(<ThemeForm shop={shop()} />)
     fireEvent.change(screen.getByLabelText('Text'), { target: { value: '#fffaf0' } })
-    expect((screen.getByRole('button', { name: 'Save look' }) as HTMLButtonElement).disabled).toBe(true)
+    expect((screen.getByRole('button', { name: 'Save look' }) as HTMLButtonElement).disabled).toBe(
+      true,
+    )
     expect(screen.getByRole('alert').textContent).toContain('Text on the page background')
   })
 
@@ -65,9 +68,13 @@ describe('ThemeForm', () => {
   it('with a saved look: nothing to save until something changes, and it can go back to the standard look', () => {
     render(<ThemeForm shop={shop(byName('gold').theme)} />)
     expect(screen.getByText(/use your own look/)).toBeTruthy()
-    expect((screen.getByRole('button', { name: 'Save look' }) as HTMLButtonElement).disabled).toBe(true)
+    expect((screen.getByRole('button', { name: 'Save look' }) as HTMLButtonElement).disabled).toBe(
+      true,
+    )
     fireEvent.click(screen.getByRole('radio', { name: 'Light' }))
-    expect((screen.getByRole('button', { name: 'Save look' }) as HTMLButtonElement).disabled).toBe(false)
+    expect((screen.getByRole('button', { name: 'Save look' }) as HTMLButtonElement).disabled).toBe(
+      false,
+    )
     fireEvent.click(screen.getByRole('button', { name: 'Go back to the standard look' }))
     expect(reset).toHaveBeenCalledWith({ theme: null })
   })

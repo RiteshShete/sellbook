@@ -13,11 +13,17 @@ export function Calculator({ variants, rules }: { variants: OfferVariant[]; rule
   const lines = variants
     .filter((v) => (qty[v.id] ?? 0) > 0)
     .map((v) => ({
-      variant: { price: v.price, offer_price: v.offer_price, offer_starts_at: v.offer_starts_at, offer_ends_at: v.offer_ends_at },
+      variant: {
+        price: v.price,
+        offer_price: v.offer_price,
+        offer_starts_at: v.offer_starts_at,
+        offer_ends_at: v.offer_ends_at,
+      },
       qty: qty[v.id] ?? 0,
     }))
   const t = orderTotals(lines, rules, fulfilment)
-  const step = (id: string, by: number) => setQty((q) => ({ ...q, [id]: Math.min(50, Math.max(0, (q[id] ?? 0) + by)) }))
+  const step = (id: string, by: number) =>
+    setQty((q) => ({ ...q, [id]: Math.min(50, Math.max(0, (q[id] ?? 0) + by)) }))
 
   return (
     <section className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4">
@@ -37,11 +43,21 @@ export function Calculator({ variants, rules }: { variants: OfferVariant[]; rule
             <span className="min-w-0 flex-1 truncate text-sm">
               {v.products.name} · {variantLabel(v)}
             </span>
-            <button type="button" aria-label={`One less ${v.products.name} ${variantLabel(v)}`} className="grid h-11 w-11 place-items-center" onClick={() => step(v.id, -1)}>
+            <button
+              type="button"
+              aria-label={`One less ${v.products.name} ${variantLabel(v)}`}
+              className="grid h-11 w-11 place-items-center"
+              onClick={() => step(v.id, -1)}
+            >
               <Minus className="h-4 w-4" />
             </button>
             <span className="w-6 text-center tabular-nums">{qty[v.id] ?? 0}</span>
-            <button type="button" aria-label={`One more ${v.products.name} ${variantLabel(v)}`} className="grid h-11 w-11 place-items-center" onClick={() => step(v.id, 1)}>
+            <button
+              type="button"
+              aria-label={`One more ${v.products.name} ${variantLabel(v)}`}
+              className="grid h-11 w-11 place-items-center"
+              onClick={() => step(v.id, 1)}
+            >
               <Plus className="h-4 w-4" />
             </button>
           </li>
@@ -61,7 +77,11 @@ export function Calculator({ variants, rules }: { variants: OfferVariant[]; rule
         <dt className="font-medium">Customer pays</dt>
         <dd className="text-right font-medium">{formatINR(t.total)}</dd>
       </dl>
-      {lines.length > 0 && t.belowMinimum && <p className="text-sm text-danger-ink">Below your minimum order: the customer could not place this.</p>}
+      {lines.length > 0 && t.belowMinimum && (
+        <p className="text-sm text-danger-ink">
+          Below your minimum order: the customer could not place this.
+        </p>
+      )}
     </section>
   )
 }

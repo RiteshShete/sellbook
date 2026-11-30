@@ -32,7 +32,10 @@ export async function fetchShop(client: SupabaseClient): Promise<Shop | null> {
 }
 
 /** Money in the patch is integer paise; the database takes rupees. */
-export async function updateShop(client: SupabaseClient, patch: z.input<typeof UpdateShopRequest>): Promise<void> {
+export async function updateShop(
+  client: SupabaseClient,
+  patch: z.input<typeof UpdateShopRequest>,
+): Promise<void> {
   const p = UpdateShopRequest.parse(patch)
   const body = {
     ...p,
@@ -46,7 +49,10 @@ export async function updateShop(client: SupabaseClient, patch: z.input<typeof U
   throwIfError(error)
 }
 
-export async function setPublished(client: SupabaseClient, publish: boolean): Promise<PublishResult> {
+export async function setPublished(
+  client: SupabaseClient,
+  publish: boolean,
+): Promise<PublishResult> {
   const { data, error } = await client.rpc('set_shop_published', { p: publish })
   throwIfError(error)
   return PublishResultSchema.parse(data)
@@ -64,11 +70,18 @@ export async function fetchOfferVariants(client: SupabaseClient): Promise<OfferV
   return z
     .array(OfferVariantSchema)
     .parse(data)
-    .sort((a, b) => a.products.sort_order - b.products.sort_order || a.products.name.localeCompare(b.products.name))
+    .sort(
+      (a, b) =>
+        a.products.sort_order - b.products.sort_order ||
+        a.products.name.localeCompare(b.products.name),
+    )
 }
 
 /** Several variants, one percent or amount off, one date range (inclusive IST dates). Amount is in paise. */
-export async function bulkOffer(client: SupabaseClient, input: z.input<typeof BulkOfferRequest>): Promise<number> {
+export async function bulkOffer(
+  client: SupabaseClient,
+  input: z.input<typeof BulkOfferRequest>,
+): Promise<number> {
   const r = BulkOfferRequest.parse(input)
   const body = { ...r, ...(r.amount_off !== undefined && { amount_off: fromPaise(r.amount_off) }) }
   const { data, error } = await client.rpc('bulk_offer', { p: body })
@@ -77,7 +90,10 @@ export async function bulkOffer(client: SupabaseClient, input: z.input<typeof Bu
 }
 
 /** null = every offer of the shop. */
-export async function endOffers(client: SupabaseClient, variantIds: string[] | null): Promise<number> {
+export async function endOffers(
+  client: SupabaseClient,
+  variantIds: string[] | null,
+): Promise<number> {
   const { data, error } = await client.rpc('end_offers', { p_variant_ids: variantIds })
   throwIfError(error)
   return z.number().parse(data)
@@ -85,10 +101,18 @@ export async function endOffers(client: SupabaseClient, variantIds: string[] | n
 
 // ---- Product online details and pictures ------------------------------------------------------------------------------
 
-const DETAIL_COLUMNS = 'description, ingredients, allergens, veg_type, shelf_life, is_available, image_paths, nutrition'
+const DETAIL_COLUMNS =
+  'description, ingredients, allergens, veg_type, shelf_life, is_available, image_paths, nutrition'
 
-export async function fetchOnlineDetails(client: SupabaseClient, productId: string): Promise<OnlineDetails> {
-  const { data, error } = await client.from('products').select(DETAIL_COLUMNS).eq('id', productId).single()
+export async function fetchOnlineDetails(
+  client: SupabaseClient,
+  productId: string,
+): Promise<OnlineDetails> {
+  const { data, error } = await client
+    .from('products')
+    .select(DETAIL_COLUMNS)
+    .eq('id', productId)
+    .single()
   throwIfError(error)
   return OnlineDetailsSchema.parse(data)
 }
@@ -103,7 +127,8 @@ export async function saveOnlineDetails(
   throwIfError(error)
 }
 
-const STORAGE_FULL = 'Could not upload the picture. Your storage may be full, or your plan has ended.'
+const STORAGE_FULL =
+  'Could not upload the picture. Your storage may be full, or your plan has ended.'
 
 /** Uploads a resized picture (and its thumbnail for product pictures). Returns the path of the full size. */
 export async function uploadCatalogImage(
@@ -132,7 +157,11 @@ export async function uploadCatalogImage(
   return path
 }
 
-export async function removeCatalogImages(client: SupabaseClient, paths: string[], withThumbs: boolean): Promise<void> {
+export async function removeCatalogImages(
+  client: SupabaseClient,
+  paths: string[],
+  withThumbs: boolean,
+): Promise<void> {
   if (paths.length === 0) return
   const all = withThumbs ? paths.flatMap((p) => [p, thumbPath(p)]) : paths
   const { error } = await client.storage.from('catalog').remove(all)
