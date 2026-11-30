@@ -43,16 +43,12 @@ export function ThemeForm({ shop }: { shop: Shop }) {
   const busy = save.isPending || reset.isPending
   const unchanged = saved !== null && same(draft, saved)
 
-  const setColor = (key: ColorKey, hex: string) =>
-    setDraft({ ...draft, colors: { ...draft.colors, [key]: hex } })
+  const setColor = (key: ColorKey, hex: string) => setDraft({ ...draft, colors: { ...draft.colors, [key]: hex } })
   const setFont = (which: 'primary' | 'secondary', id: string) =>
     setDraft({ ...draft, fonts: { ...draft.fonts, [which]: id as FontId } })
 
   return (
-    <section
-      aria-labelledby="shop-look"
-      className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-4"
-    >
+    <section aria-labelledby="shop-look" className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-4">
       <div className="flex flex-col gap-1">
         <h2 id="shop-look" className="font-display text-xl">
           Colours and fonts
@@ -86,28 +82,13 @@ export function ThemeForm({ shop }: { shop: Shop }) {
 
       <div className="flex flex-col gap-3">
         {COLOR_KEYS.map((key) => (
-          <ColorField
-            key={key}
-            label={COLOR_LABELS[key]}
-            value={draft.colors[key]}
-            onChange={(hex) => setColor(key, hex)}
-          />
+          <ColorField key={key} label={COLOR_LABELS[key]} value={draft.colors[key]} onChange={(hex) => setColor(key, hex)} />
         ))}
       </div>
 
       <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
-        <Select
-          label="Heading font"
-          options={FONT_OPTIONS}
-          value={draft.fonts.primary}
-          onChange={(e) => setFont('primary', e.target.value)}
-        />
-        <Select
-          label="Text font"
-          options={FONT_OPTIONS}
-          value={draft.fonts.secondary}
-          onChange={(e) => setFont('secondary', e.target.value)}
-        />
+        <Select label="Heading font" options={FONT_OPTIONS} value={draft.fonts.primary} onChange={(e) => setFont('primary', e.target.value)} />
+        <Select label="Text font" options={FONT_OPTIONS} value={draft.fonts.secondary} onChange={(e) => setFont('secondary', e.target.value)} />
       </div>
 
       {problems.length > 0 && (
@@ -124,20 +105,11 @@ export function ThemeForm({ shop }: { shop: Shop }) {
       )}
 
       <div className="flex flex-col gap-2">
-        <Button
-          block
-          disabled={busy || problems.length > 0 || unchanged}
-          onClick={() => save.mutate({ theme: draft })}
-        >
+        <Button block disabled={busy || problems.length > 0 || unchanged} onClick={() => save.mutate({ theme: draft })}>
           {save.isPending ? 'Saving…' : 'Save look'}
         </Button>
         {saved && (
-          <Button
-            variant="secondary"
-            block
-            disabled={busy}
-            onClick={() => reset.mutate({ theme: null })}
-          >
+          <Button variant="secondary" block disabled={busy} onClick={() => reset.mutate({ theme: null })}>
             Go back to the standard look
           </Button>
         )}

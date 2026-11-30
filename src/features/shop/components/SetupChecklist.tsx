@@ -12,10 +12,7 @@ export function SetupChecklist({ input }: { input: ChecklistInput }) {
   const done = CHECKLIST_ROWS.length - missing.size
 
   return (
-    <section
-      aria-labelledby="setup-checklist"
-      className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4"
-    >
+    <section aria-labelledby="setup-checklist" className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4">
       <div className="flex items-baseline justify-between gap-3">
         <h2 id="setup-checklist" className="font-display text-xl">
           Set up your shop
@@ -43,10 +40,7 @@ export function SetupChecklist({ input }: { input: ChecklistInput }) {
                   <p className="text-sm text-muted">
                     {MISSING_TEXT[r.item]}{' '}
                     {r.fix && (
-                      <Link
-                        to={r.fix.to}
-                        className="font-medium text-text underline underline-offset-4"
-                      >
+                      <Link to={r.fix.to} className="font-medium text-text underline underline-offset-4">
                         {r.fix.label}
                       </Link>
                     )}

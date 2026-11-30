@@ -23,15 +23,11 @@ export function PricingOffersPage() {
         ) : shop.isError ? (
           <ErrorState error={shop.error} onRetry={() => void shop.refetch()} />
         ) : shop.data === null ? (
-          <p className="text-muted">
-            Set up your online shop first (More, then Set up your online shop).
-          </p>
+          <p className="text-muted">Set up your online shop first (More, then Set up your online shop).</p>
         ) : (
           <>
             <DeliveryForm key={shop.dataUpdatedAt} shop={shop.data} onChange={setSaved} />
-            {variants.data && (
-              <Calculator variants={variants.data} rules={shopRules({ ...shop.data, ...saved })} />
-            )}
+            {variants.data && <Calculator variants={variants.data} rules={shopRules({ ...shop.data, ...saved })} />}
           </>
         )}
       </div>

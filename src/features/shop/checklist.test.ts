@@ -60,12 +60,8 @@ describe('missingForPublish', () => {
   })
 
   it('needs a product that is active, available and has an active variant with a price', () => {
-    expect(missingForPublish(ready({ products: [product({ is_active: false })] }))).toEqual([
-      'available_variant',
-    ])
-    expect(missingForPublish(ready({ products: [product({ is_available: false })] }))).toEqual([
-      'available_variant',
-    ])
+    expect(missingForPublish(ready({ products: [product({ is_active: false })] }))).toEqual(['available_variant'])
+    expect(missingForPublish(ready({ products: [product({ is_available: false })] }))).toEqual(['available_variant'])
     const free = product({ variants: product().variants.map((v) => ({ ...v, price: 0 })) })
     expect(missingForPublish(ready({ products: [free] }))).toEqual(['available_variant'])
   })
@@ -74,20 +70,10 @@ describe('missingForPublish', () => {
     const upi = { pay_upi: true, pay_cod: false, whatsapp: '919000000001' }
     expect(missingForPublish(ready({ shop: upi }))).toEqual(['payment_method'])
     expect(
-      missingForPublish(
-        ready({
-          shop: upi,
-          settings: { shop_name: 'S', upi_id: 'shop@okbank', payee_name: 'Shop' },
-        }),
-      ),
+      missingForPublish(ready({ shop: upi, settings: { shop_name: 'S', upi_id: 'shop@okbank', payee_name: 'Shop' } })),
     ).toEqual([])
     expect(
-      missingForPublish(
-        ready({
-          shop: upi,
-          settings: { shop_name: 'S', upi_id: 'not-a-upi-id', payee_name: 'Shop' },
-        }),
-      ),
+      missingForPublish(ready({ shop: upi, settings: { shop_name: 'S', upi_id: 'not-a-upi-id', payee_name: 'Shop' } })),
     ).toEqual(['payment_method'])
   })
 

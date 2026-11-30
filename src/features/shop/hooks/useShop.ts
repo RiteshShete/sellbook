@@ -55,10 +55,7 @@ function useShopMutation<TArg, TResult>(fn: (arg: TArg) => Promise<TResult>, sav
 
 export function useUpdateShop(saved?: string) {
   const { client } = useAuth()
-  return useShopMutation(
-    (patch: z.input<typeof UpdateShopRequest>) => updateShop(client, patch),
-    saved,
-  )
+  return useShopMutation((patch: z.input<typeof UpdateShopRequest>) => updateShop(client, patch), saved)
 }
 
 export function useSetPublished() {
