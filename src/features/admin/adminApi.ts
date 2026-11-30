@@ -40,6 +40,35 @@ export const AdminShopSchema = z.object({
 })
 export type AdminShop = z.infer<typeof AdminShopSchema>
 
+/** One row of admin_shop_progress(): how far a shop has got with set-up. */
+export const AdminProgressSchema = z.object({
+  owner_id: z.guid(),
+  pay_ok: z.boolean(),
+  has_product: z.boolean(),
+  has_whatsapp: z.boolean(),
+  email_confirmed: z.boolean(),
+  is_published: z.boolean(),
+  orders_total: z.number().int(),
+  last_order_at: z.string().nullable(),
+})
+export type AdminProgress = z.infer<typeof AdminProgressSchema>
+
+/** The first set-up step a shop has not done, in the order the owner is guided through them; null = ready for customers. */
+export function stuckAt(p: AdminProgress): string | null {
+  if (!p.pay_ok) return 'A way to pay'
+  if (!p.has_product) return 'First product'
+  if (!p.has_whatsapp) return 'WhatsApp number'
+  if (!p.email_confirmed) return 'Recovery email'
+  if (!p.is_published) return 'Publish'
+  return null
+}
+
+export async function fetchAdminProgress(client: SupabaseClient): Promise<AdminProgress[]> {
+  const { data, error } = await client.rpc('admin_shop_progress')
+  throwIfError(error)
+  return z.array(AdminProgressSchema).parse(data)
+}
+
 export async function fetchAdminShops(client: SupabaseClient, query: string): Promise<AdminShop[]> {
   const { data, error } = await client.rpc('admin_list_shops', { p_query: query.trim() || null })
   throwIfError(error)

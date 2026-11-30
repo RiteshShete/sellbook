@@ -4,6 +4,7 @@ import { queryKeys } from '../../lib/queryKeys'
 import { useAuth } from '../auth/useAuth'
 import {
   decideRequest,
+  fetchAdminProgress,
   fetchAdminRequests,
   fetchAdminShops,
   fetchAdminStats,
@@ -51,6 +52,11 @@ export function useSetConfig() {
     mutationFn: (v: { key: ConfigKey; value: string }) => setConfig(client, v.key, v.value),
     onSuccess: () => toast.success('Saved'),
   })
+}
+
+export function useAdminProgress() {
+  const { client } = useAuth()
+  return useQuery({ queryKey: queryKeys.admin.progress, queryFn: () => fetchAdminProgress(client) })
 }
 
 export function useAdminShops(query: string) {

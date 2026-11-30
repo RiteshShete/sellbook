@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Button, Modal, Select } from '../../../components/ui'
 import { formatDate } from '../../../lib/dates'
 import { TIERS, TIER_LABEL, type Tier } from '../../plan/schemas'
-import type { AdminShop } from '../adminApi'
+import { stuckAt, type AdminProgress, type AdminShop } from '../adminApi'
 import { useSetSubscription } from '../useAdmin'
 
 const STATUS_LABEL: Record<AdminShop['status'], string> = {
@@ -22,7 +22,7 @@ const LENGTHS = [
 ]
 
 /** One shop with its plan. "Change plan" is the manual override for demo, promo and lifetime accounts. */
-export function ShopRow({ shop: s }: { shop: AdminShop }) {
+export function ShopRow({ shop: s, progress }: { shop: AdminShop; progress?: AdminProgress }) {
   const set = useSetSubscription()
   const [open, setOpen] = useState(false)
   const [tier, setTier] = useState<Tier>(s.tier)
@@ -49,6 +49,18 @@ export function ShopRow({ shop: s }: { shop: AdminShop }) {
         <dd>{s.lifetime ? 'Lifetime' : formatDate(s.ends_at)}</dd>
         <dt className="text-muted">Orders this month</dt>
         <dd className="tabular-nums">{s.orders_this_month}</dd>
+        {progress && (
+          <>
+            <dt className="text-muted">Set-up</dt>
+            <dd>
+              {stuckAt(progress)
+                ? `Stuck at: ${stuckAt(progress)}`
+                : progress.orders_total > 0
+                  ? 'Live, has orders'
+                  : 'Live, no orders yet'}
+            </dd>
+          </>
+        )}
         <dt className="text-muted">Joined</dt>
         <dd>{formatDate(s.created_at)}</dd>
       </dl>
