@@ -102,6 +102,7 @@ const results = []
 const pct = (sorted, q) => (sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * q))] : NaN)
 async function phase(name, users, secs, fn, total = Infinity) {
   let started = 0
+  const t0 = Date.now()
   const lat = []
   const codes = new Map()
   const samples = new Set()
@@ -132,7 +133,7 @@ async function phase(name, users, secs, fn, total = Infinity) {
   const bad = [...codes].filter(([c]) => c === 'network' || c >= 400).reduce((a, [, n]) => a + n, 0) - rejected
   const sorted = lat.sort((a, b) => a - b)
   const conns = psql(`select count(*) from pg_stat_activity where datname = 'postgres';`)
-  const row = { name, users, rps: Math.round(done / secs), p50: Math.round(pct(sorted, 0.5)), p95: Math.round(pct(sorted, 0.95)), p99: Math.round(pct(sorted, 0.99)), errPct: done ? (100 * bad) / done : 0, rejPct: done ? (100 * rejected) / done : 0, n: done, conns, samples: [...samples] }
+  const row = { name, users, rps: Math.round(done / ((Date.now() - t0) / 1000)), p50: Math.round(pct(sorted, 0.5)), p95: Math.round(pct(sorted, 0.95)), p99: Math.round(pct(sorted, 0.99)), errPct: done ? (100 * bad) / done : 0, rejPct: done ? (100 * rejected) / done : 0, n: done, conns, samples: [...samples] }
   results.push(row)
   console.log(`  ${name.padEnd(20)} ${String(users).padStart(4)} users | ${String(row.rps).padStart(5)} req/s | p50 ${String(row.p50).padStart(5)} ms  p95 ${String(row.p95).padStart(5)} ms  p99 ${String(row.p99).padStart(5)} ms | errors ${row.errPct.toFixed(1)}% | refused by the shop's rules ${row.rejPct.toFixed(0)}% | db connections ${conns}`)
   for (const s of row.samples) console.log(`      e.g. ${s}`)
