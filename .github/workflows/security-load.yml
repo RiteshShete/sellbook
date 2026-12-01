@@ -4,6 +4,8 @@ name: Security and load
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * 1' # every Monday, 03:17 UTC: a regression in the isolation or the speed shows up within a week
   push:
     branches: [security-hardening]
 
