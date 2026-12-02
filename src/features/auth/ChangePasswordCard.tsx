@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { Button, Input, toast } from '../../components/ui'
 import { changePassword } from './authActions'
 import { NewPasswordSchema, validateForm } from './schemas'
@@ -36,6 +37,7 @@ export function ChangePasswordCard() {
       <h2 className="font-display text-xl">Change password</h2>
       <form onSubmit={onSubmit} noValidate className="mt-3 flex flex-col gap-3">
         <Input
+          hideLabel
           label="Current password"
           type="password"
           autoComplete="current-password"
@@ -47,6 +49,7 @@ export function ChangePasswordCard() {
           error={errors.current}
         />
         <Input
+          hideLabel
           label="New password (at least 8 characters)"
           type="password"
           autoComplete="new-password"
@@ -61,6 +64,11 @@ export function ChangePasswordCard() {
           {change.isPending ? 'Changing…' : 'Change password'}
         </Button>
       </form>
+      <div className="mt-3 flex justify-center">
+        <Link to="/forgot" className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">
+          Forgot password? Try resetting it.
+        </Link>
+      </div>
     </section>
   )
 }

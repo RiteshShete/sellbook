@@ -1,6 +1,6 @@
 import { Package, ReceiptText, Tag, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { Button, EmptyState, ErrorState, Skeleton } from '../../../components/ui'
+import { Badge, Button, EmptyState, ErrorState, Skeleton } from '../../../components/ui'
 import { dayLabel, formatDateTime, isoDay } from '../../../lib/dates'
 import type { ActivityTab, AuditRow } from '../api/activityApi'
 import { describeActivity, type ActivityKind, type ActivityLine } from '../describe'
@@ -11,6 +11,8 @@ const ICONS: Record<ActivityKind, LucideIcon> = {
   product: Package,
   variant: Tag,
 }
+
+const KIND_LABEL: Record<ActivityKind, string> = { order: 'Order', product: 'Product', variant: 'Variant' }
 
 export interface Entry {
   id: number
@@ -46,9 +48,18 @@ function EntryRow({ entry, showHeading }: { entry: Entry; showHeading: boolean }
     <div className="flex items-start gap-3 px-4 py-3">
       <Icon className="mt-0.5 h-5 w-5 shrink-0 text-muted" aria-hidden />
       <div className="min-w-0 flex-1">
-        {showHeading && <p className="truncate font-medium">{line.heading}</p>}
-        <p className={showHeading ? 'text-body' : 'font-medium'}>{line.text}</p>
-        <p className="text-xs text-muted">{formatDateTime(entry.at)}</p>
+        {showHeading ? (
+          <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1.5">
+            <p className="min-w-0 flex-[1_1_8rem] truncate font-medium">{line.heading}</p>
+            <span className="flex flex-none flex-wrap justify-end gap-2">
+              <Badge kind="notPaid">{KIND_LABEL[line.kind]}</Badge>
+              <Badge kind="notPaid">{line.text}</Badge>
+            </span>
+          </div>
+        ) : (
+          <p className="font-medium">{line.text}</p>
+        )}
+        <p className="mt-1.5 text-xs text-muted">{formatDateTime(entry.at)}</p>
       </div>
     </div>
   )

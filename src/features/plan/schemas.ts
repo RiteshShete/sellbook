@@ -103,6 +103,13 @@ export function daysLeft(endsAt: string | null, now: Date): number | null {
   return endsAt === null ? null : Math.ceil((new Date(endsAt).getTime() - now.getTime()) / 86_400_000)
 }
 
+/** The label under the shop name on the account screens: "PRO MEMBER", "BASE MEMBER", "FREE TRIAL" or "PLAN ENDED". */
+export function memberLabel(plan: Plan): string {
+  if (plan.status === 'grace_readonly' || plan.status === 'locked') return 'PLAN ENDED'
+  if (plan.tier === null) return 'NO PLAN'
+  return plan.tier === 'trial' ? 'FREE TRIAL' : `${TIER_LABEL[plan.tier].toUpperCase()} MEMBER`
+}
+
 /** One short line for the profile menu: the plan name and how much of its order limit is used. */
 export function planChip(plan: Plan): string {
   const name = plan.tier ? TIER_LABEL[plan.tier] : 'No plan'

@@ -3,6 +3,7 @@ import {
   formatDate,
   formatDayMonth,
   formatDateTime,
+  formatTime,
   formatMonth,
   formatMonthShort,
   isMonthKey,
@@ -89,6 +90,7 @@ describe('formatDate / formatDateTime', () => {
     expect(formatDate(new Date('2026-09-30T18:30:00Z'))).toBe('01 Oct 2026')
     expect(formatDate('2026-10-08')).toBe('08 Oct 2026')
     expect(formatDateTime(new Date('2026-10-08T10:35:00Z'))).toBe('08 Oct 2026, 4:05 PM')
+    expect(formatTime(new Date('2026-10-08T10:35:00Z'))).toBe('4:05 PM')
   })
   it('throws on invalid input', () => {
     expect(() => formatDate('nope')).toThrow(RangeError)

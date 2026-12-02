@@ -315,6 +315,20 @@ export async function mockApi(page: Page, opts: MockOptions = {}): Promise<void>
       }
       return json([])
     }
+    if (path === '/rest/v1/orders' && url.searchParams.get('deleted_at')?.startsWith('not.is')) {
+      return json([
+        { id: '00000000-0000-4000-8000-0000000000a1', order_no: 58, customer_name: 'test 2', total: 150, deleted_at: '2026-12-01T17:20:00Z' },
+        { id: '00000000-0000-4000-8000-0000000000a2', order_no: 52, customer_name: 'test 2', total: 150, deleted_at: '2026-12-01T17:20:00Z' },
+        { id: '00000000-0000-4000-8000-0000000000a3', order_no: 46, customer_name: 'Anushka chambavane', total: 65, deleted_at: '2026-11-20T17:20:00Z' },
+      ])
+    }
+    if (path === '/rest/v1/plan_limits') {
+      return json([
+        { tier: 'trial', price_paise: 0, orders_limit: 10, orders_scope: 'total', products_limit: 5, pro_features: true, period_days: 30, storage_bytes: null, bill_keep_days: null },
+        { tier: 'base', price_paise: 10000, orders_limit: 100, orders_scope: 'month', products_limit: 30, pro_features: false, period_days: 30, storage_bytes: null, bill_keep_days: null },
+        { tier: 'pro', price_paise: 25000, orders_limit: 500, orders_scope: 'month', products_limit: null, pro_features: true, period_days: 30, storage_bytes: null, bill_keep_days: null },
+      ])
+    }
     if (path === '/rest/v1/audit_log') {
       const ent = url.searchParams.get('entity')?.replace(/^in\.\(|\)$|"/g, '').split(',') ?? []
       const eid = url.searchParams.get('entity_id')?.replace('eq.', '')

@@ -68,6 +68,10 @@ const SCREENS: Screen[] = [
   { name: '20-money-reports', path: '/analytics?view=reports', afterOnly: true },
   { name: '22-orders', path: '/orders', afterOnly: true },
   { name: '23-shop-online', path: '/catalog?view=shop', afterOnly: true },
+  { name: '24-plan', path: '/plan', afterOnly: true },
+  { name: '25-trash', path: '/trash', afterOnly: true },
+  { name: '26-account', path: '/account', afterOnly: true },
+  { name: '27-privacy', path: '/privacy', afterOnly: true },
   {
     name: '21-account-menu',
     path: '/',

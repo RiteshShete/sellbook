@@ -79,6 +79,11 @@ export function formatDateTime(value: Date | string): string {
 }
 
 /** True for a "YYYY-MM" month key. */
+/** "10:50 PM" in Asia/Kolkata. */
+export function formatTime(value: Date | string): string {
+  return formatInTimeZone(toDate(value), IST, 'h:mm a')
+}
+
 export function isMonthKey(value: string): boolean {
   return MONTH_RE.test(value)
 }

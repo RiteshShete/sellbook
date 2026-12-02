@@ -53,6 +53,9 @@ const en = {
   'stay.installIphone': 'On an iPhone: tap Share, then Add to Home Screen.',
   'help.title': 'Help',
   'help.start': 'Go to the Get set up steps',
+  'help.language': 'Select the preferred language',
+  'help.contact': 'Contact Us',
+  'help.contactNote': 'Talk to our support team.',
 }
 
 const mr: typeof en = {
@@ -104,6 +107,9 @@ const mr: typeof en = {
   'stay.installIphone': 'आयफोनवर: शेअर दाबा, मग होम स्क्रीनवर जोडा.',
   'help.title': 'मदत',
   'help.start': 'सुरुवातीच्या पायऱ्यांवर जा',
+  'help.language': 'पसंतीची भाषा निवडा',
+  'help.contact': 'संपर्क करा',
+  'help.contactNote': 'आमच्या सपोर्ट टीमशी बोला.',
 }
 
 const hi: typeof en = {
@@ -155,6 +161,9 @@ const hi: typeof en = {
   'stay.installIphone': 'आईफ़ोन पर: शेयर दबाएं, फिर होम स्क्रीन पर जोड़ें।',
   'help.title': 'मदद',
   'help.start': 'शुरुआत के कदमों पर जाएं',
+  'help.language': 'पसंदीदा भाषा चुनें',
+  'help.contact': 'संपर्क करें',
+  'help.contactNote': 'हमारी सपोर्ट टीम से बात करें।',
 }
 
 export type OnbKey = keyof typeof en
