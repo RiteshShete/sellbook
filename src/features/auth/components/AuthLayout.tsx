@@ -26,7 +26,7 @@ export function AuthLayout({ title, intro, footer, children }: AuthLayoutProps) 
       <main className="relative mx-auto flex min-h-dvh max-w-sm flex-col justify-end px-6 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(4rem,env(safe-area-inset-bottom))]">
         <div className="rounded-[18px] bg-gradient-to-b from-white from-86% to-auth-strip">
           <div className="flex flex-col gap-6 rounded-[18px] bg-gradient-to-t from-white via-auth-card-mid to-auth-card-top px-4 py-5 shadow-[0_0_4px_1px_rgb(0_0_0/0.25)]">
-            <div className="flex items-center justify-center gap-3">
+            <div className="-mb-3 flex items-center justify-center gap-1.5">
               <img src={logo} alt="" className="size-14 drop-shadow-[3px_4px_7px_rgb(0_0_0/0.16)]" />
               <Brand className="font-display text-[32px] leading-none text-auth-brand">Sellbook</Brand>
             </div>
