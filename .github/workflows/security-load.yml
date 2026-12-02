@@ -1,0 +1,45 @@
+# Security audit + load test on a LOCAL Supabase stack started inside the runner. It never touches a hosted project and needs no
+# secrets. Run it by hand (Actions > Security and load > Run workflow) and read the summary at the bottom of the run.
+name: Security and load
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * 1' # every Monday, 03:17 UTC: a regression in the isolation or the speed shows up within a week
+  push:
+    branches: [security-hardening]
+
+permissions:
+  contents: read
+
+jobs:
+  audit-and-load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN: placeholder # turns phone sign-up on locally; no SMS is ever sent
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Dependencies (production) have no known vulnerabilities
+        run: npm audit --omit=dev --audit-level=high
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - run: supabase start
+      - name: Security audit (every check must pass)
+        run: |
+          eval "$(supabase status -o env | sed 's/^/export /')"
+          VITE_SUPABASE_URL=http://127.0.0.1:54321 VITE_SUPABASE_ANON_KEY="$ANON_KEY" VITE_STOREFRONT_ENABLED=true npm run build
+          npm run scan-dist
+          export AUDIT_URL=http://127.0.0.1:54321 AUDIT_ANON_KEY="$ANON_KEY"
+          node scripts/security-audit.mjs
+      - name: Load test and integrity checks
+        run: |
+          eval "$(supabase status -o env | sed 's/^/export /')"
+          export LOAD_URL=http://127.0.0.1:54321 LOAD_ANON_KEY="$ANON_KEY" LOAD_JWT_SECRET="$JWT_SECRET"
+          node scripts/load-test.mjs
