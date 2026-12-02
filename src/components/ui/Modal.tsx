@@ -7,13 +7,15 @@ export interface ModalProps {
   children: ReactNode
   /** 'center' = dialog, 'bottom' = bottom sheet */
   placement?: 'center' | 'bottom'
+  /** Bottom sheet only: a drag handle instead of the title bar (the title still names the dialog for screen readers). */
+  grabber?: boolean
 }
 
 /**
  * Accessible overlay. Closes on Escape and backdrop tap; locks page scroll behind it (iOS drags
  * the page otherwise) and moves focus into the dialog, returning it on close.
  */
-export function Modal({ open, onClose, title, children, placement = 'center' }: ModalProps) {
+export function Modal({ open, onClose, title, children, placement = 'center', grabber = false }: ModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -59,7 +61,7 @@ export function Modal({ open, onClose, title, children, placement = 'center' }: 
   const bottom = placement === 'bottom'
   return (
     <div
-      className={`fixed inset-0 z-50 flex bg-black/40 ${bottom ? 'items-end' : 'items-center justify-center p-4'}`}
+      className={`fixed inset-0 z-50 flex bg-black/40 ${grabber ? 'backdrop-blur-[3px]' : ''} ${bottom ? 'items-end' : 'items-center justify-center p-4'}`}
       onClick={onClose}
     >
       <div
@@ -69,19 +71,25 @@ export function Modal({ open, onClose, title, children, placement = 'center' }: 
         aria-modal="true"
         aria-label={title}
         onClick={(e) => e.stopPropagation()}
-        className={`w-full min-w-0 bg-surface outline-none text-text ${bottom ? 'max-h-[85dvh] overflow-y-auto rounded-t-3xl pb-[env(safe-area-inset-bottom)]' : 'max-w-sm rounded-3xl'}`}
+        className={`w-full min-w-0 bg-surface outline-none text-text ${bottom ? `${grabber ? 'max-h-[92dvh]' : 'max-h-[85dvh]'} overflow-y-auto rounded-t-3xl pb-[env(safe-area-inset-bottom)]` : 'max-w-sm rounded-3xl'}`}
       >
-        <div className="flex items-center justify-between gap-2 border-b border-border px-5 py-3">
-          <h2 className="text-lg font-semibold">{title}</h2>
-          <button
-            type="button"
-            aria-label="Close"
-            onClick={onClose}
-            className="flex min-h-11 min-w-11 items-center justify-center text-2xl text-muted"
-          >
-            ×
-          </button>
-        </div>
+        {grabber ? (
+          <div className="flex justify-center py-3" aria-hidden>
+            <div className="h-[5px] w-[82px] rounded-full bg-muted" />
+          </div>
+        ) : (
+          <div className="flex items-center justify-between gap-2 border-b border-border px-5 py-3">
+            <h2 className="text-lg font-semibold">{title}</h2>
+            <button
+              type="button"
+              aria-label="Close"
+              onClick={onClose}
+              className="flex min-h-11 min-w-11 items-center justify-center text-2xl text-muted"
+            >
+              ×
+            </button>
+          </div>
+        )}
         <div className="p-5">{children}</div>
       </div>
     </div>

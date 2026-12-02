@@ -1,3 +1,10 @@
+/** Account pages opened from the profile menu: inner pages with a back button and no bottom bar (Settings keeps it for now). */
+const NO_TAB_BAR = ['/plan', '/account', '/trash', '/activity', '/more/help']
+
+export function hidesTabBar(pathname: string): boolean {
+  return NO_TAB_BAR.some((p) => pathname === p || pathname.startsWith(`${p}/`))
+}
+
 export type TabId = 'today' | 'orders' | 'money' | 'shop'
 
 /**

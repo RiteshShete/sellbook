@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { activeTab } from './activeTab'
+import { activeTab, hidesTabBar } from './activeTab'
 
 describe('activeTab', () => {
   it('puts the main screens under their tab', () => {
@@ -22,5 +22,16 @@ describe('activeTab', () => {
     expect(activeTab('/more')).toBeNull()
     expect(activeTab('/settings')).toBeNull()
     expect(activeTab('/plan')).toBeNull()
+  })
+})
+
+describe('hidesTabBar', () => {
+  it('hides the bar on the account pages but not on the tabs or Settings', () => {
+    for (const p of ['/plan', '/account', '/trash', '/activity', '/activity/order/abc', '/more/help']) {
+      expect(hidesTabBar(p), p).toBe(true)
+    }
+    for (const p of ['/', '/orders', '/analytics', '/catalog', '/settings', '/more', '/orders/new']) {
+      expect(hidesTabBar(p), p).toBe(false)
+    }
   })
 })

@@ -5,6 +5,7 @@ import { Button, Input, Skeleton, toast } from '../../components/ui'
 import { signUpWithId } from './authActions'
 import { GoogleButton } from './components/GoogleButton'
 import { Captcha, captchaRequired } from './components/Captcha'
+import { AuthLayout, authFooterLink } from './components/AuthLayout'
 import { ForgotCodeFlow } from './ForgotCodeFlow'
 import { parseLoginId, type LoginId } from './loginId'
 import { NewPasswordSchema, validateForm } from './schemas'
@@ -22,16 +23,32 @@ function useFieldErrors() {
   return { errors, setErrors, clear }
 }
 
-/** The plain page the account screens share: a title, the content, and the way back to sign-in. */
-function AuthShell({ title, children }: { title: string; children: ReactNode }) {
+/** The card the account screens share: a title, the content, and (by default) the way back to sign-in. */
+function AuthShell({
+  title,
+  intro,
+  footer,
+  children,
+}: {
+  title: string
+  intro?: string
+  footer?: ReactNode
+  children: ReactNode
+}) {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-5 px-6 py-[max(2rem,env(safe-area-inset-top))]">
-      <h1 className="font-display text-3xl">{title}</h1>
+    <AuthLayout
+      title={title}
+      intro={intro}
+      footer={
+        footer ?? (
+          <Link to="/login" className={authFooterLink}>
+            Back to Sign in
+          </Link>
+        )
+      }
+    >
       {children}
-      <Link to="/login" className={`inline-flex min-h-11 items-center ${link}`}>
-        Back to sign in
-      </Link>
-    </main>
+    </AuthLayout>
   )
 }
 
@@ -87,10 +104,21 @@ export function SignupPage() {
   }
 
   return (
-    <AuthShell title="Create your shop">
-      <p className="text-muted">Free for 30 days. No payment details needed to start.</p>
+    <AuthShell
+      title="Create your shop"
+      intro="Free for 30 days. No payment details needed."
+      footer={
+        <>
+          Already have an account?&nbsp;
+          <Link to="/login" className={authFooterLink}>
+            Sign in
+          </Link>
+        </>
+      }
+    >
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <Input
+          inCard
           label="Email or mobile number"
           type="text"
           inputMode="email"
@@ -105,6 +133,7 @@ export function SignupPage() {
           error={errors.email}
         />
         <Input
+          inCard
           label="Password (at least 8 characters)"
           type="password"
           autoComplete="new-password"
@@ -126,7 +155,7 @@ export function SignupPage() {
             clear('accept')
           }}
             />
-            <span>
+            <span className="text-sm">
               I agree to the{' '}
               <Link to="/terms" target="_blank" rel="noreferrer" className={link}>
                 Terms
@@ -142,7 +171,7 @@ export function SignupPage() {
         </div>
         <Captcha key={attempt} onToken={setCaptcha} />
         {errors.captcha && <p role="alert" className="text-sm text-danger">{errors.captcha}</p>}
-        <Button type="submit" block disabled={signup.isPending}>
+        <Button type="submit" variant="lime" block disabled={signup.isPending}>
           {signup.isPending ? 'Creating…' : 'Create account'}
         </Button>
         <GoogleButton returnTo="create-shop" />
@@ -154,8 +183,8 @@ export function SignupPage() {
 /** Forgot password: a 6-digit code is emailed (the same answer whether or not the account exists). */
 export function ForgotPasswordPage() {
   return (
-    <AuthShell title="Forgot password">
-      <ForgotCodeFlow doneTo="/" />
+    <AuthShell title="Forgot Password">
+      <ForgotCodeFlow doneTo="/" inCard />
     </AuthShell>
   )
 }
@@ -205,6 +234,7 @@ export function ResetPasswordPage() {
     <AuthShell title="New password">
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <Input
+          inCard
           label="New password (at least 8 characters)"
           type="password"
           autoComplete="new-password"
@@ -215,7 +245,7 @@ export function ResetPasswordPage() {
           }}
           error={errors.password}
         />
-        <Button type="submit" block disabled={save.isPending}>
+        <Button type="submit" variant="lime" block disabled={save.isPending}>
           {save.isPending ? 'Saving…' : 'Save password'}
         </Button>
       </form>

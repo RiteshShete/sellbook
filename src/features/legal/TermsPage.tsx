@@ -1,11 +1,11 @@
 import { Page } from '../../app/Page'
 import { APP_TERMS, PRIVACY, SHOP_TERMS, type TermsSection } from './terms'
 
-function Group({ heading, note, sections }: { heading: string; note: string; sections: TermsSection[] }) {
+function Group({ heading, note, sections }: { heading?: string; note: string; sections: TermsSection[] }) {
   return (
     <section className="mb-8">
-      <h2 className="font-display text-xl">{heading}</h2>
-      <p className="mt-1 text-sm text-muted">{note}</p>
+      {heading && <h2 className="font-display text-xl">{heading}</h2>}
+      <p className={`text-sm text-muted ${heading ? 'mt-1' : ''}`}>{note}</p>
       {sections.map((s) => (
         <div key={s.title} className="mt-4 rounded-2xl border border-border bg-surface p-4">
           <h3 className="font-medium">{s.title}</h3>
@@ -43,7 +43,6 @@ export function PrivacyPage() {
   return (
     <Page title="Privacy" back="/more">
       <Group
-        heading="Privacy policy"
         note="What we keep about you and your customers, why, and your choices."
         sections={PRIVACY}
       />

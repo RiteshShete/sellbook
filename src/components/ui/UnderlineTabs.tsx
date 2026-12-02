@@ -25,7 +25,7 @@ export function UnderlineTabs<T extends string>({
             role="radio"
             aria-checked={active}
             onClick={() => onChange(o.value)}
-            className={`min-h-12 min-w-0 flex-1 truncate border-b-2 px-2 py-3 text-base font-bold ${active ? 'border-text text-text' : 'border-tab-line text-muted'}`}
+            className={`min-h-12 min-w-0 flex-1 truncate border-b-2 py-3 font-bold ${options.length > 3 ? 'px-0.5 text-sm' : 'px-2 text-base'} ${active ? 'border-text text-text' : 'border-tab-line text-muted'}`}
           >
             {o.label}
           </button>

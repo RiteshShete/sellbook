@@ -2,8 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { Button, Input, Skeleton } from '../../components/ui'
-import loginBg from '../../assets/login/login-bg.png'
-import { RotatingArt } from './components/RotatingArt'
+import { AuthLayout, authFooterLink } from './components/AuthLayout'
 import { signInWithId } from './authActions'
 import { Captcha, captchaRequired } from './components/Captcha'
 import { GoogleButton } from './components/GoogleButton'
@@ -69,35 +68,35 @@ export function LoginPage() {
   }
 
   return (
-    <div className="relative min-h-dvh overflow-hidden bg-gradient-to-b from-login-from to-login-to">
-      {/* Figma: photo is 470x940, centred, starting 114px above the top. Grows only to keep covering. */}
-      <img
-        src={loginBg}
-        alt=""
-        aria-hidden
-        className="pointer-events-none absolute top-[-114px] left-1/2 h-[max(940px,calc(100%+114px))] w-[max(470px,100%)] max-w-none -translate-x-1/2 object-cover"
-      />
-      <main className="relative mx-auto flex min-h-dvh max-w-sm flex-col justify-end gap-6 px-6 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(5rem,env(safe-area-inset-bottom))]">
-        <RotatingArt />
-        <h1 className="font-display text-5xl tracking-tight text-white">Sellbook</h1>
-        <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+    <AuthLayout
+      footer={
+        <>
+          Don’t have an account?&nbsp;
+          <Link to="/signup" className={authFooterLink}>
+            Sign up
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+        <Input
+          inCard
+          label="Email or mobile number"
+          type="text"
+          inputMode="email"
+          autoComplete="username"
+          autoCapitalize="none"
+          autoCorrect="off"
+          value={email}
+          onChange={(e) => {
+            setEmail(e.target.value)
+            clearError('email')
+          }}
+          error={errors.email}
+        />
+        <div className="flex flex-col">
           <Input
-            onImage
-            label="Email or mobile number"
-            type="text"
-            inputMode="email"
-            autoComplete="username"
-            autoCapitalize="none"
-            autoCorrect="off"
-            value={email}
-            onChange={(e) => {
-              setEmail(e.target.value)
-              clearError('email')
-            }}
-            error={errors.email}
-          />
-          <Input
-            onImage
+            inCard
             label="Password"
             type="password"
             autoComplete="current-password"
@@ -108,26 +107,21 @@ export function LoginPage() {
             }}
             error={errors.password}
           />
-          <Captcha key={attempt} onToken={setCaptcha} />
-          {errors.captcha && (
-            <p role="alert" className="text-sm text-white">
-              {errors.captcha}
-            </p>
-          )}
-          <Button type="submit" variant="lime" block disabled={login.isPending}>
-            {login.isPending ? 'Signing in…' : 'Sign in'}
-          </Button>
-          <GoogleButton returnTo="" />
-          <div className="flex justify-between gap-4 text-sm font-medium text-white">
-            <Link to="/signup" className="inline-flex min-h-11 items-center underline underline-offset-4">
-              Create account
-            </Link>
-            <Link to="/forgot" className="inline-flex min-h-11 items-center underline underline-offset-4">
-              Forgot password?
-            </Link>
-          </div>
-        </form>
-      </main>
-    </div>
+          <Link to="/forgot" className="inline-flex min-h-11 items-center self-end text-sm font-medium underline underline-offset-4">
+            Forgot password? Try resetting it.
+          </Link>
+        </div>
+        <Captcha key={attempt} onToken={setCaptcha} />
+        {errors.captcha && (
+          <p role="alert" className="text-sm text-danger">
+            {errors.captcha}
+          </p>
+        )}
+        <Button type="submit" variant="lime" block disabled={login.isPending}>
+          {login.isPending ? 'Signing in…' : 'Sign in'}
+        </Button>
+        <GoogleButton returnTo="" />
+      </form>
+    </AuthLayout>
   )
 }

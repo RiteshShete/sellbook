@@ -71,7 +71,7 @@ test.describe.serial('S2 sign-in screens on the local stack', () => {
     await page.getByRole('button', { name: 'Sign out' }).click()
     await expect(page).toHaveURL(/\/login/)
     await page.goto('/forgot')
-    await page.getByLabel('Email', { exact: true }).fill(owner.email)
+    await page.getByLabel('Email address', { exact: true }).fill(owner.email)
     await page.getByRole('button', { name: 'Send code' }).click()
     await expect(page.getByText(/we sent a 6-digit code/)).toBeVisible()
     await page.getByLabel('Code from the email').fill(await emailedCode(owner.email))

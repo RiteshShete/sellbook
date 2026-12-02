@@ -1,4 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
+import googleG from '../../../assets/login/google-g.png'
 import { Button } from '../../../components/ui'
 import { useAuth } from '../useAuth'
 
@@ -23,7 +24,10 @@ export function GoogleButton({ returnTo }: { returnTo: string }) {
   if (!googleLoginEnabled) return null
   return (
     <Button type="button" variant="secondary" block disabled={go.isPending} onClick={() => go.mutate()}>
-      {go.isPending ? 'Opening Google...' : 'Continue with Google'}
+      <span className="inline-flex items-center gap-3">
+        <img src={googleG} alt="" className="h-5 w-[19px]" />
+        {go.isPending ? 'Opening Google...' : 'Continue with Google'}
+      </span>
     </Button>
   )
 }

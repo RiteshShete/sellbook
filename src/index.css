@@ -75,6 +75,23 @@
   --on-image-border: rgb(8 79 62 / 0.58);
   --login-from: #64a677;
   --login-to: #00644b;
+  /* Sign-in / sign-up / forgot card (Figma 820:598, 820:634, 820:680): field fill, brand green, card and footer-strip gradient. */
+  --auth-field: #edeff4;
+  --auth-brand: #235b29;
+  --auth-card-top: #cee7ff;
+  --auth-card-mid: #e9f3fc;
+  --auth-strip: #e9fbb0;
+  /* Account screens (Figma 822:751 ...): plan strips, usage card, member ring and gradient pill. */
+  --plan-trial: #fbecbc;
+  /* Figma has #0075ff (4.21:1 with white, under the 4.5:1 text minimum); this is the nearest step that passes. */
+  --plan-base: #0069e0;
+  --plan-pro: var(--kpi-outstanding);
+  --plan-usage: #f0ebda;
+  --plan-basic: #ffb084;
+  --member-ring: #24c081;
+  --pill-gradient:
+    linear-gradient(90deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.2)),
+    linear-gradient(101.6deg, rgb(176 248 219 / 0.6) 3%, rgb(190 242 247 / 0.6) 29.3%, rgb(248 191 185 / 0.6) 68.9%, rgb(244 249 185 / 0.6) 98.6%);
 
   /* Home screen (Figma "Code - /"): overview card gradients, open-order card, tab underline. */
   --card-prepare: linear-gradient(-36.5deg, #8966e5 18.8%, #ffffff 105%);
@@ -149,6 +166,17 @@
   --color-on-image-border: var(--on-image-border);
   --color-login-from: var(--login-from);
   --color-login-to: var(--login-to);
+  --color-auth-field: var(--auth-field);
+  --color-auth-brand: var(--auth-brand);
+  --color-auth-card-top: var(--auth-card-top);
+  --color-auth-card-mid: var(--auth-card-mid);
+  --color-auth-strip: var(--auth-strip);
+  --color-plan-trial: var(--plan-trial);
+  --color-plan-base: var(--plan-base);
+  --color-plan-pro: var(--plan-pro);
+  --color-plan-usage: var(--plan-usage);
+  --color-plan-basic: var(--plan-basic);
+  --color-member-ring: var(--member-ring);
   --color-order-card: var(--order-card);
   --color-order-card-border: var(--order-card-border);
   --color-tab-line: var(--tab-line);

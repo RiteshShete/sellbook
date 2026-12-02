@@ -87,6 +87,15 @@ export const PAIRS = [
   P('text', 'Analytics card text on Collected blue', 'on-solid', 'kpi-collected'),
   P('text', 'Analytics change (down) on cream card', 'danger-ink', 'surface-2'),
   P('text', 'Analytics change (up) on cream card', 'success-ink', 'surface-2'),
+  // Sign-in card and account screens
+  P('text', 'Input text on sign-in field', 'text', 'auth-field'),
+  P('text', 'Sellbook name on card top', 'auth-brand', 'auth-card-top'),
+  P('text', 'Muted text on card strip', 'muted', 'auth-strip'),
+  P('text', 'Plan strip: Current Plan', 'text', 'plan-trial'),
+  P('text', 'Plan strip: Base', 'on-solid', 'plan-base'),
+  P('text', 'Plan strip: Pro', 'on-solid', 'plan-pro'),
+  P('text', 'Muted text on usage card', 'muted', 'plan-usage'),
+  P('text', 'Text on usage card', 'text', 'plan-usage'),
   // Non-text
   P('ui', 'Input border on page', 'border-strong', 'bg'),
   P('ui', 'Input border on cream card', 'border-strong', 'surface-2'),
