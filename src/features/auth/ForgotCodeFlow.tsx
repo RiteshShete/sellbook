@@ -18,7 +18,8 @@ const SUPPORT_WHATSAPP = (import.meta.env.VITE_SUPPORT_WHATSAPP as string | unde
  * Forgot password, by emailed 6-digit code: email -> code + new password -> signed in.
  * The wording never says whether the email is registered (the same sentence either way).
  */
-export function ForgotCodeFlow({ doneTo }: { doneTo: string }) {
+export function ForgotCodeFlow({ doneTo, inCard = false }: { doneTo: string; inCard?: boolean }) {
+  const main = inCard ? 'lime' : 'primary'
   const { client } = useAuth()
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
@@ -76,9 +77,10 @@ export function ForgotCodeFlow({ doneTo }: { doneTo: string }) {
   if (sentAt === null) {
     return (
       <form onSubmit={onSend} noValidate className="flex flex-col gap-4">
-        <p className="text-muted">Enter the email you added to your account. We will send you a 6-digit code.</p>
+        <p className={`text-muted ${inCard ? '-mt-5 text-sm' : ''}`}>Enter the email you added to your account. We will send you a 6-digit code.</p>
         <Input
-          label="Email"
+          inCard={inCard}
+          label="Email address"
           type="email"
           inputMode="email"
           autoComplete="email"
@@ -92,7 +94,7 @@ export function ForgotCodeFlow({ doneTo }: { doneTo: string }) {
         />
         <Captcha key={attempt} onToken={setCaptcha} />
         {errors.captcha && <p role="alert" className="text-sm text-danger">{errors.captcha}</p>}
-        <Button type="submit" block disabled={send.isPending}>
+        <Button type="submit" variant={main} block disabled={send.isPending}>
           {send.isPending ? 'Sending…' : 'Send code'}
         </Button>
         <p className="text-sm text-muted">
@@ -117,6 +119,7 @@ export function ForgotCodeFlow({ doneTo }: { doneTo: string }) {
       </p>
       <OtpInput value={code} onChange={(c) => { setCode(c); setErrors({}) }} error={errors.code} autoFocus />
       <Input
+        inCard={inCard}
         label="New password (at least 8 characters)"
         type="password"
         autoComplete="new-password"
@@ -127,7 +130,7 @@ export function ForgotCodeFlow({ doneTo }: { doneTo: string }) {
         }}
         error={errors.password || undefined}
       />
-      <Button type="submit" block disabled={reset.isPending}>
+      <Button type="submit" variant={main} block disabled={reset.isPending}>
         {reset.isPending ? 'Changing…' : 'Change password'}
       </Button>
       <Captcha key={attempt} onToken={setCaptcha} />

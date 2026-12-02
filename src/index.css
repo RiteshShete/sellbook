@@ -75,6 +75,12 @@
   --on-image-border: rgb(8 79 62 / 0.58);
   --login-from: #64a677;
   --login-to: #00644b;
+  /* Sign-in / sign-up / forgot card (Figma 820:598, 820:634, 820:680): field fill, brand green, card and footer-strip gradient. */
+  --auth-field: #edeff4;
+  --auth-brand: #235b29;
+  --auth-card-top: #cee7ff;
+  --auth-card-mid: #e9f3fc;
+  --auth-strip: #e9fbb0;
 
   /* Home screen (Figma "Code - /"): overview card gradients, open-order card, tab underline. */
   --card-prepare: linear-gradient(-36.5deg, #8966e5 18.8%, #ffffff 105%);
@@ -149,6 +155,11 @@
   --color-on-image-border: var(--on-image-border);
   --color-login-from: var(--login-from);
   --color-login-to: var(--login-to);
+  --color-auth-field: var(--auth-field);
+  --color-auth-brand: var(--auth-brand);
+  --color-auth-card-top: var(--auth-card-top);
+  --color-auth-card-mid: var(--auth-card-mid);
+  --color-auth-strip: var(--auth-strip);
   --color-order-card: var(--order-card);
   --color-order-card-border: var(--order-card-border);
   --color-tab-line: var(--tab-line);
