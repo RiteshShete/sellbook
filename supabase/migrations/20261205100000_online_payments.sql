@@ -91,7 +91,7 @@ begin
   if v_ref !~ '^[A-Za-z0-9_.\-]{3,64}$' then
     raise exception 'the merchant id has letters, digits, - _ . only' using errcode = '22023';
   end if;
-  if char_length(coalesce(p_secret, '')) not between 8 and 256 then
+  if char_length(coalesce(p_secret, '')) not between 8 and 1024 then
     raise exception 'the secret key is missing or too short' using errcode = '22023';
   end if;
   v_name := 'gw_' || v_uid::text;
@@ -154,12 +154,33 @@ create function app_private.mark_gateway_tested(p_owner uuid) returns void langu
   update public.shop_gateways set tested_at = now() where owner_id = p_owner;
 $$;
 
--- What an Edge Function needs to start a payment: the amount and the shop's gateway. Null if the order cannot be paid online.
-create function app_private.payment_context(p_order uuid) returns jsonb language sql stable security definer set search_path = '' as $$
-  select jsonb_build_object('order_id', o.id, 'owner_id', o.owner_id, 'order_no', o.order_no, 'total', o.total,
-                            'provider_order_ref', o.provider_order_ref, 'provider', g.provider)
-    from public.orders o join public.shop_gateways g on g.owner_id = o.owner_id and g.enabled
-   where o.id = p_order and o.deleted_at is null and o.payment_method = 'online' and o.payment_status = 'pending' and o.status <> 'cancelled';
+-- An online order and its shop's gateway, by the reference we gave the provider (a webhook only knows that). Null if it cannot be paid.
+create function app_private.order_by_provider_ref(p_ref text) returns jsonb language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object('order_id', o.id, 'owner_id', o.owner_id, 'provider', o.payment_provider, 'total_paise', (o.total * 100)::bigint)
+    from public.orders o
+   where o.provider_order_ref = p_ref and o.deleted_at is null and o.payment_method = 'online';
+$$;
+
+-- The customer starts paying an online order: the order gets its provider reference once (kept on retries) and the Edge Function
+-- learns the amount and the provider. Only the order's own customer, only while pending, only while the shop's gateway is on.
+create function app_private.begin_online_payment(p_order uuid, p_customer uuid) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare
+  o public.orders;
+  g public.shop_gateways;
+begin
+  select * into o from public.orders where id = p_order and customer_user_id = p_customer and deleted_at is null for update;
+  select * into g from public.shop_gateways where owner_id = o.owner_id and enabled;
+  if o.id is null or g.owner_id is null or o.payment_method <> 'online' or o.payment_status <> 'pending' or o.status = 'cancelled' then
+    raise exception 'this can''t be done at this stage' using errcode = 'SB425';
+  end if;
+  if o.provider_order_ref is null then
+    update public.orders set payment_provider = g.provider, provider_order_ref = 'sb' || replace(gen_random_uuid()::text, '-', '')
+     where id = o.id returning * into o;
+  end if;
+  return jsonb_build_object('order_id', o.id, 'owner_id', o.owner_id, 'order_no', o.order_no, 'provider', g.provider,
+                            'provider_order_ref', o.provider_order_ref, 'total_paise', (o.total * 100)::bigint);
+end;
 $$;
 
 -- Marks an online order paid from a verified provider status. Idempotent per event id; every rule is re-checked here.
@@ -229,17 +250,19 @@ create function public.gateway_credentials(p_owner uuid) returns jsonb
   language sql stable security invoker set search_path = '' as $$ select app_private.gateway_credentials(p_owner); $$;
 create function public.mark_gateway_tested(p_owner uuid) returns void
   language sql security invoker set search_path = '' as $$ select app_private.mark_gateway_tested(p_owner); $$;
-create function public.payment_context(p_order uuid) returns jsonb
-  language sql stable security invoker set search_path = '' as $$ select app_private.payment_context(p_order); $$;
+create function public.order_by_provider_ref(p_ref text) returns jsonb
+  language sql stable security invoker set search_path = '' as $$ select app_private.order_by_provider_ref(p_ref); $$;
+create function public.begin_online_payment(p_order uuid, p_customer uuid) returns jsonb
+  language sql security invoker set search_path = '' as $$ select app_private.begin_online_payment(p_order, p_customer); $$;
 create function public.provider_confirm_payment(p_order uuid, p_provider text, p_event_id text, p_txn_id text, p_amount numeric, p_currency text, p_paid_at timestamptz) returns jsonb
   language sql security invoker set search_path = '' as $$ select app_private.provider_confirm_payment(p_order, p_provider, p_event_id, p_txn_id, p_amount, p_currency, p_paid_at); $$;
 
 revoke all on function
   app_private.gateway_view(uuid), app_private.connect_gateway(text, text, text, text), app_private.set_gateway_enabled(boolean),
-  app_private.disconnect_gateway(), app_private.gateway_credentials(uuid), app_private.mark_gateway_tested(uuid), app_private.payment_context(uuid),
+  app_private.disconnect_gateway(), app_private.gateway_credentials(uuid), app_private.mark_gateway_tested(uuid), app_private.order_by_provider_ref(text), app_private.begin_online_payment(uuid, uuid),
   app_private.provider_confirm_payment(uuid, text, text, text, numeric, text, timestamptz), app_private.shops_gateway_guard(),
   public.connect_gateway(text, text, text, text), public.set_gateway_enabled(boolean), public.disconnect_gateway(), public.my_gateway(),
-  public.gateway_credentials(uuid), public.mark_gateway_tested(uuid), public.payment_context(uuid),
+  public.gateway_credentials(uuid), public.mark_gateway_tested(uuid), public.order_by_provider_ref(text), public.begin_online_payment(uuid, uuid),
   public.provider_confirm_payment(uuid, text, text, text, numeric, text, timestamptz)
   from public, anon, authenticated;
 
@@ -250,8 +273,8 @@ grant execute on function app_private.gateway_view(uuid), app_private.connect_ga
   to authenticated;
 -- Edge Function (service role) only: credentials, tested flag, payment context, confirm.
 grant usage on schema app_private to service_role;
-grant execute on function app_private.gateway_credentials(uuid), app_private.mark_gateway_tested(uuid), app_private.payment_context(uuid),
+grant execute on function app_private.gateway_credentials(uuid), app_private.mark_gateway_tested(uuid), app_private.order_by_provider_ref(text), app_private.begin_online_payment(uuid, uuid),
   app_private.provider_confirm_payment(uuid, text, text, text, numeric, text, timestamptz),
-  public.gateway_credentials(uuid), public.mark_gateway_tested(uuid), public.payment_context(uuid),
+  public.gateway_credentials(uuid), public.mark_gateway_tested(uuid), public.order_by_provider_ref(text), public.begin_online_payment(uuid, uuid),
   public.provider_confirm_payment(uuid, text, text, text, numeric, text, timestamptz)
   to service_role;

@@ -2,7 +2,7 @@
 -- and only when order, amount, currency, event id and transaction id all check out.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(23);
+select plan(27);
 
 insert into auth.users (id, email, email_confirmed_at) values
   ('a0000000-0000-4000-8000-000000000001', 'a@example.test', now()),
@@ -52,6 +52,11 @@ select is((select count(*)::int from public.shop_gateways), 0, 'another shop see
 reset role;
 update public.orders set status = 'cancelled', cancelled_from = 'new' where id = '00000000-0000-4000-8000-0000000000e3';
 set local role service_role;
+select throws_ok($select public.begin_online_payment('00000000-0000-4000-8000-0000000000e2', 'b0000000-0000-4000-8000-000000000002')$, 'SB425', null, 'only the order''s own customer can start paying it');
+create temp table ref as select (public.begin_online_payment('00000000-0000-4000-8000-0000000000e2', 'c1000000-0000-4000-8000-000000000003') ->> 'provider_order_ref') as r;
+select like((select r from ref), 'sb%', 'the customer gets a provider reference');
+select is((public.begin_online_payment('00000000-0000-4000-8000-0000000000e2', 'c1000000-0000-4000-8000-000000000003') ->> 'provider_order_ref'), (select r from ref), 'the reference is kept when payment is started again');
+select is((public.order_by_provider_ref((select r from ref)) ->> 'total_paise'), '15000', 'a webhook finds the order by reference, with the amount in paise');
 select is((public.provider_confirm_payment('00000000-0000-4000-8000-0000000000e1', 'simulator', 'ev1', 'TXN1', 149.99, 'INR', now()) ->> 'reason'),
   'amount_mismatch', 'a wrong amount is not accepted');
 select is((public.provider_confirm_payment('00000000-0000-4000-8000-0000000000e1', 'simulator', 'ev2', 'TXN1', 150, 'USD', now()) ->> 'reason'),

@@ -34,7 +34,13 @@ export interface Adapter {
   verifyWebhook(headers: Record<string, string>, rawBody: string, creds: Credentials, nowMs: number): Promise<WebhookEvent | null>
   /** Ask the provider's own status API. May throw on network errors. */
   fetchStatus(orderRef: string, creds: Credentials): Promise<ProviderStatus>
+  /** Start a hosted payment; the customer is sent to the returned address. */
+  createPayment(args: { orderRef: string; amountPaise: number; redirectUrl: string }, creds: Credentials): Promise<{ redirectUrl: string }>
+  /** Cheap proof that the keys are accepted (the "Test connection" button). Throws a readable Error when not. */
+  testConnection(creds: Credentials): Promise<void>
 }
+
+export type Fetch = (url: string, init?: RequestInit) => Promise<Response>
 
 export interface OrderToPay {
   orderId: string

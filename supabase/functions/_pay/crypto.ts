@@ -19,3 +19,8 @@ export function safeEqual(a: string, b: string): boolean {
 export function paiseToRupees(paise: number): string {
   return `${Math.trunc(paise / 100)}.${String(paise % 100).padStart(2, '0')}`
 }
+
+export async function sha256Hex(message: string): Promise<string> {
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(message)))
+  return Array.from(digest, (b) => b.toString(16).padStart(2, '0')).join('')
+}

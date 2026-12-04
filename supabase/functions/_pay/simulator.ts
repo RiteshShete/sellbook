@@ -45,5 +45,11 @@ export function createSimulator(ledger: SimulatorLedger): Adapter {
       if (!s) throw new Error('unknown order')
       return s
     },
+    async createPayment({ orderRef }) {
+      return { redirectUrl: `https://simulator.invalid/pay/${orderRef}` }
+    },
+    async testConnection(creds) {
+      if (creds.secret.length < 8) throw new Error('the simulator needs a secret of at least 8 characters')
+    },
   }
 }
