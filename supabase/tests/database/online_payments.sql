@@ -49,6 +49,8 @@ select set_config('request.jwt.claims', '{"sub":"b0000000-0000-4000-8000-0000000
 select is((select count(*)::int from public.shop_gateways), 0, 'another shop sees no gateway row');
 
 -- Confirmations
+reset role;
+update public.orders set status = 'cancelled', cancelled_from = 'new' where id = '00000000-0000-4000-8000-0000000000e3';
 set local role service_role;
 select is((public.provider_confirm_payment('00000000-0000-4000-8000-0000000000e1', 'simulator', 'ev1', 'TXN1', 149.99, 'INR', now()) ->> 'reason'),
   'amount_mismatch', 'a wrong amount is not accepted');
@@ -60,7 +62,6 @@ select is((public.provider_confirm_payment('00000000-0000-4000-8000-0000000000e1
   'duplicate_event', 'the same event again is a harmless duplicate');
 select throws_ok($$select public.provider_confirm_payment('00000000-0000-4000-8000-0000000000e2', 'simulator', 'ev4', 'TXN1', 150, 'INR', now())$$,
   'SB431', null, 'one transaction id cannot pay two orders');
-update public.orders set status = 'cancelled', cancelled_from = 'new' where id = '00000000-0000-4000-8000-0000000000e3';
 select is((public.provider_confirm_payment('00000000-0000-4000-8000-0000000000e3', 'simulator', 'ev5', 'TXN3', 150, 'INR', now()) ->> 'reason'),
   'order_cancelled', 'a cancelled order is not paid');
 
