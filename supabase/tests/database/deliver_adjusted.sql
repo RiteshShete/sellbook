@@ -40,7 +40,7 @@ select is((pg_temp.o('o1')).total, 550.00, 'start: items 500 + charge 60 - disco
 
 -- another shop, a stale version, an impossible discount
 select set_config('request.jwt.claims', '{"sub":"b0000000-0000-4000-8000-000000000002","role":"authenticated"}', true);
-select throws_ok(format('select public.set_status_with_charges(%L, %s, ''delivered'', 80, 10)', (select id from t where k = 'o1'), (pg_temp.o('o1')).version_no),
+select throws_ok(format('select public.set_status_with_charges(%L, 1, ''delivered'', 80, 10)', (select id from t where k = 'o1')),
   'P0002', null, 'another shop cannot adjust');
 select set_config('request.jwt.claims', '{"sub":"a0000000-0000-4000-8000-000000000001","role":"authenticated"}', true);
 select throws_ok(format('select public.set_status_with_charges(%L, 99, ''delivered'', 80, 10)', (select id from t where k = 'o1')),
