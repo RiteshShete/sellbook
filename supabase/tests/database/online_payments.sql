@@ -52,7 +52,7 @@ select is((select count(*)::int from public.shop_gateways), 0, 'another shop see
 reset role;
 update public.orders set status = 'cancelled', cancelled_from = 'new' where id = '00000000-0000-4000-8000-0000000000e3';
 set local role service_role;
-select throws_ok($select public.begin_online_payment('00000000-0000-4000-8000-0000000000e2', 'b0000000-0000-4000-8000-000000000002')$, 'SB425', null, 'only the order''s own customer can start paying it');
+select throws_ok($$select public.begin_online_payment('00000000-0000-4000-8000-0000000000e2', 'b0000000-0000-4000-8000-000000000002')$$, 'SB425', null, 'only the order''s own customer can start paying it');
 create temp table ref as select (public.begin_online_payment('00000000-0000-4000-8000-0000000000e2', 'c1000000-0000-4000-8000-000000000003') ->> 'provider_order_ref') as r;
 select like((select r from ref), 'sb%', 'the customer gets a provider reference');
 select is((public.begin_online_payment('00000000-0000-4000-8000-0000000000e2', 'c1000000-0000-4000-8000-000000000003') ->> 'provider_order_ref'), (select r from ref), 'the reference is kept when payment is started again');
