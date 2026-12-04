@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { z } from 'zod'
 import { throwIfError } from '../../../lib/dbError'
+import { paiseToDecimalString, type Paise } from '../../../lib/money'
 import { VersionSchema, type Version } from '../history'
 import type { PaymentState } from '../pipeline'
 import {
@@ -15,6 +16,11 @@ import {
   type OrderStatus,
   type OrderWithItems,
 } from '../schemas'
+
+export interface Charges {
+  delivery_fee: Paise
+  discount: Paise
+}
 
 export type OrderTab = OrderStatus | 'all'
 
@@ -97,6 +103,25 @@ export async function setOrderStatus(
     p_id: id,
     p_status: status,
     p_version: version,
+  })
+  throwIfError(error)
+  return OrderSchema.parse(data)
+}
+
+/** Delivered (or its undo) with the delivery charge and discount set in the same step; paise to the database numeric. */
+export async function setStatusWithCharges(
+  client: SupabaseClient,
+  id: string,
+  to: OrderStatus,
+  version: number,
+  charges: Charges,
+): Promise<Order> {
+  const { data, error } = await client.rpc('set_status_with_charges', {
+    p_id: id,
+    p_version: version,
+    p_to: to,
+    p_delivery_fee: paiseToDecimalString(charges.delivery_fee),
+    p_discount: paiseToDecimalString(charges.discount),
   })
   throwIfError(error)
   return OrderSchema.parse(data)

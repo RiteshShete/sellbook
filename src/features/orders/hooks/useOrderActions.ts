@@ -10,7 +10,7 @@ import { invalidateOrders } from '../../../lib/invalidate'
 import { queryKeys } from '../../../lib/queryKeys'
 import { useAuth } from '../../auth/useAuth'
 import { useCanWrite } from '../../plan/hooks/usePlan'
-import { setOrderStatus, setPayment } from '../api/ordersApi'
+import { setOrderStatus, setPayment, setStatusWithCharges, type Charges } from '../api/ordersApi'
 import { customerMessage, whatsappToCustomer } from '../customerOrders'
 import { showTell } from '../components/tellCustomer'
 import { moveMessage, paymentLabel, type PaymentState } from '../pipeline'
@@ -137,6 +137,10 @@ interface DeliverVars {
   order: OrderRef & Pick<Order, 'status'>
   /** Paid online / cash at the door, or null to leave the payment as it is. */
   paid: Extract<PaymentState, { payment_status: 'paid' }> | null
+  /** Corrected delivery charge and discount (unpaid orders only). */
+  charges?: Charges
+  /** The charges before this delivery; Undo puts them back. */
+  before?: Charges
   isUndo?: boolean
 }
 
@@ -150,9 +154,11 @@ export function useDeliver() {
   const queryClient = useQueryClient()
   const m: UseMutationResult<Order, Error, DeliverVars> = useMutation({
     mutationKey: ORDER_ACTION,
-    mutationFn: async ({ order, paid, isUndo }: DeliverVars) => {
+    mutationFn: async ({ order, paid, charges, before, isUndo }: DeliverVars) => {
       if (!isUndo) {
-        const delivered = await setOrderStatus(client, order.id, 'delivered', order.version_no)
+        const delivered = charges
+          ? await setStatusWithCharges(client, order.id, 'delivered', order.version_no, charges)
+          : await setOrderStatus(client, order.id, 'delivered', order.version_no)
         remember(delivered)
         return paid ? setPayment(client, order.id, paid, delivered.version_no) : delivered
       }
@@ -164,7 +170,9 @@ export function useDeliver() {
         remember(o)
         version = o.version_no
       }
-      return setOrderStatus(client, order.id, order.status, version)
+      return before
+        ? setStatusWithCharges(client, order.id, order.status, version, before)
+        : setOrderStatus(client, order.id, order.status, version)
     },
     onSuccess: (updated, v) => {
       remember(updated)
@@ -180,6 +188,7 @@ export function useDeliver() {
             m.mutate({
               order: { ...latest(queryClient, updated), status: v.order.status },
               paid: v.paid,
+              before: v.charges && v.before,
               isUndo: true,
             }),
         },
