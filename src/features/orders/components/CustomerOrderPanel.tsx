@@ -1,6 +1,6 @@
 import { MapPin, MessageCircle, Phone } from 'lucide-react'
 import { formatDate } from '../../../lib/dates'
-import { toTelLink } from '../../../lib/phone'
+import { toTelLink, toWaMeLink } from '../../../lib/phone'
 import { addressText, isCustomerOrder, mapsLink } from '../customerOrders'
 import type { Order } from '../schemas'
 import { CustomerOrderActions } from './CustomerOrderActions'
@@ -34,8 +34,8 @@ export function CustomerOrderPanel({ order }: { order: Order }) {
         {order.customer_phone && (
           <a href={toTelLink(order.customer_phone)} className={linkClass}><Phone className="h-4 w-4" aria-hidden /> Call</a>
         )}
-        {order.customer_phone && (
-          <a href={`https://wa.me/${order.customer_phone}`} target="_blank" rel="noreferrer" className={linkClass}><MessageCircle className="h-4 w-4" aria-hidden /> WhatsApp</a>
+        {order.customer_phone && toWaMeLink(order.customer_phone) && (
+          <a href={toWaMeLink(order.customer_phone) ?? undefined} target="_blank" rel="noreferrer" className={linkClass}><MessageCircle className="h-4 w-4" aria-hidden /> WhatsApp</a>
         )}
         {a && <a href={mapsLink(a)} target="_blank" rel="noreferrer" className={linkClass}><MapPin className="h-4 w-4" aria-hidden /> Navigate</a>}
       </div>
