@@ -5,6 +5,7 @@ import { useAuth } from '../../auth/useAuth'
 import {
   fetchCategories,
   fetchProduct,
+  fetchProductCovers,
   fetchProducts,
   reorderCategories,
   restoreCategory,
@@ -19,6 +20,14 @@ import type { UpsertProductPayload } from '../schemas'
 export function useProducts() {
   const { client } = useAuth()
   return useQuery({ queryKey: queryKeys.products.list(), queryFn: () => fetchProducts(client) })
+}
+
+export function useProductCovers() {
+  const { client } = useAuth()
+  return useQuery({
+    queryKey: queryKeys.products.covers(),
+    queryFn: () => fetchProductCovers(client),
+  })
 }
 
 export function useCategories() {

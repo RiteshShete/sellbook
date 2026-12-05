@@ -34,9 +34,9 @@ export function ProductPhotos({ productId, paths }: { productId: string; paths: 
   return (
     <div className="flex flex-col gap-3">
       <h3 className="font-medium">Pictures ({paths.length} of {MAX})</h3>
-      <ul className="grid grid-cols-2 gap-3">
+      <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1">
         {paths.map((p, i) => (
-          <li key={p} className="flex flex-col gap-1 rounded-xl border border-border bg-surface p-2">
+          <li key={p} className="flex w-44 shrink-0 snap-start flex-col gap-1 rounded-xl border border-border bg-surface p-2">
             <img
               src={catalogImageUrl(client, thumbPath(p))}
               alt={`Picture ${i + 1}${i === 0 ? ' (cover)' : ''}`}

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Page } from '../../app/Page'
 import { NextStepLink } from '../onboarding/NextStepLink'
-import { EmptyState, ErrorState, SegmentedControl, Skeleton } from '../../components/ui'
+import { EmptyState, ErrorState, Select, Skeleton } from '../../components/ui'
 import { formatMonth, formatMonthShort, isMonthKey, isoMonth, previousMonth } from '../../lib/dates'
 import { usePro } from '../plan/hooks/usePlan'
 import { useSettings } from '../settings/hooks/useSettings'
@@ -29,7 +29,8 @@ export function AnalyticsReports({ tabs }: { tabs: ReactNode }) {
   const prevMonth = previousMonth(month)
 
   const askedSource = params.get('source')
-  const source: SalesSource | undefined = askedSource === 'owner' || askedSource === 'customer' ? askedSource : undefined
+  const source: SalesSource | undefined =
+    askedSource === 'owner' || askedSource === 'customer' ? askedSource : undefined
   const current = useMonthAnalytics(month, { keepPrevious: true, source })
   const previous = useMonthAnalytics(prevMonth, { enabled: pro === true, source })
   const settings = useSettings()
@@ -40,7 +41,8 @@ export function AnalyticsReports({ tabs }: { tabs: ReactNode }) {
     setParams({ view: 'reports', ...(source ? { source } : {}), ...next }, { replace: true })
   const pick = (m: string) => keep(m === latest ? {} : { month: m })
   const pickSource = (v: 'all' | SalesSource) => {
-    const next: Record<string, string> = month === latest ? { view: 'reports' } : { view: 'reports', month }
+    const next: Record<string, string> =
+      month === latest ? { view: 'reports' } : { view: 'reports', month }
     setParams(v === 'all' ? next : { ...next, source: v }, { replace: true })
   }
 
@@ -76,10 +78,10 @@ export function AnalyticsReports({ tabs }: { tabs: ReactNode }) {
     <Page title="Money" action={pro ? headerActions : undefined} menu>
       <div className="flex flex-col gap-4">
         {tabs}
-        <SegmentedControl
+        <Select
           label="Where the order came from"
           value={source ?? 'all'}
-          onChange={pickSource}
+          onChange={(e) => pickSource(e.target.value as 'all' | SalesSource)}
           options={[
             { value: 'all', label: 'All orders' },
             { value: 'owner', label: 'Added by me' },

@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { z } from 'zod'
 import { throwIfError } from '../../../lib/dbError'
 import { compareNames } from '../../../lib/format'
+import { thumbPath } from '../../../lib/imageResize'
 import {
   CategorySchema,
   ProductSchema,
@@ -113,4 +114,23 @@ export async function restoreProduct(client: SupabaseClient, id: string): Promis
 export async function restoreVariant(client: SupabaseClient, id: string): Promise<void> {
   const { error } = await client.rpc('restore_variant', { p_id: id })
   throwIfError(error)
+}
+
+/** First picture (cover) of each product that has one, as a public thumbnail URL, by product id. */
+export async function fetchProductCovers(client: SupabaseClient): Promise<Record<string, string>> {
+  const { data, error } = await client
+    .from('products')
+    .select('id, image_paths')
+    .is('deleted_at', null)
+  // An older database without pictures simply shows no covers.
+  if (isMissingSchema(error)) return {}
+  throwIfError(error)
+  const rows = z.array(z.object({ id: z.string(), image_paths: z.array(z.string()) })).parse(data)
+  const covers: Record<string, string> = {}
+  for (const r of rows) {
+    const first = r.image_paths[0]
+    if (first)
+      covers[r.id] = client.storage.from('catalog').getPublicUrl(thumbPath(first)).data.publicUrl
+  }
+  return covers
 }

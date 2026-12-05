@@ -10,6 +10,7 @@ import { ImportEntryCards } from '../productImport/components/ImportEntryCards'
 import { ProductCard } from './components/ProductCard'
 import { SoldOutSwitch } from './components/SoldOutSwitch'
 import { ProductFilters, ProductGrid, sectionTitle } from './components/ProductGrid'
+import { useProductCovers } from './hooks/useCatalog'
 import { useProductBrowser } from './hooks/useProductBrowser'
 
 /** Lime, next to the search box: clearly a different button from the floating "New order" one. */
@@ -80,6 +81,7 @@ export function CatalogPage() {
 
 function ProductsBody() {
   const b = useProductBrowser()
+  const covers = useProductCovers()
   const canWrite = useCanWrite()
 
   return (
@@ -142,6 +144,7 @@ function ProductsBody() {
                       key={p.id}
                       product={p}
                       to={`/catalog/${p.id}`}
+                      cover={covers.data?.[p.id]}
                       footer={
                         <SoldOutSwitch productId={p.id} name={p.name} available={p.is_available} />
                       }
