@@ -13,7 +13,7 @@ const STATE_TEXT = {
   off: { kind: 'neutral', label: 'Off' },
 } as const
 
-/** Shop > Online shop: connect the shop's OWN payment-gateway account so paid orders are confirmed automatically. */
+/** Settings: connect the shop's OWN payment-gateway account so paid orders are confirmed automatically. */
 export function OnlinePaymentsCard() {
   const gateway = useGateway()
   const canWrite = useCanWrite()
