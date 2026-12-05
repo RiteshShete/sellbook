@@ -18,7 +18,7 @@ jobs:
       SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN: placeholder # turns phone sign-up on locally; no SMS is ever sent
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
