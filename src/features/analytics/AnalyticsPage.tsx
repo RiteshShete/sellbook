@@ -57,25 +57,12 @@ export function AnalyticsReports({ tabs }: { tabs: ReactNode }) {
       className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3 text-sm font-semibold active:bg-surface-2 disabled:opacity-50"
     >
       <Download className="h-5 w-5" />
-      <span className="max-[399px]:sr-only">{exportCsv.isPending ? 'Saving…' : 'CSV'}</span>
+      <span>{exportCsv.isPending ? 'Saving…' : 'CSV'}</span>
     </button>
   )
 
-  // The month pill sits in the header; phones narrower than 400px get it under the title instead.
-  const headerActions = (
-    <div className="flex items-center gap-3">
-      <MonthPicker
-        month={month}
-        latest={latest}
-        onChange={pick}
-        className="hidden min-[400px]:flex"
-      />
-      {csvButton}
-    </div>
-  )
-
   return (
-    <Page title="Money" action={pro ? headerActions : undefined} menu>
+    <Page title="Money" menu>
       <div className="flex flex-col gap-4">
         {tabs}
         <Select
@@ -89,12 +76,15 @@ export function AnalyticsReports({ tabs }: { tabs: ReactNode }) {
           ]}
         />
         {pro ? (
-          <MonthPicker
-            month={month}
-            latest={latest}
-            onChange={pick}
-            className="flex min-[400px]:hidden"
-          />
+          <div className="flex items-center gap-3">
+            <MonthPicker
+              month={month}
+              latest={latest}
+              onChange={pick}
+              className="flex min-w-0 flex-1 justify-between"
+            />
+            {csvButton}
+          </div>
         ) : (
           pro === false && (
             <p className="text-sm text-muted">
