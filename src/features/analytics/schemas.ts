@@ -82,7 +82,7 @@ export const ExportRowSchema = z.object({
   paid_at: z.string().nullable(),
   source: z.enum(['owner', 'customer']),
   fulfilment: z.enum(['pickup', 'delivery']).nullable(),
-  payment_method: z.enum(['upi', 'cod']).nullable(),
+  payment_method: z.enum(['upi', 'cod', 'online']).nullable(),
   delivery_fee: dbMoney,
 })
 export type ExportRow = z.infer<typeof ExportRowSchema>

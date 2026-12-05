@@ -11,6 +11,7 @@ import { ShopProfileForm } from './components/ShopProfileForm'
 import { ThemeForm } from './components/ThemeForm'
 import { useShop } from './hooks/useShop'
 
+
 /** Shop > Online shop: the set-up checklist, whether the shop is live, its link, and how it looks to customers. */
 export function OnlineShopBody() {
   const shop = useShop()

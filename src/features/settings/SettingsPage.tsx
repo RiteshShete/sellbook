@@ -1,5 +1,6 @@
 ﻿import { Page } from '../../app/Page'
 import { ErrorState, Skeleton } from '../../components/ui'
+import { OnlinePaymentsCard } from '../gateway/components/OnlinePaymentsCard'
 import { PushCard } from '../push/PushCard'
 import { AlertSoundSwitch } from './components/AlertSoundSwitch'
 import { AssetField } from './components/AssetField'
@@ -23,6 +24,7 @@ export function SettingsPage() {
           <ShopDetailsForm settings={settings.data} />
           <AlertSoundSwitch />
           <PushCard />
+          <OnlinePaymentsCard />
           <AssetField
             kind="qr"
             label="Uploaded payment QR (fallback)"

@@ -36,7 +36,7 @@ function upiLink(o: CustomerOrder): string | null {
 export function PaymentPanel({ order, slug }: { order: CustomerOrder; slug: string }) {
   const view = paymentView(order)
   const shop = useStoreShop(slug)
-  const { claim, cod } = usePaymentActions(slug, order.id)
+  const { claim, cod, pay } = usePaymentActions(slug, order.id)
   const [telling, setTelling] = useState(false)
   const [switching, setSwitching] = useState(false)
   const link = view === 'pay' || view === 'rejected' ? upiLink(order) : null
@@ -57,6 +57,40 @@ export function PaymentPanel({ order, slug }: { order: CustomerOrder; slug: stri
       <section className={box} aria-label={t('pay.title')}>
         <h2 className="font-medium">{t('pay.cod')}</h2>
         <p>{t('pay.codBody', { amount })}</p>
+      </section>
+    )
+  }
+  if (view === 'online') {
+    return (
+      <section className={box} aria-label={t('pay.title')}>
+        <h2 className="font-medium">{t('pay.online')}</h2>
+        <p>{t('pay.onlineBody', { amount })}</p>
+        {pay.isError && (
+          <p role="alert" className="text-sm text-danger-ink">
+            {t('pay.onlineFailed')}
+          </p>
+        )}
+        <Button
+          block
+          disabled={pay.isPending}
+          onClick={() => pay.mutate(window.location.href, { onSuccess: (url) => window.location.assign(url) })}
+        >
+          {pay.isPending ? t('pay.onlineWait') : t('pay.onlineNow', { amount })}
+        </Button>
+        {shop.data?.pay_cod && (
+          <Button variant="secondary" block onClick={() => setSwitching(true)}>
+            {t('pay.codInstead')}
+          </Button>
+        )}
+        <ConfirmDialog
+          open={switching}
+          title={t('pay.codInsteadTitle')}
+          message={t('pay.codInsteadBody')}
+          confirmLabel={t('pay.codInstead')}
+          busy={cod.isPending}
+          onCancel={() => setSwitching(false)}
+          onConfirm={() => cod.mutate(undefined, { onSuccess: () => setSwitching(false) })}
+        />
       </section>
     )
   }

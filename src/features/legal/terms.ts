@@ -30,7 +30,7 @@ export const SHOP_TERMS: TermsSection[] = [
     title: 'Payment',
     points: [
       'The amount due is the bill total after any discount. The UPI QR on the bill is a convenience; check the amount in your payment app before paying.',
-      'The shop marks an order paid by hand after it sees the money. A payment screenshot alone is not a confirmation.',
+      'The shop marks an order paid by hand after it sees the money, or, if the shop accepts online payment, it is marked paid when the shop’s payment provider confirms it. A payment screenshot alone is not a confirmation.',
       'Pay only to the UPI ID printed on the bill. The shop is not responsible for money sent to any other account.',
     ],
   },
@@ -63,7 +63,7 @@ export const APP_TERMS: TermsSection[] = [
     title: 'What Sellbook is',
     points: [
       'Sellbook is an order and sales tracker for small shops, run by the Sellbook operator ("we"). Your customers never log in.',
-      'It does not collect, hold or verify payments from your customers. Payment status, delivery status and amounts are what you enter; check them against money actually received.',
+      'It does not collect or hold your customers’ money. Payment status, delivery status and amounts are what you enter, unless you connect your own payment-gateway account (see below); check them against money actually received.',
     ],
   },
   {
@@ -105,6 +105,15 @@ export const APP_TERMS: TermsSection[] = [
     ],
   },
   {
+    title: 'Your own payment-gateway account (optional)',
+    points: [
+      'You may connect your own account with a payment provider (for example PhonePe). Customers then pay that provider directly and the money goes to you; Sellbook never receives or holds it. The agreement, fees and settlements are between you and the provider.',
+      'An order is marked paid automatically only when the provider’s signed notice arrives and Sellbook has asked the provider and the order, amount in rupees and transaction all match. Nothing a customer types can mark an order paid.',
+      'Your provider credentials are stored encrypted and cannot be read back in the app. You are responsible for keeping the account in good standing, for refunds, and for checking that money reached your bank. Sellbook is not liable for provider outages, delays or declined payments.',
+      'If you do not connect an account, nothing changes: payment stays UPI QR, UTR note and cash, marked by you.',
+    ],
+  },
+  {
     title: 'Bills and tax',
     points: [
       'A bill is an order summary. It is not automatically a GST tax invoice: it carries no GSTIN, HSN or tax breakup. If you are GST-registered or must issue tax invoices, do that separately.',
@@ -140,6 +149,7 @@ export const PRIVACY: TermsSection[] = [
       'If you open an online shop: customers who sign up there give a name, a mobile number and/or email, a password (kept only in scrambled form) and delivery addresses. We show a customer only their own orders, and show you only the name, phone and address that belong to orders placed at your shop. A customer who orders from several shops has a separate record at each.',
       'Phone alerts: if you switch them on, we keep your phone browser’s alert address (a random web address and keys, no name) so we can tell you about a new order. The alert goes through your phone maker’s push service (Google, Apple or Mozilla) and shows only the order number, the customer’s first name or name, and ‘check your bank’. Switch it off in Settings and the address is deleted.',
       'Payment claims: a customer can enter the 12-digit UTR of a UPI payment. It is a note for you to check in your own bank app. Sellbook never verifies or moves money.',
+      'Online payments: if you connect a payment gateway, your provider sees the order number, the amount and what the payment app collects (such as the payer’s UPI details). We receive from it the status, amount and transaction id of each payment, and keep them with the order. Your provider credentials are stored encrypted and are used only to check those payments.',
       'We do not keep your password in readable form, and we do not use advertising or tracking tools.',
     ],
   },
@@ -161,6 +171,7 @@ export const PRIVACY: TermsSection[] = [
     title: 'Who else handles it',
     points: [
       'Our cloud database and sign-in provider (Supabase) stores the data. Our email provider sends sign-in, reset and payment emails.',
+      'If a shop connects a payment gateway, that provider (for example PhonePe) handles the customer’s payment under its own terms and privacy policy.',
       'If you use voice ordering, your phone’s speech service (Google or Apple) hears what you say.',
       'If a shop picks its own fonts for its pages, a font may be loaded from Google Fonts, so a visitor’s browser contacts Google to show it.',
       'We look inside a shop’s data only when needed to fix a problem or when the law requires it.',

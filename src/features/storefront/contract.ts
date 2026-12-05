@@ -52,7 +52,7 @@ const Utr = z.string().regex(/^\d{12}$/)
 
 export const FULFILMENTS = ['delivery', 'pickup'] as const
 export const DELIVERY_MODES = ['delivery', 'pickup', 'both'] as const
-export const PAYMENT_METHODS = ['upi', 'cod'] as const
+export const PAYMENT_METHODS = ['upi', 'cod', 'online'] as const
 export const CONFIRMATION = ['not_needed', 'pending', 'confirmed', 'declined'] as const
 export const CLAIM_STATUS = ['none', 'claimed', 'verified', 'rejected'] as const
 export const VEG_TYPES = ['veg', 'non_veg', 'egg'] as const
@@ -99,6 +99,8 @@ export const StorefrontShopSchema = z.strictObject({
   /** True only when a valid UPI ID exists; the ID itself is never public. */
   pay_upi: z.boolean(),
   pay_cod: z.boolean(),
+  /** Present (true) only for a shop whose own payment gateway is on; absent for every other shop. */
+  pay_online: z.boolean().optional(),
   pickup_address: z.string().nullable(),
   /** IST date computed on the server so a wrong phone clock cannot change it. */
   earliest_date: DateOnly,

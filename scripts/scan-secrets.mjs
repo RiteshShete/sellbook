@@ -25,6 +25,9 @@ const EXTS = new Set([
 ])
 const JWT = /eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g
 const SERVICE = /service_role/i
+// The role NAME is not a secret: database grants and Edge Functions (backend code, supabase/ only) must name it.
+// A real key (a JWT with that role, sb_secret_...) is still caught below, in every file.
+const MAY_NAME_ROLE = /^supabase\/(migrations|tests|functions)\/.+\.(sql|ts)$/
 // Supabase's newer secret API keys are not JWTs: sb_secret_...
 const SB_SECRET = /sb_secret_[A-Za-z0-9_-]{10,}/
 
@@ -60,7 +63,10 @@ for (const p of git(['ls-files', '--cached', '--others', '--exclude-standard']))
   if (SKIP_FILES.has(basename(p)) || !wanted(p) || !existsSync(p)) continue
   const text = readFileSync(p, 'utf8')
   if (text.match(JWT)) hits.push(`${p}: JWT-shaped token`)
-  if (SERVICE.test(text)) hits.push(`${p}: mentions service_role`)
+  if (SERVICE.test(text) && !MAY_NAME_ROLE.test(p)) hits.push(`${p}: mentions service_role`)
+  for (const token of text.match(JWT) ?? []) {
+    if (jwtRole(token) === 'service_role') hits.push(`${p}: contains a service_role JWT`)
+  }
   if (SB_SECRET.test(text)) hits.push(`${p}: contains an sb_secret_ key`)
   for (const [re, label] of OTHER) if (re.test(text)) hits.push(`${p}: ${label}`)
 }

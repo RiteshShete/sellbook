@@ -40,6 +40,13 @@ const anonFns = lines(psql(`select distinct routine_schema || '.' || routine_nam
 const wanted = ['app_private.slug_available', 'app_private.storefront_catalog', 'app_private.storefront_shop', 'public.ping', 'public.slug_available', 'public.storefront_catalog', 'public.storefront_shop']
 check('functions', 'anon can run only the public storefront functions and ping', JSON.stringify(anonFns) === JSON.stringify(wanted), anonFns.join(', '))
 
+// Online payments: only the backend (service role) may confirm a payment or read a shop's gateway keys.
+const svcOnly = ['provider_confirm_payment', 'gateway_credentials', 'mark_gateway_tested', 'order_by_provider_ref', 'begin_online_payment', 'pending_online_orders', 'mark_payments_checked', 'shop_pays_online']
+check('payments', 'the payment-confirmation and gateway-key functions are not executable by anon or signed-in users', psql(`select routine_schema || '.' || routine_name || ' ' || grantee from information_schema.routine_privileges where routine_schema in ('public', 'app_private') and routine_name in (${svcOnly.map((n) => `'${n}'`).join(', ')}) and grantee in ('anon', 'authenticated', 'PUBLIC') and privilege_type = 'EXECUTE'`) === '')
+check('payments', 'shop_gateways: signed-in users may only read it; anon has nothing', psql(`select grantee || ' ' || privilege_type from information_schema.role_table_grants where table_schema = 'public' and table_name = 'shop_gateways' and ((grantee = 'authenticated' and privilege_type <> 'SELECT') or grantee = 'anon')`) === '')
+check('payments', 'payment_events is closed to anon and signed-in users', psql(`select grantee from information_schema.role_table_grants where table_schema = 'public' and table_name = 'payment_events' and grantee in ('anon', 'authenticated')`) === '')
+check('payments', 'no column of shop_gateways can hold a secret (it lives in Vault)', psql(`select column_name from information_schema.columns where table_schema = 'public' and table_name = 'shop_gateways' and column_name ~* '(secret|key|password|token)' and column_name <> 'secret_name'`) === '')
+
 const authFns = lines(psql(`select distinct routine_name from information_schema.routine_privileges where grantee = 'authenticated' and routine_schema = 'public' and privilege_type = 'EXECUTE' order by 1`))
 console.log(`  info  ${authFns.length} public functions are executable by signed-in users (listed in the audit document)`)
 

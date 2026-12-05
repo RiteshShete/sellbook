@@ -168,3 +168,15 @@ describe('validateOrderDraft', () => {
     }
   })
 })
+
+describe('online payment orders', () => {
+  it('an order paid through the shop gateway can be read by the owner app', () => {
+    const row = {
+      ...orderRow,
+      payment_method: 'online',
+      payment_status: 'paid',
+      payment_mode: 'online',
+    }
+    expect(OrderListRowSchema.safeParse({ ...row, order_items: [] }).success).toBe(true)
+  })
+})
