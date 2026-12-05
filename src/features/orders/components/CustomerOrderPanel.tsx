@@ -25,7 +25,7 @@ export function CustomerOrderPanel({ order }: { order: Order }) {
         <dt className="text-muted">Get it by</dt>
         <dd>{order.fulfilment === 'pickup' ? 'Pickup' : 'Delivery'}{order.due_date ? ` · ${formatDate(order.due_date)}` : ''}</dd>
         <dt className="text-muted">Pays</dt>
-        <dd>{order.payment_method === 'upi' ? 'UPI' : 'On delivery or pickup'} · {order.payment_status === 'paid' ? 'paid' : (PAYMENT_LINE[order.payment_claim_status ?? 'none'] ?? 'Not paid yet')}</dd>
+        <dd>{order.payment_method === 'online' ? 'Online' : order.payment_method === 'upi' ? 'UPI' : 'On delivery or pickup'} · {order.payment_status === 'paid' ? 'paid' : (PAYMENT_LINE[order.payment_claim_status ?? 'none'] ?? 'Not paid yet')}</dd>
         {order.confirmation_status === 'declined' && (<><dt className="text-muted">Declined</dt><dd>{order.decline_reason}</dd></>)}
         {order.payment_claim_status === 'rejected' && order.payment_reject_reason && (<><dt className="text-muted">Not received</dt><dd>{order.payment_reject_reason}</dd></>)}
       </dl>

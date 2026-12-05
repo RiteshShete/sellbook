@@ -53,7 +53,7 @@ export function OrderPage() {
       <section className="text-sm">
         <p><span className="text-muted">{t('order.when')}</span> {o.requested_for ? formatDate(o.requested_for) : '-'}</p>
         <p><span className="text-muted">{o.fulfilment === 'delivery' ? t('checkout.delivery') : t('checkout.pickup')}</span>{o.address ? `: ${[o.address.line1, o.address.city, o.address.pincode].join(', ')}` : ''}</p>
-        <p><span className="text-muted">{t('checkout.payment')}</span> {o.payment.method === 'upi' ? t('checkout.payUpi') : t('checkout.payCod')} · {o.payment_status === 'paid' ? t('order.paid') : t('order.unpaid')}</p>
+        <p><span className="text-muted">{t('checkout.payment')}</span> {o.payment.method === 'online' ? t('pay.online') : o.payment.method === 'upi' ? t('checkout.payUpi') : t('checkout.payCod')} · {o.payment_status === 'paid' ? t('order.paid') : t('order.unpaid')}</p>
       </section>
       <PaymentPanel order={o} slug={slug} />
       {wa && (

@@ -64,7 +64,7 @@ export const OrderSchema = z.object({
   delivery_fee: dbMoney.nullish(),
   confirmation_status: z.enum(['not_needed', 'pending', 'confirmed', 'declined']).nullish(),
   decline_reason: z.string().nullish(),
-  payment_method: z.enum(['upi', 'cod']).nullish(),
+  payment_method: z.enum(['upi', 'cod', 'online']).nullish(),
   payment_claim_status: z.enum(['none', 'claimed', 'verified', 'rejected']).nullish(),
   payment_reference: z.string().nullish(),
   payment_claimed_at: z.string().nullish(),
