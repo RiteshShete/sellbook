@@ -47,7 +47,7 @@ test('owner builds and publishes a shop', async ({ page }) => {
   expect((await page.request.get(src ?? '')).status()).toBe(200) // public, no login
 
   // delivery rules + an offer ending tomorrow
-  await page.goto('/pricing')
+  await page.goto('/catalog?view=prices')
   await page.getByLabel('Delivery charge (₹)').fill('40')
   await page.getByLabel('Free delivery from (₹, optional)').fill('500')
   await page.getByLabel('Minimum order (₹)').fill('200')
@@ -55,12 +55,13 @@ test('owner builds and publishes a shop', async ({ page }) => {
   await page.getByRole('button', { name: 'Save', exact: true }).click()
   await expect(page.getByText('Saved').first()).toBeVisible()
 
-  await page.getByRole('button', { name: 'Offer' }).first().click() // Chakli (first product)
+  await page.getByRole('link', { name: /Open offers of Chakli/ }).click() // Chakli's own offers page
   await page.getByLabel('Offer price (₹)').fill('120')
   await page.getByLabel('Offer name (optional, e.g. Diwali offer)').fill('Diwali offer')
   await page.getByRole('button', { name: 'Save offer' }).click()
   await expect(page.getByText('Offer on')).toBeVisible()
   await expect(page.getByText(/Ends tomorrow/)).toBeVisible()
+  await page.goto('/catalog?view=prices')
 
   // the calculator agrees: 2 x Chakli at 120 = 240 + 40 delivery = 280
   await page.getByRole('button', { name: /One more Chakli/ }).click()
@@ -69,7 +70,7 @@ test('owner builds and publishes a shop', async ({ page }) => {
 
   // publishing is refused and says exactly what is missing
   await page.goto('/more/shop')
-  await page.getByText('Hidden: only you can see it').click() // the visible label, as a finger would
+  await page.getByRole('switch', { name: /Hidden: only you can see it/ }).click({ force: true }) // the switch itself (its label is spoken, not shown)
   // the set-up checklist above says the same words, so look inside the Publish alert
   const refused = page.getByRole('alert')
   await expect(refused.getByText('Add your WhatsApp number below.')).toBeVisible()
@@ -82,7 +83,7 @@ test('owner builds and publishes a shop', async ({ page }) => {
   await addRecoveryEmail(page, email)
 
   await page.goto('/more/shop')
-  await page.getByText('Hidden: only you can see it').click() // the visible label, as a finger would
+  await page.getByRole('switch', { name: /Hidden: only you can see it/ }).click({ force: true }) // the switch itself (its label is spoken, not shown)
   await expect(page.getByText('Your shop is live').first()).toBeVisible()
   await expect(page.getByText(/It can no longer be changed/)).toBeVisible()
   await expect(page.getByTestId('shop-link')).toHaveText(new RegExp(`/${slug}/products$`))

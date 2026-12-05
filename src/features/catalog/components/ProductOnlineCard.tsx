@@ -125,9 +125,10 @@ function OnlineForm({
         </>
       )}
       <Switch
-        label={available ? 'Available to order' : 'Sold out for now'}
-        checked={available}
-        onChange={setAvailable}
+        label="Sold out for now"
+        tone="danger"
+        checked={!available}
+        onChange={(soldOut) => setAvailable(!soldOut)}
       />
       <Button type="submit" block disabled={save.isPending}>
         {save.isPending ? 'Saving…' : 'Save online details'}

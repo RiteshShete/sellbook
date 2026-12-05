@@ -81,12 +81,27 @@ export function ProductForm({ product }: { product?: Product }) {
       <div className="flex flex-col gap-4">
         <form onSubmit={onSubmit} noValidate className="contents">
           <div className="order-1 flex flex-col gap-4">
-            <Input
-              label="Product name"
-              value={form.draft.name}
-              onChange={(e) => form.setName(e.target.value)}
-              error={form.errors.name}
-            />
+            <div className="flex items-start gap-4">
+              <div className="min-w-0 flex-1">
+                <Input
+                  label="Product name"
+                  value={form.draft.name}
+                  onChange={(e) => form.setName(e.target.value)}
+                  error={form.errors.name}
+                />
+              </div>
+              <div className="flex flex-col gap-1">
+                <span aria-hidden="true" className="text-sm font-medium text-muted">
+                  Active
+                </span>
+                <Switch
+                  label={form.draft.is_active ? 'Active' : 'Inactive (hidden when taking orders)'}
+                  hideLabel
+                  checked={form.draft.is_active}
+                  onChange={form.setActive}
+                />
+              </div>
+            </div>
             {categories.length > 0 && (
               <Select
                 label="Category"
@@ -101,11 +116,6 @@ export function ProductForm({ product }: { product?: Product }) {
             {!product && sells !== 'other' && (
               <Switch label="This is a food item" checked={isFood} onChange={setIsFood} />
             )}
-            <Switch
-              label={form.draft.is_active ? 'Active' : 'Inactive (hidden when taking orders)'}
-              checked={form.draft.is_active}
-              onChange={form.setActive}
-            />
           </div>
           <div className="order-3 flex flex-col gap-4">
             <h2 className="mt-2 font-semibold">Variants</h2>

@@ -1,4 +1,4 @@
-import { FileUp, ListFilter, Plus } from 'lucide-react'
+import { FileUp, ListFilter } from 'lucide-react'
 import { lazy, Suspense } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Page } from '../../app/Page'
@@ -115,7 +115,7 @@ function ProductsBody() {
             trailing={
               canWrite ? (
                 <Link to="/catalog/new" className={addLink}>
-                  <Plus className="h-5 w-5" /> Add product
+                  Add product
                 </Link>
               ) : undefined
             }

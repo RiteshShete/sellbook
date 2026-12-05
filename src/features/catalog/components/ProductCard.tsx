@@ -51,7 +51,7 @@ export function ProductCard({
           src={cover}
           alt=""
           loading="lazy"
-          className="-mx-3 -mt-3 mb-1 aspect-[4/3] w-[calc(100%+1.5rem)] max-w-none object-cover"
+          className="-mx-1.5 -mt-1.5 mb-1 aspect-[6/5] w-[calc(100%+0.75rem)] max-w-none rounded-xl object-cover"
         />
       )}
       <span className="font-display line-clamp-2 pr-8 text-lg leading-snug break-words">

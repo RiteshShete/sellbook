@@ -2,9 +2,16 @@ import { useState, type FormEvent } from 'react'
 import { Button, Input, toast } from '../../../components/ui'
 import { formatINR, parseMoneyInput, paiseToDecimalString } from '../../../lib/money'
 import { variantLabel } from '../../../lib/variants'
-import { defaultOfferDates, offerState } from '../../../lib/offers'
+import { defaultOfferDates, offerState, type OfferStatus } from '../../../lib/offers'
 import { useBulkOffer, useEndOffers } from '../hooks/useShop'
 import type { OfferVariant } from '../schemas'
+
+const STATUS: Record<OfferStatus, { text: string; cls: string }> = {
+  none: { text: '', cls: '' },
+  active: { text: 'Offer on', cls: 'bg-success-soft text-success-ink' },
+  scheduled: { text: 'Scheduled', cls: 'bg-info-soft text-info-ink' },
+  ended: { text: 'Ended', cls: 'bg-surface-2 text-muted' },
+}
 
 /** Set or change the offer of ONE variant: an exact offer price, a label and the inclusive dates (IST). */
 export function OfferForm({ variant, onDone }: { variant: OfferVariant; onDone?: () => void }) {
@@ -50,7 +57,17 @@ export function OfferForm({ variant, onDone }: { variant: OfferVariant; onDone?:
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-3">
-      <p className="text-sm text-muted">Normal price {formatINR(variant.price)}</p>
+      <p className="flex flex-wrap items-center gap-2 text-sm text-muted">
+        <span>Normal price {formatINR(variant.price)}</span>
+        {current.status !== 'none' && (
+          <span
+            className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS[current.status].cls}`}
+          >
+            {STATUS[current.status].text}
+          </span>
+        )}
+        {current.hint && <span>{current.hint}</span>}
+      </p>
       <Input
         label="Offer price (₹)"
         inputMode="decimal"

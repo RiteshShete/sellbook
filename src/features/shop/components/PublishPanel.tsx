@@ -20,13 +20,24 @@ export function PublishPanel({ shop }: { shop: Shop }) {
 
   return (
     <section className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4">
-      <h2 className="font-display text-xl">Publish</h2>
-      <Switch
-        label={shop.is_published ? 'Live: customers can see and order' : 'Hidden: only you can see it'}
-        checked={shop.is_published}
-        disabled={publish.isPending}
-        onChange={onToggle}
-      />
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h2 className="font-display text-xl">Publish {shop.is_published ? 'Live' : 'Hidden'}</h2>
+          <p className="text-sm">
+            {shop.is_published ? '(customers can see and order)' : '(only you can see it)'}
+          </p>
+        </div>
+        <Switch
+          label={
+            shop.is_published ? 'Live: customers can see and order' : 'Hidden: only you can see it'
+          }
+          hideLabel
+          tone="lime"
+          checked={shop.is_published}
+          disabled={publish.isPending}
+          onChange={onToggle}
+        />
+      </div>
       {missing.length > 0 && (
         <div role="alert" className="rounded-xl bg-danger-soft p-3 text-sm text-danger-ink">
           <p className="font-medium">Before you publish:</p>

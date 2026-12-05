@@ -43,12 +43,16 @@ export function ThemeForm({ shop }: { shop: Shop }) {
   const busy = save.isPending || reset.isPending
   const unchanged = saved !== null && same(draft, saved)
 
-  const setColor = (key: ColorKey, hex: string) => setDraft({ ...draft, colors: { ...draft.colors, [key]: hex } })
+  const setColor = (key: ColorKey, hex: string) =>
+    setDraft({ ...draft, colors: { ...draft.colors, [key]: hex } })
   const setFont = (which: 'primary' | 'secondary', id: string) =>
     setDraft({ ...draft, fonts: { ...draft.fonts, [which]: id as FontId } })
 
   return (
-    <section aria-labelledby="shop-look" className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-4">
+    <section
+      aria-labelledby="shop-look"
+      className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-4"
+    >
       <div className="flex flex-col gap-1">
         <h2 id="shop-look" className="font-display text-xl">
           Colours and fonts
@@ -59,8 +63,6 @@ export function ThemeForm({ shop }: { shop: Shop }) {
             : 'Your shop pages use the standard look. Pick a starter or set your own colours.'}
         </p>
       </div>
-
-      <ThemePreview theme={draft} shopName={settings.data?.shop_name ?? ''} slug={shop.slug} />
 
       <div className="flex flex-col gap-2">
         <p className="text-sm font-medium text-muted">Start from</p>
@@ -73,23 +75,47 @@ export function ThemeForm({ shop }: { shop: Shop }) {
         </div>
       </div>
 
-      <SegmentedControl
-        label="Light or dark"
-        options={[...MODES]}
-        value={draft.mode}
-        onChange={(mode) => setDraft({ ...draft, mode })}
-      />
+      <ThemePreview theme={draft} shopName={settings.data?.shop_name ?? ''} slug={shop.slug} />
 
-      <div className="flex flex-col gap-3">
-        {COLOR_KEYS.map((key) => (
-          <ColorField key={key} label={COLOR_LABELS[key]} value={draft.colors[key]} onChange={(hex) => setColor(key, hex)} />
-        ))}
-      </div>
+      <details className="group rounded-xl border border-border">
+        <summary className="flex min-h-11 cursor-pointer items-center px-3 text-sm font-medium">
+          Set your own colours and fonts
+        </summary>
+        <div className="flex flex-col gap-4 p-3 pt-1">
+          <SegmentedControl
+            label="Light or dark"
+            options={[...MODES]}
+            value={draft.mode}
+            onChange={(mode) => setDraft({ ...draft, mode })}
+          />
 
-      <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
-        <Select label="Heading font" options={FONT_OPTIONS} value={draft.fonts.primary} onChange={(e) => setFont('primary', e.target.value)} />
-        <Select label="Text font" options={FONT_OPTIONS} value={draft.fonts.secondary} onChange={(e) => setFont('secondary', e.target.value)} />
-      </div>
+          <div className="flex flex-col gap-3">
+            {COLOR_KEYS.map((key) => (
+              <ColorField
+                key={key}
+                label={COLOR_LABELS[key]}
+                value={draft.colors[key]}
+                onChange={(hex) => setColor(key, hex)}
+              />
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
+            <Select
+              label="Heading font"
+              options={FONT_OPTIONS}
+              value={draft.fonts.primary}
+              onChange={(e) => setFont('primary', e.target.value)}
+            />
+            <Select
+              label="Text font"
+              options={FONT_OPTIONS}
+              value={draft.fonts.secondary}
+              onChange={(e) => setFont('secondary', e.target.value)}
+            />
+          </div>
+        </div>
+      </details>
 
       {problems.length > 0 && (
         <div role="alert" className="rounded-xl bg-danger-soft p-3 text-sm text-danger-ink">
@@ -105,11 +131,20 @@ export function ThemeForm({ shop }: { shop: Shop }) {
       )}
 
       <div className="flex flex-col gap-2">
-        <Button block disabled={busy || problems.length > 0 || unchanged} onClick={() => save.mutate({ theme: draft })}>
+        <Button
+          block
+          disabled={busy || problems.length > 0 || unchanged}
+          onClick={() => save.mutate({ theme: draft })}
+        >
           {save.isPending ? 'Saving…' : 'Save look'}
         </Button>
         {saved && (
-          <Button variant="secondary" block disabled={busy} onClick={() => reset.mutate({ theme: null })}>
+          <Button
+            variant="secondary"
+            block
+            disabled={busy}
+            onClick={() => reset.mutate({ theme: null })}
+          >
             Go back to the standard look
           </Button>
         )}
