@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '../../../lib/queryKeys'
 import { useAuth } from '../../auth/useAuth'
-import { cancelMyOrder, claimPayment, fetchAddresses, fetchMyOrders, fetchOrder, fetchStoreCatalog, fetchStoreShop, switchToCod } from '../api/storefrontApi'
+import { cancelMyOrder, claimPayment, fetchAddresses, fetchMyOrders, fetchOrder, fetchStoreCatalog, fetchStoreShop, startOnlinePayment, switchToCod } from '../api/storefrontApi'
+import { isWaitingForOnlinePayment } from '../track/paymentView'
 import { isOrderFinal } from '../track/timeline'
 
 const FIVE_MINUTES = 5 * 60_000
@@ -29,7 +30,8 @@ export function useStoreOrder(id: string) {
     queryKey: queryKeys.store.order(id),
     queryFn: () => fetchOrder(client, id),
     enabled: status === 'signedIn',
-    refetchInterval: (q) => (q.state.data && isOrderFinal(q.state.data) ? false : 20_000),
+    // an online payment in progress is checked every 5 seconds, so the page flips to "Paid" by itself
+    refetchInterval: (q) => (q.state.data && isOrderFinal(q.state.data) ? false : isWaitingForOnlinePayment(q.state.data) ? 5_000 : 20_000),
   })
 }
 
@@ -63,6 +65,7 @@ export function usePaymentActions(slug: string, orderId: string) {
   return {
     claim: useMutation({ mutationFn: (utr: string) => claimPayment(client, orderId, utr), onSuccess: refresh }),
     cod: useMutation({ mutationFn: () => switchToCod(client, orderId), onSuccess: refresh }),
+    pay: useMutation({ mutationFn: (returnUrl: string) => startOnlinePayment(client, orderId, returnUrl) }),
   }
 }
 

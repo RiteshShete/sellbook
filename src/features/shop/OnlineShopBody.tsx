@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ErrorState, Skeleton } from '../../components/ui'
+import { OnlinePaymentsCard } from '../gateway/components/OnlinePaymentsCard'
 import { useAuthUser } from '../auth/RecoveryEmail'
 import { useProducts } from '../catalog/hooks/useCatalog'
 import { usePlan } from '../plan/hooks/usePlan'
@@ -53,6 +54,7 @@ export function OnlineShopBody() {
       )}
       <PublishPanel shop={shop.data} />
       <ShareCard shop={shop.data} />
+      <OnlinePaymentsCard />
       {/* key: a fresh form after every save, so it always shows what the server holds */}
       {/* Two different keys: siblings that share a key can be drawn twice after a refresh. */}
       <ShopProfileForm key={`profile-${shop.dataUpdatedAt}`} shop={shop.data} />

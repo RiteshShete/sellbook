@@ -37,7 +37,7 @@ export function CheckoutPage() {
   const [remember, setRemember] = useState(false)
   const [date, setDate] = useState('')
   const [notes, setNotes] = useState('')
-  const [method, setMethod] = useState<'upi' | 'cod' | null>(null)
+  const [method, setMethod] = useState<'upi' | 'cod' | 'online' | null>(null)
   const [errors, setErrors] = useState<CheckoutErrors>({})
 
   const back = { from: storefrontPath(slug, 'checkout') }
@@ -106,7 +106,7 @@ export function CheckoutPage() {
           {payments.map((m) => (
             <label key={m} className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-4 ${chosenMethod === m ? 'border-text bg-surface-2' : 'border-border-strong'}`}>
               <input type="radio" name="method" className="h-5 w-5" checked={chosenMethod === m} onChange={() => setMethod(m)} />
-              {t(m === 'upi' ? 'checkout.payUpi' : 'checkout.payCod')}
+              {t(m === 'online' ? 'checkout.payOnline' : m === 'upi' ? 'checkout.payUpi' : 'checkout.payCod')}
             </label>
           ))}
           {errors.method && <p role="alert" className="text-sm text-danger">{errors.method}</p>}

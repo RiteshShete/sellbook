@@ -21,7 +21,7 @@ export interface CheckoutInput {
   address: AddressInput
   requestedFor: string
   notes: string
-  method: 'upi' | 'cod'
+  method: 'upi' | 'cod' | 'online'
 }
 
 export type CheckoutErrors = Partial<Record<'fulfilment' | 'method' | 'date' | 'notes' | 'name' | 'phone' | 'line1' | 'city' | 'pincode', string>>
@@ -30,7 +30,8 @@ export type CheckoutErrors = Partial<Record<'fulfilment' | 'method' | 'date' | '
 export const fulfilmentOptions = (shop: StoreShop): ('delivery' | 'pickup')[] =>
   shop.delivery_mode === 'both' ? ['delivery', 'pickup'] : [shop.delivery_mode]
 
-export const paymentOptions = (shop: StoreShop): ('upi' | 'cod')[] => [
+export const paymentOptions = (shop: StoreShop): ('upi' | 'cod' | 'online')[] => [
+  ...(shop.pay_online ? (['online'] as const) : []),
   ...(shop.pay_upi ? (['upi'] as const) : []),
   ...(shop.pay_cod ? (['cod'] as const) : []),
 ]

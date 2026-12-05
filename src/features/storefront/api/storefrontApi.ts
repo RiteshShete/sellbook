@@ -79,6 +79,14 @@ export async function switchToCod(client: SupabaseClient, id: string): Promise<v
   if (error) fail(error)
 }
 
+/** Asks the server to start a payment with the shop's gateway; returns the provider's checkout address. */
+export async function startOnlinePayment(client: SupabaseClient, orderId: string, returnUrl: string): Promise<string> {
+  const { data, error } = await client.functions.invoke('pay-create', { body: { order_id: orderId, return_url: returnUrl } })
+  const url = z.object({ redirect_url: z.string().url() }).safeParse(data)
+  if (error || !url.success) throw new StoreError(customerErrorMessage({ message: 'online payment failed', code: 'SB425' }), 'SB425')
+  return url.data.redirect_url
+}
+
 export async function fetchAddresses(client: SupabaseClient) {
   const { data, error } = await client
     .from('customer_addresses')

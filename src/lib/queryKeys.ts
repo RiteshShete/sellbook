@@ -14,6 +14,8 @@ export const queryKeys = {
   },
   /** The shop's own online-shop settings (shops row) and its variants' offers. */
   shop: ['shop'] as const,
+  /** The shop's own payment-gateway connection (my_gateway): never holds a secret. */
+  gateway: ['gateway'] as const,
   offers: ['offers'] as const,
   /** The auth user (email verified or not), for the recovery-email prompt. */
   authUser: ['authUser'] as const,

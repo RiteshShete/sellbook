@@ -438,3 +438,7 @@ verify_jwt = false
 # The payment gateway calls this one itself, so it has no Supabase login. It trusts nothing in the request (see the file header).
 [functions.pay-webhook]
 verify_jwt = false
+
+# Called only by the database (pg_cron + pg_net) with its own shared secret.
+[functions.pay-reconcile]
+verify_jwt = false

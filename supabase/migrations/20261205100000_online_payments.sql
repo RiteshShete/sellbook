@@ -51,7 +51,9 @@ alter table public.orders
   add column payment_provider text null,
   add column provider_order_ref text null check (provider_order_ref ~ '^[A-Za-z0-9_\-]{8,64}$'),
   add column provider_txn_id text null check (char_length(provider_txn_id) between 1 and 128),
-  add column payment_confirmed_by text null check (payment_confirmed_by in ('owner', 'provider'));
+  add column payment_confirmed_by text null check (payment_confirmed_by in ('owner', 'provider')),
+  -- every payment attempt gets a fresh reference (a provider refuses to start the same order id twice); older ones still find the order
+  add column provider_prior_refs text[] not null default '{}';
 create unique index orders_provider_txn_uniq on public.orders (owner_id, payment_provider, provider_txn_id) where provider_txn_id is not null;
 create unique index orders_provider_ref_uniq on public.orders (owner_id, provider_order_ref) where provider_order_ref is not null;
 
@@ -158,10 +160,10 @@ $$;
 create function app_private.order_by_provider_ref(p_ref text) returns jsonb language sql stable security definer set search_path = '' as $$
   select jsonb_build_object('order_id', o.id, 'owner_id', o.owner_id, 'provider', o.payment_provider, 'total_paise', (o.total * 100)::bigint)
     from public.orders o
-   where o.provider_order_ref = p_ref and o.deleted_at is null and o.payment_method = 'online';
+   where (o.provider_order_ref = p_ref or p_ref = any (o.provider_prior_refs)) and o.deleted_at is null and o.payment_method = 'online';
 $$;
 
--- The customer starts paying an online order: the order gets its provider reference once (kept on retries) and the Edge Function
+-- The customer starts paying an online order: every attempt gets a fresh provider reference (earlier ones stay valid for late payments) and the Edge Function
 -- learns the amount and the provider. Only the order's own customer, only while pending, only while the shop's gateway is on.
 create function app_private.begin_online_payment(p_order uuid, p_customer uuid) returns jsonb
 language plpgsql security definer set search_path = '' as $$
@@ -174,10 +176,11 @@ begin
   if o.id is null or g.owner_id is null or o.payment_method <> 'online' or o.payment_status <> 'pending' or o.status = 'cancelled' then
     raise exception 'this can''t be done at this stage' using errcode = 'SB425';
   end if;
-  if o.provider_order_ref is null then
-    update public.orders set payment_provider = g.provider, provider_order_ref = 'sb' || replace(gen_random_uuid()::text, '-', '')
-     where id = o.id returning * into o;
-  end if;
+  update public.orders
+     set payment_provider = g.provider,
+         provider_prior_refs = case when provider_order_ref is null then provider_prior_refs else array_append(provider_prior_refs, provider_order_ref) end,
+         provider_order_ref = 'sb' || replace(gen_random_uuid()::text, '-', '')
+   where id = o.id returning * into o;
   return jsonb_build_object('order_id', o.id, 'owner_id', o.owner_id, 'order_no', o.order_no, 'provider', g.provider,
                             'provider_order_ref', o.provider_order_ref, 'total_paise', (o.total * 100)::bigint);
 end;
