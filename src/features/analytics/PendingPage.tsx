@@ -1,20 +1,22 @@
-import { ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { EmptyState, ErrorState, Skeleton } from '../../components/ui'
 import { formatDate } from '../../lib/dates'
 import { pluralize } from '../../lib/format'
-import { addMoney, formatINR } from '../../lib/money'
+import { formatINR } from '../../lib/money'
 import { usePendingPayments } from './hooks/useAnalytics'
 import { bucketLabel, summarizeBuckets, type AgeBucket, type PendingRow } from './schemas'
 
-/** Brand card fills that warm up as payments get older (the label carries the meaning). */
-const BUCKET_FILL: Record<AgeBucket, string> = {
-  '0-7': 'bg-mint',
-  '8-30': 'bg-ochre',
-  '31-60': 'bg-peach',
-  '60+': 'bg-coral',
+/** Amount colours that warm up as payments get older (the label carries the meaning; all pass AA on the cream page). */
+const BUCKET_TEXT: Record<AgeBucket, string> = {
+  '0-7': 'text-success',
+  '8-30': 'text-warning',
+  '31-60': 'text-danger',
+  '60+': 'text-danger-deep',
 }
+
+/** Soft fills for the order-number bubbles, cycling down the list. */
+const BUBBLES = ['bg-peach/50', 'bg-ochre/40', 'bg-lavender/40', 'bg-mint/50']
 
 /** Delivered but unpaid orders, all time, oldest first, grouped into ageing buckets (first view of the Money screen). */
 export function PendingBody() {
@@ -56,10 +58,7 @@ function PendingList(props: {
   // Ageing is Pro: other plans get the plain list (the server sends no ages).
   const aged = rows.every((r) => r.bucket !== null)
   return (
-    <div className="flex flex-col gap-4">
-      <p className="text-sm text-muted">
-        {formatINR(addMoney(...rows.map((r) => r.total)))} across {pluralize(rows.length, 'order')}
-      </p>
+    <div className="flex flex-col gap-5">
       {!aged && (
         <p className="text-sm text-muted">
           Grouping by age is Pro.{' '}
@@ -69,7 +68,7 @@ function PendingList(props: {
         </p>
       )}
       <div
-        className={aged ? 'grid grid-cols-2 gap-2' : 'hidden'}
+        className={aged ? 'grid grid-cols-2 gap-4' : 'hidden'}
         role="group"
         aria-label="Filter by age"
       >
@@ -79,35 +78,60 @@ function PendingList(props: {
             type="button"
             aria-pressed={bucket === b.bucket}
             onClick={() => onBucket(b.bucket)}
-            disabled={b.count === 0}
-            className={`min-h-14 rounded-2xl border-2 p-3 text-left text-text disabled:opacity-50 ${BUCKET_FILL[b.bucket]} ${bucket === b.bucket ? 'border-text' : 'border-transparent'}`}
+            className={`flex min-h-14 flex-col gap-4 rounded-2xl bg-surface p-3 text-left ${bucket === b.bucket ? 'border-2 border-border-strong' : 'border border-border'}`}
           >
-            <span className="block text-sm text-text/70">{bucketLabel(b.bucket)}</span>
-            <span className="font-semibold tabular-nums">{formatINR(b.total)}</span>
-            <span className="ml-1 text-sm text-text/70">· {b.count}</span>
+            <span className="text-sm font-semibold text-muted">{bucketLabel(b.bucket)}</span>
+            <span className="flex items-center justify-between">
+              <span
+                className={`font-display text-[28px] leading-7 tracking-tight tabular-nums ${BUCKET_TEXT[b.bucket]}`}
+              >
+                {formatINR(b.total)}
+              </span>
+              <span className="text-sm text-text/70">· {b.count}</span>
+            </span>
           </button>
         ))}
       </div>
-      <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
-        {shown.map((r) => (
-          <li key={r.id}>
-            <Link to={`/orders/${r.id}`} className="flex min-h-16 items-center gap-3 px-4 py-3">
-              <span className="min-w-0 flex-1">
-                <span className="block truncate font-medium">
-                  #{r.order_no} {r.customer_name}
+      <div className="flex flex-col gap-4">
+        <p className="flex items-center justify-between font-semibold">
+          <span>Overdue orders</span>
+          {aged && (
+            <span className="text-sm text-muted">{bucket ? bucketLabel(bucket) : 'All'}</span>
+          )}
+        </p>
+        <ul className="flex flex-col gap-2">
+          {shown.map((r, i) => (
+            <li key={r.id}>
+              <Link
+                to={`/orders/${r.id}`}
+                className="flex min-h-16 items-center gap-2 rounded-2xl border border-border bg-surface p-3"
+              >
+                <span
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-base font-semibold ${BUBBLES[i % BUBBLES.length]}`}
+                >
+                  {r.order_no}
                 </span>
-                <span className="block text-sm text-muted">
-                  Delivered {formatDate(r.delivered_at)}
-                  {r.age_days !== null &&
-                    ` · ${r.age_days === 0 ? 'today' : `${pluralize(r.age_days, 'day')} ago`}`}
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-lg font-medium">{r.customer_name}</span>
+                  <span className="block truncate text-sm text-muted">
+                    Delivered {formatDate(r.delivered_at)}
+                  </span>
                 </span>
-              </span>
-              <span className="font-semibold tabular-nums">{formatINR(r.total)}</span>
-              <ChevronRight className="h-5 w-5 shrink-0 text-muted" />
-            </Link>
-          </li>
-        ))}
-      </ul>
+                <span className="flex shrink-0 flex-col items-end">
+                  <span className="font-display text-[22px] font-semibold leading-6 tracking-tight tabular-nums text-danger">
+                    {formatINR(r.total)}
+                  </span>
+                  {r.age_days !== null && (
+                    <span className="text-sm text-muted">
+                      {r.age_days === 0 ? 'today' : `${pluralize(r.age_days, 'day')} ago`}
+                    </span>
+                  )}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   )
 }

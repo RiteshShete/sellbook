@@ -1,8 +1,8 @@
 import { TrendingDown, TrendingUp } from 'lucide-react'
-import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { formatINR } from '../../../lib/money'
 import { percentChange, type MonthAnalytics } from '../schemas'
+import { sparklinePoints } from '../sparkline'
 
 interface Props {
   current: MonthAnalytics
@@ -12,132 +12,113 @@ interface Props {
   previousLabel: string
 }
 
-/**
- * Figma "Code - /analytics": three featured cards (Sales green, Outstanding magenta, Collected
- * blue) with white text, the rest cream. Featured values are bigger on Sales and Outstanding.
- */
-type Tone = 'sales' | 'outstanding' | 'collected' | 'cream'
-const TONE: Record<Tone, { card: string; label: string; featured: boolean }> = {
-  sales: {
-    card: 'bg-kpi-sales text-white',
-    label: 'text-base font-semibold max-[359px]:text-sm',
-    featured: true,
-  },
-  outstanding: {
-    card: 'bg-kpi-outstanding text-white',
-    label: 'text-base font-semibold max-[359px]:text-sm',
-    featured: true,
-  },
-  collected: {
-    card: 'bg-kpi-collected text-white',
-    label: 'text-base font-semibold max-[359px]:text-sm',
-    featured: true,
-  },
-  cream: { card: 'bg-surface-2 text-text', label: 'text-sm text-muted', featured: false },
-}
-
-/** Headline numbers for the month, each with its change vs the previous month. */
+/** Headline numbers for the month: a Sales card with its trend, then Orders and Units, each with its change vs the previous month. */
 export function KpiGrid({ current: c, previous: p, previousLabel }: Props) {
   const delta = (pick: (a: MonthAnalytics) => number) =>
     p ? percentChange(pick(c), pick(p)) : undefined
-  const change = (tone: Tone, pick: (a: MonthAnalytics) => number) => (
-    <Delta change={delta(pick)} vs={previousLabel} tone={tone} />
-  )
+  const trend = c.daily.map((d) => d.sales)
 
   return (
-    <div className="grid grid-cols-2 gap-3">
-      <Kpi
-        tone="sales"
-        label="Sales"
-        value={formatINR(c.sales)}
-        big
-        aside={change('sales', (a) => a.sales)}
-      />
-      <Link
-        to="/analytics"
-        aria-label={`Outstanding, all time: ${formatINR(c.outstanding_total)}, ${c.outstanding_count} unpaid. Open pending payments`}
-        className="flex min-w-0"
-      >
-        <Kpi
-          tone="outstanding"
-          label="Outstanding (all time)"
-          value={formatINR(c.outstanding_total)}
-          big
-          aside={
-            <span className="shrink-0 text-right text-sm leading-tight font-medium">
-              {c.outstanding_count}
-              <br />
-              unpaid
-            </span>
-          }
+    <div className="flex flex-col gap-3">
+      <section className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="font-semibold">Sales</h2>
+            <p className="font-display text-4xl tracking-tight text-success tabular-nums break-words">
+              {formatINR(c.sales)}
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-col items-end gap-1">
+            <svg viewBox="0 0 80 28" className="h-7 w-20" role="img" aria-label="Daily sales trend">
+              <polyline
+                points={sparklinePoints(trend, 80, 28)}
+                fill="none"
+                stroke="var(--color-warning)"
+                strokeWidth="2"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              />
+            </svg>
+            <Delta change={delta((a) => a.sales)} vs={previousLabel} />
+          </div>
+        </div>
+        <dl className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
+          <Legend dot="bg-kpi-collected" label="Collected" value={formatINR(c.collected)} />
+          <Legend dot="bg-lime" label="Avg order" value={formatINR(c.aov)} />
+          <Link
+            to="/analytics"
+            aria-label={`Outstanding, all time: ${formatINR(c.outstanding_total)}, ${c.outstanding_count} unpaid. Open pending payments`}
+            className="min-w-0"
+          >
+            <Legend
+              dot="bg-kpi-outstanding"
+              label="Outstanding"
+              value={formatINR(c.outstanding_total)}
+            />
+          </Link>
+        </dl>
+      </section>
+      <div className="grid grid-cols-2 gap-3">
+        <Stat
+          label="Orders"
+          value={String(c.orders)}
+          change={delta((a) => a.orders)}
+          vs={previousLabel}
         />
-      </Link>
-      <Kpi
-        tone="cream"
-        label="Orders"
-        value={String(c.orders)}
-        aside={change('cream', (a) => a.orders)}
-      />
-      <Kpi
-        tone="cream"
-        label="Units"
-        value={String(c.units)}
-        aside={change('cream', (a) => a.units)}
-      />
-      <Kpi
-        tone="cream"
-        label="Avg order value"
-        value={formatINR(c.aov)}
-        aside={change('cream', (a) => a.aov)}
-      />
-      <Kpi
-        tone="collected"
-        label="Collected"
-        value={formatINR(c.collected)}
-        aside={change('collected', (a) => a.collected)}
-      />
+        <Stat
+          label="Units"
+          value={String(c.units)}
+          change={delta((a) => a.units)}
+          vs={previousLabel}
+        />
+      </div>
     </div>
   )
 }
 
-function Kpi(props: {
-  tone: Tone
+function Legend(props: { dot: string; label: string; value: string }) {
+  return (
+    <div className="flex min-w-0 flex-col">
+      <dt className="flex items-center gap-1.5 text-muted">
+        <span className={`h-2 w-2 shrink-0 rounded-full ${props.dot}`} aria-hidden />
+        {props.label}
+      </dt>
+      <dd className="font-semibold tabular-nums">{props.value}</dd>
+    </div>
+  )
+}
+
+function Stat(props: {
   label: string
   value: string
-  /** Sales and Outstanding use the 36px number; the rest 28px. */
-  big?: boolean
-  /** Top-right corner: the change vs last month, or the unpaid count. */
-  aside?: ReactNode
+  change: number | null | undefined
+  vs: string
 }) {
-  const t = TONE[props.tone]
   return (
-    <div className={`flex w-full min-w-0 flex-col gap-4 rounded-3xl px-3 py-4 ${t.card}`}>
+    <div className="flex min-w-0 flex-col gap-2 rounded-2xl border border-border bg-surface p-3">
       <div className="flex items-start justify-between gap-2">
-        <p className={`min-w-0 ${t.label}`}>{props.label}</p>
-        {props.aside}
+        <p className="font-semibold">{props.label}</p>
+        <Delta change={props.change} vs={props.vs} />
       </div>
-      <p
-        className={`font-display tabular-nums break-words ${props.big ? 'text-4xl' : 'text-[28px] leading-7'}`}
-      >
-        {props.value}
-      </p>
+      <p className="font-display text-[28px] leading-7 tabular-nums">{props.value}</p>
     </div>
   )
 }
 
 /**
  * "↘ -92%": icon and sign carry the direction (the month it is compared with is read out for
- * screen readers). Green/red only on cream cards; on brand fills the card's white keeps contrast.
+ * screen readers); the colour only reinforces it.
  */
-function Delta(props: { change: number | null | undefined; vs: string; tone: Tone }) {
-  const { change, vs, tone } = props
+function Delta(props: { change: number | null | undefined; vs: string }) {
+  const { change, vs } = props
   if (change === undefined) return null
-  if (change === null) return <p className="shrink-0 pt-1 text-xs">n/a</p>
+  if (change === null) return <p className="shrink-0 pt-1 text-xs text-muted">n/a</p>
   const up = change >= 0
   const Icon = up ? TrendingUp : TrendingDown
-  const color = tone === 'cream' ? (up ? 'text-success-ink' : 'text-danger-ink') : ''
   return (
-    <p className={`flex shrink-0 items-center gap-1 pt-1 text-xs font-semibold ${color}`}>
+    <p
+      className={`flex shrink-0 items-center gap-1 pt-1 text-xs font-semibold ${up ? 'text-success-ink' : 'text-danger-ink'}`}
+    >
       <Icon className="h-3.5 w-3.5" aria-hidden />
       <span>
         {up ? '+' : ''}

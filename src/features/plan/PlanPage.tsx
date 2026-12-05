@@ -5,6 +5,10 @@ import { Button, ErrorState, PlanPill, Skeleton } from '../../components/ui'
 import { formatDate } from '../../lib/dates'
 import { formatBytes } from '../../lib/format'
 import { formatINR } from '../../lib/money'
+import meterArt from '../../assets/plans/strip-meter.jpg'
+import baseArt from '../../assets/plans/strip-base.jpg'
+import proArt from '../../assets/plans/strip-pro.jpg'
+import trialArt from '../../assets/plans/strip-trial.jpg'
 import { PayPanel, RequestStatus } from './components/PayPanel'
 import { useExportMyData, usePlan, usePlanLimits } from './hooks/usePlan'
 import { TIER_LABEL, type Plan, type PlanLimit, type Tier } from './schemas'
@@ -65,34 +69,41 @@ function canPay(plan: Plan, limit: PlanLimit): boolean {
 function Current({ plan }: { plan: Plan }) {
   const ended = plan.status === 'grace_readonly' || plan.status === 'locked'
   return (
-    <section className="flex flex-col gap-3 rounded-3xl bg-plan-usage p-5">
-      {ended && <p className="text-sm font-medium text-danger-ink">{STATUS_TEXT[plan.status]}</p>}
-      {plan.ends_at && (
-        <p className="text-sm text-muted">
-          {ended ? 'Ended' : 'Runs until'} {formatDate(plan.ends_at)}
-          {plan.status === 'grace_readonly' && plan.readonly_until
-            ? `. You can read your data; from ${formatDate(plan.readonly_until)} the shop is locked until you renew.`
-            : ''}
-        </p>
-      )}
-      <UsageMeter
-        label={plan.limits.orders_scope === 'month' ? 'Orders this month' : 'Orders'}
-        used={plan.usage.orders}
-        limit={plan.limits.orders}
+    <section className="relative flex flex-col gap-3 overflow-hidden rounded-2xl bg-white p-5">
+      <img
+        src={meterArt}
+        alt=""
+        className="pointer-events-none absolute inset-0 h-full w-full scale-[2.4] object-cover object-[50%_58%] opacity-65"
       />
-      <UsageMeter label="Products" used={plan.usage.products} limit={plan.limits.products} />
-      <UsageMeter
-        label="Bill pictures"
-        used={plan.storage.used}
-        limit={plan.storage.limit}
-        format={formatBytes}
-      />
-      {plan.storage.keep_days !== null && (
-        <p className="text-sm text-muted">
-          Bill pictures are kept {plan.storage.keep_days} days, then removed to save space. The bill stays and you can
-          make the picture again any time, with the same bill number.
-        </p>
-      )}
+      <div className="relative z-10 flex flex-col gap-3">
+        {ended && <p className="text-sm font-medium text-danger-ink">{STATUS_TEXT[plan.status]}</p>}
+        {plan.ends_at && (
+          <p className="text-sm text-muted">
+            {ended ? 'Ended' : 'Runs until'} {formatDate(plan.ends_at)}
+            {plan.status === 'grace_readonly' && plan.readonly_until
+              ? `. You can read your data; from ${formatDate(plan.readonly_until)} the shop is locked until you renew.`
+              : ''}
+          </p>
+        )}
+        <UsageMeter
+          label={plan.limits.orders_scope === 'month' ? 'Orders this month' : 'Orders'}
+          used={plan.usage.orders}
+          limit={plan.limits.orders}
+        />
+        <UsageMeter label="Products" used={plan.usage.products} limit={plan.limits.products} />
+        <UsageMeter
+          label="Bill pictures"
+          used={plan.storage.used}
+          limit={plan.storage.limit}
+          format={formatBytes}
+        />
+        {plan.storage.keep_days !== null && (
+          <p className="text-sm text-muted">
+            Bill pictures are kept {plan.storage.keep_days} days, then removed to save space. The
+            bill stays and you can make the picture again any time, with the same bill number.
+          </p>
+        )}
+      </div>
     </section>
   )
 }
@@ -122,9 +133,12 @@ function UsageMeter(props: {
           aria-valuemax={limit}
           aria-valuenow={Math.min(used, limit)}
           aria-valuetext={`${format(used)} of ${format(limit)}`}
-          className="mt-1 h-2 overflow-hidden rounded-full bg-surface"
+          className="mt-1 h-2 overflow-hidden rounded-full bg-white/75"
         >
-          <div className={`h-full rounded-full ${pct >= 80 ? 'bg-danger' : 'bg-teal'}`} style={{ width: `${pct}%` }} />
+          <div
+            className={`h-full rounded-full ${pct >= 80 ? 'bg-danger' : label === 'Orders' || label.startsWith('Orders') ? 'bg-teal' : 'bg-meter-bar'}`}
+            style={{ width: `${pct}%` }}
+          />
         </div>
       )}
     </div>
@@ -146,15 +160,34 @@ const PRO_POINTS = [
 
 /** What a plan includes, as the plan screen lists it: each paid plan builds on the one before. */
 function planPoints(limit: PlanLimit): string[] {
-  const orders = limit.orders_limit === null ? 'Unlimited orders' : `Up to ${limit.orders_limit} orders${limit.orders_scope === 'month' ? ' a month' : ''}`
-  const products = limit.products_limit === null ? 'Any number of products' : `Up to ${limit.products_limit} products`
+  const orders =
+    limit.orders_limit === null
+      ? 'Unlimited orders'
+      : `Up to ${limit.orders_limit} orders${limit.orders_scope === 'month' ? ' a month' : ''}`
+  const products =
+    limit.products_limit === null
+      ? 'Any number of products'
+      : `Up to ${limit.products_limit} products`
   if (limit.tier === 'trial') {
-    return [...FREE_POINTS, `Up to ${limit.orders_limit ?? 'any number of'} orders and ${limit.products_limit ?? 'any number of'} products`]
+    return [
+      ...FREE_POINTS,
+      `Up to ${limit.orders_limit ?? 'any number of'} orders and ${limit.products_limit ?? 'any number of'} products`,
+    ]
   }
-  return [limit.tier === 'base' ? 'Everything in Free' : 'Everything in Base', orders, products, ...(limit.pro_features ? PRO_POINTS : [])]
+  return [
+    limit.tier === 'base' ? 'Everything in Free' : 'Everything in Base',
+    orders,
+    products,
+    ...(limit.pro_features ? PRO_POINTS : []),
+  ]
 }
 
-const STRIP_BG: Record<Tier, string> = { trial: 'bg-plan-trial', base: 'bg-plan-base', pro: 'bg-plan-pro' }
+const STRIP_ART: Record<Tier, string> = { trial: trialArt, base: baseArt, pro: proArt }
+const CARD_BORDER: Record<Tier, string> = {
+  trial: 'border-plan-trial-line',
+  base: 'border-plan-base-line',
+  pro: 'border-plan-pro-line',
+}
 
 function TierCard(props: { limit: PlanLimit; current: boolean; onPay?: () => void }) {
   const { limit, current, onPay } = props
@@ -162,20 +195,41 @@ function TierCard(props: { limit: PlanLimit; current: boolean; onPay?: () => voi
   const paid = limit.price_paise > 0
   // The coloured strip under the card: the action when there is one, else "Current Plan" on the plan the shop is on.
   const strip = onPay
-    ? { bg: STRIP_BG[limit.tier], text: `${current ? 'Renew' : 'Upgrade to'} ${name}`, dark: false }
+    ? {
+        art: STRIP_ART[limit.tier],
+        text: `${current ? 'Renew' : 'Upgrade to'} ${name}`,
+        dark: false,
+      }
     : current
-      ? { bg: STRIP_BG.trial, text: 'Current Plan', dark: true }
+      ? { art: STRIP_ART.trial, text: 'Current Plan', dark: false }
       : null
-  const stripClass = `flex min-h-11 items-center justify-center gap-2 text-xl font-semibold ${strip?.dark ? 'text-text' : 'text-white'}`
+  const stripClass =
+    'relative flex min-h-11 items-center justify-center gap-2 text-xl font-semibold text-white'
   return (
-    <div className={`w-full rounded-[20px] ${strip?.bg ?? ''}`}>
-      <section className="relative flex flex-col gap-5 rounded-[20px] border border-border bg-surface p-4">
+    <div className="relative w-full overflow-hidden rounded-[20px]">
+      {strip && (
+        <>
+          <img
+            src={strip.art}
+            alt=""
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-24 w-full object-cover"
+          />
+          <span className="absolute inset-x-0 bottom-0 h-24 bg-black/30" aria-hidden />
+        </>
+      )}
+      <section
+        className={`relative flex flex-col gap-5 rounded-[20px] border bg-surface p-4 ${CARD_BORDER[limit.tier]}`}
+      >
         <div className="flex items-center justify-between gap-2">
           <div>
             <h3 className="text-[32px] leading-tight font-bold tracking-tight">{name}</h3>
             {!paid && <p className="font-medium text-muted">Free for {limit.period_days} days</p>}
           </div>
-          {limit.tier === 'base' && <PlanPill kind="basic" size="sm">Basic</PlanPill>}
+          {limit.tier === 'base' && (
+            <PlanPill kind="basic" size="sm">
+              Basic
+            </PlanPill>
+          )}
           {limit.tier === 'pro' && <PlanPill size="sm">Recommended</PlanPill>}
         </div>
         <div>
@@ -215,8 +269,8 @@ function YourData() {
     <section className="flex flex-col gap-2 rounded-2xl border border-border bg-surface p-4">
       <h2 className="font-display text-lg">Your data</h2>
       <p className="text-sm text-muted">
-        Save everything you have entered (products, orders, bills and settings) as one file. Do it now and then as
-        your own backup.
+        Save everything you have entered (products, orders, bills and settings) as one file. Do it
+        now and then as your own backup.
       </p>
       <Button variant="secondary" disabled={save.isPending} onClick={() => save.mutate()}>
         {save.isPending ? 'Saving…' : 'Download my data'}

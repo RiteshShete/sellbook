@@ -1,4 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
+import { ImagePlus } from 'lucide-react'
 import { useRef } from 'react'
 import { Button, toast } from '../../../components/ui'
 import { useAuth } from '../../auth/useAuth'
@@ -28,33 +29,47 @@ export function ShopLogo({ path }: { path: string | null }) {
   })
 
   return (
-    <div className="flex items-center gap-4">
-      {path ? (
-        <img src={catalogImageUrl(client, path)} alt="Shop logo" className="h-16 w-16 rounded-xl border border-border object-cover" />
-      ) : (
-        <div className="grid h-16 w-16 place-items-center rounded-xl border border-dashed border-border-strong text-xs text-muted">No logo</div>
-      )}
-      <div className="flex flex-col gap-1">
-        <input
-          ref={input}
-          type="file"
-          accept="image/*"
-          className="hidden"
-          onChange={(e) => {
-            const file = e.target.files?.[0]
-            e.target.value = ''
-            if (file) change.mutate(file)
-          }}
-        />
-        <Button variant="secondary" disabled={change.isPending} onClick={() => input.current?.click()}>
-          {change.isPending ? 'Uploading…' : path ? 'Change logo' : 'Add logo'}
-        </Button>
-        {path && (
-          <Button variant="ghost" className="text-danger" disabled={remove.isPending} onClick={() => remove.mutate()}>
-            Remove
-          </Button>
+    <div className="flex flex-col items-center gap-2">
+      <input
+        ref={input}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={(e) => {
+          const file = e.target.files?.[0]
+          e.target.value = ''
+          if (file) change.mutate(file)
+        }}
+      />
+      <button
+        type="button"
+        aria-label={path ? 'Change logo' : 'Add logo'}
+        disabled={change.isPending}
+        onClick={() => input.current?.click()}
+        className="grid h-40 w-40 place-items-center overflow-hidden rounded-2xl border border-dashed border-border-strong bg-surface text-muted active:bg-surface-2"
+      >
+        {path ? (
+          <img
+            src={catalogImageUrl(client, path)}
+            alt="Shop logo"
+            className="h-full w-full object-cover"
+          />
+        ) : change.isPending ? (
+          <span className="text-sm">Uploading…</span>
+        ) : (
+          <ImagePlus className="h-8 w-8" aria-hidden="true" />
         )}
-      </div>
+      </button>
+      {path && (
+        <Button
+          variant="ghost"
+          className="text-danger"
+          disabled={remove.isPending}
+          onClick={() => remove.mutate()}
+        >
+          Remove logo
+        </Button>
+      )}
     </div>
   )
 }

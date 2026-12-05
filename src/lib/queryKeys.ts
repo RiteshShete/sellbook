@@ -71,6 +71,7 @@ export const queryKeys = {
   products: {
     all: ['products'] as const,
     list: () => ['products', 'list'] as const,
+    covers: () => ['products', 'covers'] as const,
     detail: (id: string) => ['products', 'detail', id] as const,
     /** Online details and pictures of one product (under 'products', so catalog changes refresh it too). */
     online: (id: string) => ['products', 'online', id] as const,

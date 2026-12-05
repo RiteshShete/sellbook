@@ -20,6 +20,8 @@ export interface ProductCardProps {
   onSelect?: () => void
   /** One-variant products show − / + on the card once they are in the order. */
   stepper?: { onMinus: () => void; onPlus: () => void }
+  /** Cover picture URL (Products screen); the card keeps its text-only look without one. */
+  cover?: string
   extra?: ReactNode
   /** Below the card, outside its link (a control must not sit inside a link). */
   footer?: ReactNode
@@ -37,12 +39,21 @@ export function ProductCard({
   to,
   onSelect,
   stepper,
+  cover,
   extra,
   footer,
 }: ProductCardProps) {
   const price = fromPrice(p)
   const inner = (
     <>
+      {cover && (
+        <img
+          src={cover}
+          alt=""
+          loading="lazy"
+          className="-mx-1.5 -mt-1.5 mb-1 aspect-[6/5] w-[calc(100%+0.75rem)] max-w-none rounded-xl object-cover"
+        />
+      )}
       <span className="font-display line-clamp-2 pr-8 text-lg leading-snug break-words">
         {p.name}
       </span>

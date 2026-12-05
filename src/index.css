@@ -87,6 +87,10 @@
   --plan-base: #0069e0;
   --plan-pro: var(--kpi-outstanding);
   --plan-usage: #f0ebda;
+  --plan-trial-line: #de4b1b;
+  --plan-base-line: #2561bb;
+  --plan-pro-line: #4e3578;
+  --meter-bar: #f07112;
   --plan-basic: #ffb084;
   --member-ring: #24c081;
   --pill-gradient:
@@ -175,6 +179,10 @@
   --color-plan-base: var(--plan-base);
   --color-plan-pro: var(--plan-pro);
   --color-plan-usage: var(--plan-usage);
+  --color-plan-trial-line: var(--plan-trial-line);
+  --color-plan-base-line: var(--plan-base-line);
+  --color-plan-pro-line: var(--plan-pro-line);
+  --color-meter-bar: var(--meter-bar);
   --color-plan-basic: var(--plan-basic);
   --color-member-ring: var(--member-ring);
   --color-order-card: var(--order-card);

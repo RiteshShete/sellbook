@@ -1,4 +1,5 @@
 import { BottomSheet } from '../../components/ui'
+import { UpgradeBanner } from '../plan/components/UpgradeBanner'
 import { AccountFooter, MoreLinks } from './MoreLinks'
 import { ProfileHeader } from './ProfileHeader'
 
@@ -8,6 +9,7 @@ export function ProfileDrawer({ onClose }: { onClose: () => void }) {
     <BottomSheet open onClose={onClose} title="Account" grabber>
       <div className="flex flex-col gap-7">
         <ProfileHeader />
+        <UpgradeBanner onNavigate={onClose} />
         <MoreLinks onNavigate={onClose} />
         <AccountFooter />
       </div>
