@@ -77,67 +77,76 @@ export function ProductForm({ product }: { product?: Product }) {
 
   return (
     <Page title={product ? 'Edit product' : 'New product'} back="/catalog">
-      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-        <Input
-          label="Product name"
-          value={form.draft.name}
-          onChange={(e) => form.setName(e.target.value)}
-          error={form.errors.name}
-        />
-        {categories.length > 0 && (
-          <Select
-            label="Category"
-            value={form.draft.category_id ?? ''}
-            options={[
-              { value: '', label: 'Uncategorised' },
-              ...categories.map((c) => ({ value: c.id, label: c.name })),
-            ]}
-            onChange={(e) => form.setCategory(e.target.value || null)}
-          />
-        )}
-        {!product && sells !== 'other' && (
-          <Switch label="This is a food item" checked={isFood} onChange={setIsFood} />
-        )}
-        <Switch
-          label={form.draft.is_active ? 'Active' : 'Inactive (hidden when taking orders)'}
-          checked={form.draft.is_active}
-          onChange={form.setActive}
-        />
+      {/* The form is "display: contents" so the online-shop card (its own form) can sit between the name and the variants. */}
+      <div className="flex flex-col gap-4">
+        <form onSubmit={onSubmit} noValidate className="contents">
+          <div className="order-1 flex flex-col gap-4">
+            <Input
+              label="Product name"
+              value={form.draft.name}
+              onChange={(e) => form.setName(e.target.value)}
+              error={form.errors.name}
+            />
+            {categories.length > 0 && (
+              <Select
+                label="Category"
+                value={form.draft.category_id ?? ''}
+                options={[
+                  { value: '', label: 'Uncategorised' },
+                  ...categories.map((c) => ({ value: c.id, label: c.name })),
+                ]}
+                onChange={(e) => form.setCategory(e.target.value || null)}
+              />
+            )}
+            {!product && sells !== 'other' && (
+              <Switch label="This is a food item" checked={isFood} onChange={setIsFood} />
+            )}
+            <Switch
+              label={form.draft.is_active ? 'Active' : 'Inactive (hidden when taking orders)'}
+              checked={form.draft.is_active}
+              onChange={form.setActive}
+            />
+          </div>
+          <div className="order-3 flex flex-col gap-4">
+            <h2 className="mt-2 font-semibold">Variants</h2>
+            {form.errors.variants && <p className="text-sm text-danger">{form.errors.variants}</p>}
+            {form.draft.variants.map((v, i, all) => (
+              <VariantFields
+                key={v.key}
+                variant={v}
+                isFirst={i === 0}
+                isLast={i === all.length - 1}
+                onDuplicate={() => form.duplicateVariant(v.key)}
+                onMove={(by) => form.moveVariant(v.key, by)}
+                errors={form.errors.byVariant[v.key]}
+                onChange={(patch) => form.updateVariant(v.key, patch)}
+                onRemove={() => removeVariant(v)}
+              />
+            ))}
+            <Button variant="secondary" onClick={form.addVariant}>
+              <Plus className="h-5 w-5" /> Add variant
+            </Button>
 
-        <h2 className="mt-2 font-semibold">Variants</h2>
-        {form.errors.variants && <p className="text-sm text-danger">{form.errors.variants}</p>}
-        {form.draft.variants.map((v, i, all) => (
-          <VariantFields
-            key={v.key}
-            variant={v}
-            isFirst={i === 0}
-            isLast={i === all.length - 1}
-            onDuplicate={() => form.duplicateVariant(v.key)}
-            onMove={(by) => form.moveVariant(v.key, by)}
-            errors={form.errors.byVariant[v.key]}
-            onChange={(patch) => form.updateVariant(v.key, patch)}
-            onRemove={() => removeVariant(v)}
-          />
-        ))}
-        <Button variant="secondary" onClick={form.addVariant}>
-          <Plus className="h-5 w-5" /> Add variant
-        </Button>
-
-        <Button type="submit" block disabled={save.isPending} className="mt-2">
-          {save.isPending ? 'Saving…' : 'Save'}
-        </Button>
+            <Button type="submit" block disabled={save.isPending} className="mt-2">
+              {save.isPending ? 'Saving…' : 'Save'}
+            </Button>
+            {product && (
+              <Button
+                variant="ghost"
+                className="text-danger"
+                onClick={() => setConfirm({ kind: 'product' })}
+              >
+                Move product to Trash
+              </Button>
+            )}
+          </div>
+        </form>
         {product && (
-          <Button
-            variant="ghost"
-            className="text-danger"
-            onClick={() => setConfirm({ kind: 'product' })}
-          >
-            Move product to Trash
-          </Button>
+          <div className="order-2">
+            <ProductOnlineCard productId={product.id} startAsFood={startAsFood} />
+          </div>
         )}
-      </form>
-
-      {product && <ProductOnlineCard productId={product.id} startAsFood={startAsFood} />}
+      </div>
 
       <ConfirmDialog
         open={confirm !== null}

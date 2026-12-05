@@ -148,7 +148,7 @@ export function ProductOnlineCard({
   const shop = useShop()
   return (
     <section
-      className="mt-6 flex flex-col gap-4 rounded-2xl border border-border bg-surface p-4"
+      className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-4"
       aria-label="Online shop details"
     >
       <h2 className="font-display text-xl">In your online shop</h2>

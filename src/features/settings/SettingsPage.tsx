@@ -21,20 +21,20 @@ export function SettingsPage() {
         <ErrorState error={settings.error} onRetry={() => void settings.refetch()} />
       ) : (
         <div className="flex flex-col gap-4">
+          <AssetField
+            kind="logo"
+            label="Shop logo (optional)"
+            hint="Shown at the top of the bill."
+            settings={settings.data}
+          />
           <ShopDetailsForm settings={settings.data} />
           <AlertSoundSwitch />
           <PushCard />
           <OnlinePaymentsCard />
           <AssetField
             kind="qr"
-            label="Uploaded payment QR (fallback)"
+            label="Uploaded payment QR (Basic QR)"
             hint="Used on bills when the dynamic QR is off or not set up yet. Use a sharp, uncropped image."
-            settings={settings.data}
-          />
-          <AssetField
-            kind="logo"
-            label="Shop logo (optional)"
-            hint="Shown at the top of the bill."
             settings={settings.data}
           />
         </div>

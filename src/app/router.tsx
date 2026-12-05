@@ -87,15 +87,27 @@ const routes: RouteObject[] = [
       },
       {
         path: 'activity',
-        lazy: proPage(() => import('../features/activity/ActivityPage'), 'ActivityPage', 'Activity'),
+        lazy: proPage(
+          () => import('../features/activity/ActivityPage'),
+          'ActivityPage',
+          'Activity',
+        ),
       },
       {
         path: 'activity/:kind/:id',
-        lazy: proPage(() => import('../features/activity/EntityLogPage'), 'EntityLogPage', 'Activity'),
+        lazy: proPage(
+          () => import('../features/activity/EntityLogPage'),
+          'EntityLogPage',
+          'Activity',
+        ),
       },
       {
         path: 'orders/:id/edit',
-        lazy: writePage(() => import('../features/orders/OrderPages'), 'OrderEditPage', 'Edit order'),
+        lazy: writePage(
+          () => import('../features/orders/OrderPages'),
+          'OrderEditPage',
+          'Edit order',
+        ),
       },
       // Old address of the hand-over list: it is the Ready filter of Orders now.
       { path: 'delivery', element: <Navigate to="/orders?tab=ready" replace /> },
@@ -124,11 +136,19 @@ const routes: RouteObject[] = [
       },
       {
         path: 'catalog/new',
-        lazy: writePage(() => import('../features/catalog/ProductEditorPage'), 'ProductEditorPage', 'Product'),
+        lazy: writePage(
+          () => import('../features/catalog/ProductEditorPage'),
+          'ProductEditorPage',
+          'Product',
+        ),
       },
       {
         path: 'catalog/:productId',
-        lazy: writePage(() => import('../features/catalog/ProductEditorPage'), 'ProductEditorPage', 'Product'),
+        lazy: writePage(
+          () => import('../features/catalog/ProductEditorPage'),
+          'ProductEditorPage',
+          'Product',
+        ),
       },
       { path: 'more', lazy: lazyPage(() => import('../features/settings/MorePage'), 'MorePage') },
       {
@@ -137,12 +157,29 @@ const routes: RouteObject[] = [
       },
       { path: 'admin', lazy: lazyPage(() => import('../features/admin/AdminPage'), 'AdminPage') },
       { path: 'plan', lazy: lazyPage(() => import('../features/plan/PlanPage'), 'PlanPage') },
-      { path: 'account', lazy: lazyPage(() => import('../features/auth/OwnerAccountPage'), 'OwnerAccountPage') },
+      {
+        path: 'account',
+        lazy: lazyPage(() => import('../features/auth/OwnerAccountPage'), 'OwnerAccountPage'),
+      },
       // Prices & offers is the third view of Shop now.
       { path: 'pricing', element: <Navigate to="/catalog?view=prices" replace /> },
+      {
+        path: 'pricing/:productId',
+        lazy: writePage(
+          () => import('../features/shop/ProductOffersPage'),
+          'ProductOffersPage',
+          'Offers',
+        ),
+      },
       // Old address of the online shop screen: it is the Online shop view of Shop now.
-      { path: 'more/start', lazy: lazyPage(() => import('../features/onboarding/OnboardingPage'), 'OnboardingPage') },
-      { path: 'more/help', lazy: lazyPage(() => import('../features/onboarding/HelpPage'), 'HelpPage') },
+      {
+        path: 'more/start',
+        lazy: lazyPage(() => import('../features/onboarding/OnboardingPage'), 'OnboardingPage'),
+      },
+      {
+        path: 'more/help',
+        lazy: lazyPage(() => import('../features/onboarding/HelpPage'), 'HelpPage'),
+      },
       { path: 'more/shop', element: <Navigate to="/catalog?view=shop" replace /> },
       {
         path: 'more/shop/poster',
@@ -157,8 +194,14 @@ const routes: RouteObject[] = [
     errorElement: <RouteError />,
     children: [
       { path: '/terms', lazy: lazyPage(() => import('../features/legal/TermsPage'), 'TermsPage') },
-      { path: '/privacy', lazy: lazyPage(() => import('../features/legal/TermsPage'), 'PrivacyPage') },
-      { path: '/signup', lazy: lazyPage(() => import('../features/auth/AccountPages'), 'SignupPage') },
+      {
+        path: '/privacy',
+        lazy: lazyPage(() => import('../features/legal/TermsPage'), 'PrivacyPage'),
+      },
+      {
+        path: '/signup',
+        lazy: lazyPage(() => import('../features/auth/AccountPages'), 'SignupPage'),
+      },
       {
         path: '/forgot',
         lazy: lazyPage(() => import('../features/auth/AccountPages'), 'ForgotPasswordPage'),
@@ -179,7 +222,10 @@ const routes: RouteObject[] = [
     ),
     errorElement: <RouteError />,
     children: [
-      { index: true, lazy: lazyPage(() => import('../features/auth/CreateShopPage'), 'CreateShopPage') },
+      {
+        index: true,
+        lazy: lazyPage(() => import('../features/auth/CreateShopPage'), 'CreateShopPage'),
+      },
     ],
   },
   {
