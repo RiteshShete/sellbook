@@ -5,6 +5,7 @@ import { actionKindForMove } from '../../../lib/actionStyles'
 import { useOrderBusy, useSetStatus } from '../hooks/useOrderActions'
 import { needsItems, paymentLabel, paymentState, statusMoves, type StatusMove } from '../pipeline'
 import type { OrderWithItems } from '../schemas'
+import { DeliverSheet } from './DeliverSheet'
 import { PaymentSheet } from './PaymentSheet'
 
 /**
@@ -18,10 +19,15 @@ export function OrderActions({ order }: { order: OrderWithItems }) {
   const busy = useOrderBusy(order.id)
   const [confirmCancel, setConfirmCancel] = useState(false)
   const [payOpen, setPayOpen] = useState(false)
+  const [deliverOpen, setDeliverOpen] = useState(false)
   const moves = statusMoves(order)
   const blocked = (m: StatusMove) => needsItems(m.to) && order.items.length === 0 // B9
 
-  const move = (m: StatusMove) => setStatus.mutate({ order, from: order.status, to: m.to })
+  // Unpaid and ready: Delivered opens the same sheet as the Ready list (payment + optional charge correction).
+  const move = (m: StatusMove) =>
+    m.to === 'delivered' && order.payment_status !== 'paid'
+      ? setDeliverOpen(true)
+      : setStatus.mutate({ order, from: order.status, to: m.to })
 
   const primary = moves.find((m) => m.kind === 'forward' || m.kind === 'restore')
   const others = moves.filter((m) => m !== primary && m.kind !== 'cancel')
@@ -90,6 +96,7 @@ export function OrderActions({ order }: { order: OrderWithItems }) {
         </details>
       )}
 
+      <DeliverSheet order={order} open={deliverOpen} onClose={() => setDeliverOpen(false)} />
       <PaymentSheet order={order} open={payOpen} onClose={() => setPayOpen(false)} />
       <ConfirmDialog
         open={confirmCancel}
