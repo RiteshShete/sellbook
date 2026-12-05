@@ -1,6 +1,6 @@
+import { lazy, Suspense } from 'react'
 import { Link } from 'react-router-dom'
 import { ErrorState, Skeleton } from '../../components/ui'
-import { OnlinePaymentsCard } from '../gateway/components/OnlinePaymentsCard'
 import { useAuthUser } from '../auth/RecoveryEmail'
 import { useProducts } from '../catalog/hooks/useCatalog'
 import { usePlan } from '../plan/hooks/usePlan'
@@ -11,6 +11,9 @@ import { ShareCard } from './components/ShareCard'
 import { ShopProfileForm } from './components/ShopProfileForm'
 import { ThemeForm } from './components/ThemeForm'
 import { useShop } from './hooks/useShop'
+
+// Below the fold and rarely opened: loaded on demand, so the catalogue page stays inside its size budget.
+const OnlinePaymentsCard = lazy(() => import('../gateway/components/OnlinePaymentsCard').then((m) => ({ default: m.OnlinePaymentsCard })))
 
 /** Shop > Online shop: the set-up checklist, whether the shop is live, its link, and how it looks to customers. */
 export function OnlineShopBody() {
@@ -54,7 +57,9 @@ export function OnlineShopBody() {
       )}
       <PublishPanel shop={shop.data} />
       <ShareCard shop={shop.data} />
-      <OnlinePaymentsCard />
+      <Suspense fallback={<Skeleton className="h-40 w-full" />}>
+        <OnlinePaymentsCard />
+      </Suspense>
       {/* key: a fresh form after every save, so it always shows what the server holds */}
       {/* Two different keys: siblings that share a key can be drawn twice after a refresh. */}
       <ShopProfileForm key={`profile-${shop.dataUpdatedAt}`} shop={shop.data} />
