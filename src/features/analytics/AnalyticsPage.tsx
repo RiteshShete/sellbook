@@ -57,18 +57,18 @@ export function AnalyticsReports({ tabs }: { tabs: ReactNode }) {
       className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3 text-sm font-semibold active:bg-surface-2 disabled:opacity-50"
     >
       <Download className="h-5 w-5" />
-      <span className="max-[359px]:sr-only">{exportCsv.isPending ? 'Saving…' : 'CSV'}</span>
+      <span className="max-[399px]:sr-only">{exportCsv.isPending ? 'Saving…' : 'CSV'}</span>
     </button>
   )
 
-  // The month pill sits in the header; phones narrower than 360px get it under the title instead.
+  // The month pill sits in the header; phones narrower than 400px get it under the title instead.
   const headerActions = (
     <div className="flex items-center gap-3">
       <MonthPicker
         month={month}
         latest={latest}
         onChange={pick}
-        className="hidden min-[360px]:flex"
+        className="hidden min-[400px]:flex"
       />
       {csvButton}
     </div>
@@ -93,7 +93,7 @@ export function AnalyticsReports({ tabs }: { tabs: ReactNode }) {
             month={month}
             latest={latest}
             onChange={pick}
-            className="flex min-[360px]:hidden"
+            className="flex min-[400px]:hidden"
           />
         ) : (
           pro === false && (
