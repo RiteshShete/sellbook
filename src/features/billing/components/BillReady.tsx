@@ -20,6 +20,7 @@ import { UpiNote } from './UpiNote'
 import { ReceiptPrinter } from './ReceiptPrinter'
 import { formatDateTime } from '../../../lib/dates'
 import { toWaMeLink } from '../../../lib/phone'
+import { canShareFile } from '../../../lib/share'
 import { formatINR } from '../../../lib/money'
 import { isValidVpa, qrMode } from '../../../lib/upi'
 
@@ -69,8 +70,18 @@ export function BillReady({ order, settings, state, regenerating, onRegenerate }
     )
   }
 
+  // Share bill = the picture alone.
   const doShare = () => {
-    if (image.blob) share({ blob: image.blob, fileName, title: `Bill ${billNo}`, text })
+    if (image.blob) share({ blob: image.blob, fileName, title: `Bill ${billNo}` })
+  }
+
+  // Send payment message = the picture plus the amount and UPI link. A share sheet cannot pick the
+  // customer's chat, so where files cannot be shared (desktop) the text-only chat link is used instead.
+  const sendPayment = () => {
+    if (!image.blob) return
+    const file = new File([image.blob], fileName, { type: image.blob.type || 'image/png' })
+    if (wa && !canShareFile(file)) window.open(wa, '_blank', 'noreferrer')
+    else share({ blob: image.blob, fileName, title: `Bill ${billNo}`, text })
   }
 
   return (
@@ -132,15 +143,10 @@ export function BillReady({ order, settings, state, regenerating, onRegenerate }
         <Share2 className="h-5 w-5" /> Share bill
       </Button>
       <div className="flex flex-wrap gap-2">
-        {wa && !outdated && (
-          <a
-            href={wa}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl px-2 font-medium text-text"
-          >
+        {!outdated && !purged && (
+          <Button variant="secondary" disabled={!image.blob || regenerating} onClick={sendPayment}>
             <MessageCircle className="h-5 w-5" /> Send payment message
-          </a>
+          </Button>
         )}
         {!outdated && !purged && (
           // Settings (QR mode, payee, UPI ID) are not part of the outdated check, so a bill made
