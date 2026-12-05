@@ -1,9 +1,9 @@
-import { FileUp, Plus, Tags, Tag } from 'lucide-react'
+import { FileUp, ListFilter, Plus } from 'lucide-react'
+import { lazy, Suspense } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Page } from '../../app/Page'
 import { NextStepLink } from '../onboarding/NextStepLink'
 import { Badge, EmptyState, ErrorState, Skeleton, UnderlineTabs } from '../../components/ui'
-import { pluralize } from '../../lib/format'
 import { useCanWrite } from '../plan/hooks/usePlan'
 import { OnlineShopBody } from '../shop/OnlineShopBody'
 import { ImportEntryCards } from '../productImport/components/ImportEntryCards'
@@ -12,50 +12,60 @@ import { SoldOutSwitch } from './components/SoldOutSwitch'
 import { ProductFilters, ProductGrid, sectionTitle } from './components/ProductGrid'
 import { useProductBrowser } from './hooks/useProductBrowser'
 
-/**
- * Outlined, in the header: deliberately unlike the filled floating "New order" button on Home
- * and Delivery, so adding a product is never mistaken for taking an order.
- */
+/** Lime, next to the search box: clearly a different button from the floating "New order" one. */
 const addLink =
-  'inline-flex min-h-11 items-center gap-1 rounded-xl border border-text bg-surface px-4 text-sm font-semibold text-text active:bg-surface-2'
+  'inline-flex min-h-11 shrink-0 items-center gap-1 rounded-xl border border-text bg-lime px-3 text-sm font-semibold text-text active:bg-lime-active'
 
-type View = 'products' | 'shop'
+const chip =
+  'inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border-strong bg-surface px-3 text-sm font-medium text-text active:bg-surface-2'
+
+// Below the fold and rarely opened: loaded on demand, so the Shop page stays inside its size budget.
+const PricingBody = lazy(() =>
+  import('../shop/PricingBody').then((m) => ({ default: m.PricingBody })),
+)
+
+type View = 'products' | 'shop' | 'prices'
 
 const VIEWS: { value: View; label: string }[] = [
   { value: 'products', label: 'Products' },
   { value: 'shop', label: 'Online shop' },
+  { value: 'prices', label: 'Prices & Offers' },
 ]
 
 /** Shop: what you sell (Products) and how it sells online (Online shop: set-up checklist, publish, link, look). */
 export function CatalogPage() {
   const [params, setParams] = useSearchParams()
-  const view: View = params.get('view') === 'shop' ? 'shop' : 'products'
+  const v = params.get('view')
+  const view: View = v === 'shop' || v === 'prices' ? v : 'products'
   const canWrite = useCanWrite()
 
-  const addButton = (
-    <Link to="/catalog/new" className={addLink}>
-      <Plus className="h-5 w-5" /> Add product
-    </Link>
-  )
-
   return (
-    <Page title="Shop" action={view === 'products' && canWrite ? addButton : undefined} menu>
+    <Page title="Shop" menu>
       <div className="flex flex-col gap-4">
         <UnderlineTabs
           label="Shop view"
+          compact
           options={VIEWS}
           value={view}
-          onChange={(v) => setParams(v === 'shop' ? { view: 'shop' } : {}, { replace: true })}
+          onChange={(next) =>
+            setParams(next === 'products' ? {} : { view: next }, { replace: true })
+          }
         />
         {view === 'products' ? (
           <ProductsBody />
         ) : canWrite ? (
-          <OnlineShopBody />
+          view === 'shop' ? (
+            <OnlineShopBody />
+          ) : (
+            <Suspense fallback={<Skeleton className="h-64 w-full" />}>
+              <PricingBody />
+            </Suspense>
+          )
         ) : (
           // The online shop screen changes things, so an ended plan sees this message instead (as the other edit screens do).
           <EmptyState
             title="The shop is read-only"
-            description="Your plan has ended, so the online shop cannot be changed. Your data is safe."
+            description="Your plan has ended, so the online shop and prices cannot be changed. Your data is safe."
             action={
               <Link to="/plan" className="font-medium underline underline-offset-4">
                 See plans
@@ -100,31 +110,23 @@ function ProductsBody() {
             onFilter={b.setFilter}
             categories={b.categories}
             showUncategorised={b.showUncategorised}
-          />
-          <div className="flex items-center justify-between gap-2 text-sm text-muted">
-            <p>{pluralize(b.all.length, 'product')}. Tap one to change prices or sizes.</p>
-            <div className="flex shrink-0 items-center">
-              <Link
-                to="/catalog/categories"
-                className="inline-flex min-h-11 items-center gap-1 rounded-xl px-2 font-medium text-text underline underline-offset-4"
-              >
-                <Tags className="h-4 w-4" /> Categories
-              </Link>
-              <Link
-                to="/pricing"
-                className="inline-flex min-h-11 items-center gap-1 rounded-xl px-2 font-medium text-text underline underline-offset-4"
-              >
-                <Tag className="h-4 w-4" /> Prices &amp; offers
-              </Link>
-              {canWrite && (
-                <Link
-                  to="/catalog/configure"
-                  className="inline-flex min-h-11 items-center gap-1 rounded-xl px-2 font-medium text-text underline underline-offset-4"
-                >
-                  <FileUp className="h-4 w-4" /> Configure
+            trailing={
+              canWrite ? (
+                <Link to="/catalog/new" className={addLink}>
+                  <Plus className="h-5 w-5" /> Add product
                 </Link>
-              )}
-            </div>
+              ) : undefined
+            }
+          />
+          <div className="flex flex-wrap gap-2">
+            <Link to="/catalog/categories" className={chip}>
+              <ListFilter className="h-4 w-4" /> Categories
+            </Link>
+            {canWrite && (
+              <Link to="/catalog/configure" className={chip}>
+                <FileUp className="h-4 w-4" /> Configure
+              </Link>
+            )}
           </div>
           {b.sections.length === 0 ? (
             <EmptyState title="No products match" description="Try a different word or category." />
@@ -140,7 +142,9 @@ function ProductsBody() {
                       key={p.id}
                       product={p}
                       to={`/catalog/${p.id}`}
-                      footer={<SoldOutSwitch productId={p.id} name={p.name} available={p.is_available} />}
+                      footer={
+                        <SoldOutSwitch productId={p.id} name={p.name} available={p.is_available} />
+                      }
                       extra={
                         !p.is_active ? (
                           <span className="mt-1">

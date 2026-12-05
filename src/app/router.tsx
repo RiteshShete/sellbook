@@ -138,10 +138,8 @@ const routes: RouteObject[] = [
       { path: 'admin', lazy: lazyPage(() => import('../features/admin/AdminPage'), 'AdminPage') },
       { path: 'plan', lazy: lazyPage(() => import('../features/plan/PlanPage'), 'PlanPage') },
       { path: 'account', lazy: lazyPage(() => import('../features/auth/OwnerAccountPage'), 'OwnerAccountPage') },
-      {
-        path: 'pricing',
-        lazy: writePage(() => import('../features/shop/PricingOffersPage'), 'PricingOffersPage', 'Prices & offers'),
-      },
+      // Prices & offers is the third view of Shop now.
+      { path: 'pricing', element: <Navigate to="/catalog?view=prices" replace /> },
       // Old address of the online shop screen: it is the Online shop view of Shop now.
       { path: 'more/start', lazy: lazyPage(() => import('../features/onboarding/OnboardingPage'), 'OnboardingPage') },
       { path: 'more/help', lazy: lazyPage(() => import('../features/onboarding/HelpPage'), 'HelpPage') },

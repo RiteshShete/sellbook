@@ -58,7 +58,7 @@ export function OnlineShopBody() {
       {/* Two different keys: siblings that share a key can be drawn twice after a refresh. */}
       <ShopProfileForm key={`profile-${shop.dataUpdatedAt}`} shop={shop.data} />
       <ThemeForm key={`look-${shop.dataUpdatedAt}`} shop={shop.data} />
-      <Link to="/pricing" className="min-h-11 font-medium underline underline-offset-4">
+      <Link to="/catalog?view=prices" className="min-h-11 font-medium underline underline-offset-4">
         Prices, offers and delivery
       </Link>
     </div>
