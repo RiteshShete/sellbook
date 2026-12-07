@@ -12,7 +12,7 @@ interface Props {
 const STEP =
   'flex min-h-11 min-w-11 items-center justify-center rounded-xl active:bg-surface-2 disabled:opacity-40'
 
-/** "‹ Nov 2026 ›" pill, shown in the Analytics header (and under it on very narrow phones). */
+/** "‹ Nov 2026 ›" pill, shown above the reports, beside the CSV button. */
 export function MonthPicker({ month, latest, onChange, className = '' }: Props) {
   const atLatest = month >= latest // "YYYY-MM" strings sort like dates
   return (
