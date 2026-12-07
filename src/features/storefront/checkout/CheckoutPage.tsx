@@ -9,13 +9,14 @@ import { estimateTotals, priceCart } from '../cart/priceCart'
 import { useCart } from '../cart/useCart'
 import { ShopNotFound } from '../components/ShopNotFound'
 import { fetchCustomerProfile } from '../customerApi'
-import { useAddresses, useStoreCatalog, useStoreShop } from '../hooks/useStore'
+import { useAddresses, useDeliveryQuote, useStoreCatalog, useStoreShop } from '../hooks/useStore'
 import { t } from '../i18n'
 import { storefrontPath } from '../paths'
 import { AddressForm } from './AddressForm'
 import { AddressPicker } from './AddressPicker'
 import { dateRange, fulfilmentOptions, hasErrors, paymentOptions, validateCheckout, type AddressInput, type CheckoutErrors } from './validate'
 import { usePlaceOrder } from './usePlaceOrder'
+import { pincodeFor, shopWithQuote } from './quote'
 
 const blank: AddressInput = { name: '', phone: '', line1: '', line2: '', area: '', city: '', pincode: '', landmark: '' }
 
@@ -39,6 +40,9 @@ export function CheckoutPage() {
   const [notes, setNotes] = useState('')
   const [method, setMethod] = useState<'upi' | 'cod' | 'online' | null>(null)
   const [errors, setErrors] = useState<CheckoutErrors>({})
+  const savedList = saved.data ?? []
+  const addressId = addressChoice === undefined ? (savedList[0]?.id ?? null) : addressChoice
+  const quote = useDeliveryQuote(slug, pincodeFor(addressId, savedList, typed.pincode))
 
   const back = { from: storefrontPath(slug, 'checkout') }
   if (status === 'signedOut') return <Navigate to={storefrontPath(slug, 'login')} replace state={back} />
@@ -53,13 +57,12 @@ export function CheckoutPage() {
   const chosenFulfilment = fulfilment ?? fulfilments[0] ?? 'delivery'
   const chosenMethod = method ?? payments[0] ?? 'cod'
   const chosenDate = date || shop.data.earliest_date
-  const savedList = saved.data ?? []
-  const addressId = addressChoice === undefined ? (savedList[0]?.id ?? null) : addressChoice
   const address: AddressInput = { ...blank, name: profile.data?.name ?? '', phone: profile.data?.phone ? profile.data.phone.slice(-10) : '', ...typed }
   const lines = priceCart(cart, catalog.data)
-  const totals = estimateTotals(lines, shop.data, chosenFulfilment)
+  const totals = estimateTotals(lines, shopWithQuote(shop.data, quote.data), chosenFulfilment)
+  const notDelivered = chosenFulfilment === 'delivery' && quote.data?.deliverable === false
   const range = dateRange(shop.data)
-  const stuck = !shop.data.accepts_orders || lines.some((l) => l.status === 'unavailable') || totals.belowMinimum
+  const stuck = !shop.data.accepts_orders || lines.some((l) => l.status === 'unavailable') || totals.belowMinimum || notDelivered
 
   function onSubmit(e: FormEvent) {
     e.preventDefault()
@@ -115,7 +118,8 @@ export function CheckoutPage() {
           <h2 className="mb-2 font-medium">{t('checkout.review')}</h2>
           <CartTotals totals={totals} />
         </section>
-        {stuck && <p role="alert" className="text-sm text-danger-ink">{t('checkout.stuck')}</p>}
+        {notDelivered && <p role="alert" className="text-sm text-danger-ink">{t('checkout.noDelivery')}</p>}
+        {stuck && !notDelivered && <p role="alert" className="text-sm text-danger-ink">{t('checkout.stuck')}</p>}
         {place.isError && <p role="alert" className="text-sm text-danger-ink">{place.error.message}</p>}
         <Button type="submit" block disabled={place.isPending || stuck}>{place.isPending ? t('checkout.placing') : t('checkout.place')}</Button>
       </form>

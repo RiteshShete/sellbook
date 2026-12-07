@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ErrorState, Skeleton } from '../../components/ui'
 import { Calculator } from './components/Calculator'
+import { DeliveryAreas } from './components/DeliveryAreas'
 import { DeliveryForm } from './components/DeliveryForm'
 import { OfferList } from './components/OfferList'
 import { useOfferVariants, useShop } from './hooks/useShop'
@@ -27,6 +28,7 @@ export function PricingBody() {
       ) : (
         <>
           <DeliveryForm key={shop.dataUpdatedAt} shop={shop.data} onChange={setSaved} />
+          <DeliveryAreas shop={shop.data} />
           {variants.data && (
             <Calculator variants={variants.data} rules={shopRules({ ...shop.data, ...saved })} />
           )}

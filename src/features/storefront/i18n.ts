@@ -141,6 +141,7 @@ const en = {
   'checkout.review': 'Your order',
   'checkout.place': 'Place order',
   'checkout.placing': 'Placing your order…',
+  'checkout.noDelivery': "This shop doesn't deliver to that pincode. Choose pickup or another address.",
   'checkout.stuck': 'This order cannot be placed yet. Go back to the cart to see why.',
   'orders.title': 'Your orders',
   'orders.empty': 'No orders yet',

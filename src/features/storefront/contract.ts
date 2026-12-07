@@ -25,8 +25,17 @@ export const ERROR_CODES = {
   SB427: 'invalid input',
   SB428: 'invite missing, used or expired',
   SB429: 'daily order cap reached',
+  SB433: 'the shop does not deliver to this pincode',
 } as const
 export type ErrorCode = keyof typeof ERROR_CODES
+
+/** What the checkout shows for an address: the charge for its pincode (delivery_quote). */
+export const DeliveryQuoteSchema = z.strictObject({
+  deliverable: z.boolean(),
+  fee: dbMoney,
+  free_above: dbMoney.nullable(),
+  area: z.string().nullable(),
+})
 
 export const LIMITS = {
   maxLines: 30,

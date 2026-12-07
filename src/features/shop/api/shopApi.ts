@@ -11,13 +11,17 @@ import {
   thumbPath,
   type ResizeSpec,
 } from '../../../lib/imageResize'
-import { fromPaise } from '../../../lib/money'
+import { fromPaise, paiseToDecimalString } from '../../../lib/money'
+import type { AreaPayload } from '../deliveryAreas'
 import {
+  DeliveryAreaRowSchema,
+  DistrictSchema,
   OfferVariantSchema,
   OnlineDetailsSchema,
   PublishResultSchema,
   SHOP_COLUMNS,
   ShopSchema,
+  type DeliveryAreaRow,
   type OfferVariant,
   type OnlineDetails,
   type PublishResult,
@@ -43,6 +47,32 @@ export async function updateShop(client: SupabaseClient, patch: z.input<typeof U
     }),
   }
   const { error } = await client.rpc('update_shop', { p: body })
+  throwIfError(error)
+}
+
+/** Every district of India (shared list, about 730 rows) the owner can pick from. */
+export async function fetchDistricts(client: SupabaseClient) {
+  const { data, error } = await client.from('pin_districts').select('id, name, state').order('name').limit(1000)
+  throwIfError(error)
+  return z.array(DistrictSchema).parse(data)
+}
+
+export async function fetchDeliveryAreas(client: SupabaseClient): Promise<DeliveryAreaRow[]> {
+  const { data, error } = await client
+    .from('delivery_areas')
+    .select('district_id, fee, free_above, pin_districts(name, state)')
+  throwIfError(error)
+  return z.array(DeliveryAreaRowSchema).parse(data)
+}
+
+/** Replaces the whole list in one transaction. Amounts go as exact decimal strings (paise in, rupees out). */
+export async function saveDeliveryAreas(client: SupabaseClient, deliverElsewhere: boolean, areas: AreaPayload[]): Promise<void> {
+  const p_areas = areas.map((a) => ({
+    district_id: a.district_id,
+    fee: paiseToDecimalString(a.fee),
+    free_above: a.free_above === null ? null : paiseToDecimalString(a.free_above),
+  }))
+  const { error } = await client.rpc('set_delivery_areas', { p_elsewhere: deliverElsewhere, p_areas })
   throwIfError(error)
 }
 

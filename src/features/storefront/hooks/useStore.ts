@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '../../../lib/queryKeys'
 import { useAuth } from '../../auth/useAuth'
-import { cancelMyOrder, claimPayment, fetchAddresses, fetchMyOrders, fetchOrder, fetchStoreCatalog, fetchStoreShop, startOnlinePayment, switchToCod } from '../api/storefrontApi'
+import { cancelMyOrder, claimPayment, fetchAddresses, fetchDeliveryQuote, fetchMyOrders, fetchOrder, fetchStoreCatalog, fetchStoreShop, startOnlinePayment, switchToCod } from '../api/storefrontApi'
 import { isWaitingForOnlinePayment } from '../track/paymentView'
 import { isOrderFinal } from '../track/timeline'
 
@@ -16,6 +16,17 @@ export function useStoreShop(slug: string) {
 export function useStoreCatalog(slug: string) {
   const { client } = useAuth()
   return useQuery({ queryKey: queryKeys.store.catalog(slug), queryFn: () => fetchStoreCatalog(client, slug), staleTime: FIVE_MINUTES })
+}
+
+/** The delivery charge for a pincode (signed-in customers); waits until the pincode is complete. */
+export function useDeliveryQuote(slug: string, pincode: string | null) {
+  const { client, status } = useAuth()
+  return useQuery({
+    queryKey: queryKeys.store.quote(slug, pincode ?? ''),
+    queryFn: () => fetchDeliveryQuote(client, slug, pincode ?? ''),
+    enabled: status === 'signedIn' && pincode !== null,
+    staleTime: FIVE_MINUTES,
+  })
 }
 
 export function useMyOrders(slug: string) {
