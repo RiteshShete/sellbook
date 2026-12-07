@@ -1,4 +1,4 @@
-import { AlertTriangle, Copy, MessageCircle, RefreshCw, Share2 } from 'lucide-react'
+import { AlertTriangle, Copy, MessageCircle, RefreshCw } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useState } from 'react'
 import { Button, ConfirmDialog, Modal, Skeleton, toast } from '../../../components/ui'
@@ -20,6 +20,7 @@ import { UpiNote } from './UpiNote'
 import { ReceiptPrinter } from './ReceiptPrinter'
 import { formatDateTime } from '../../../lib/dates'
 import { toWaMeLink } from '../../../lib/phone'
+import { canShareFile } from '../../../lib/share'
 import { formatINR } from '../../../lib/money'
 import { isValidVpa, qrMode } from '../../../lib/upi'
 
@@ -69,8 +70,13 @@ export function BillReady({ order, settings, state, regenerating, onRegenerate }
     )
   }
 
-  const doShare = () => {
-    if (image.blob) share({ blob: image.blob, fileName, title: `Bill ${billNo}`, text })
+  // One send button: the picture plus the amount and UPI link. A share sheet cannot pick the
+  // customer's chat, so where files cannot be shared (desktop) the text-only chat link is used instead.
+  const sendBill = () => {
+    if (!image.blob) return
+    const file = new File([image.blob], fileName, { type: image.blob.type || 'image/png' })
+    if (wa && !canShareFile(file)) window.open(wa, '_blank', 'noreferrer')
+    else share({ blob: image.blob, fileName, title: `Bill ${billNo}`, text })
   }
 
   return (
@@ -127,21 +133,11 @@ export function BillReady({ order, settings, state, regenerating, onRegenerate }
         block
         variant={outdated ? 'secondary' : 'primary'}
         disabled={!image.blob || regenerating}
-        onClick={() => (outdated ? setConfirmOld(true) : doShare())}
+        onClick={() => (outdated ? setConfirmOld(true) : sendBill())}
       >
-        <Share2 className="h-5 w-5" /> Share bill
+        <MessageCircle className="h-5 w-5" /> Send bill + payment message
       </Button>
       <div className="flex flex-wrap gap-2">
-        {wa && !outdated && (
-          <a
-            href={wa}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl px-2 font-medium text-text"
-          >
-            <MessageCircle className="h-5 w-5" /> Send payment message
-          </a>
-        )}
         {!outdated && !purged && (
           // Settings (QR mode, payee, UPI ID) are not part of the outdated check, so a bill made
           // before they changed can be remade on purpose: same bill number, next revision.
@@ -180,7 +176,7 @@ export function BillReady({ order, settings, state, regenerating, onRegenerate }
         onCancel={() => setConfirmOld(false)}
         onConfirm={() => {
           setConfirmOld(false)
-          doShare() // still inside the tap, so the share sheet is allowed
+          sendBill() // still inside the tap, so the share sheet is allowed
         }}
       />
       <BillRevisions
