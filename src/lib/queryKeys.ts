@@ -11,12 +11,16 @@ export const queryKeys = {
     orders: (slug: string) => ['store', 'orders', slug] as const,
     order: (id: string) => ['store', 'order', id] as const,
     addresses: ['store', 'addresses'] as const,
+    quote: (slug: string, pincode: string) => ['store', 'quote', slug, pincode] as const,
   },
   /** The shop's own online-shop settings (shops row) and its variants' offers. */
   shop: ['shop'] as const,
   /** The shop's own payment-gateway connection (my_gateway): never holds a secret. */
   gateway: ['gateway'] as const,
   offers: ['offers'] as const,
+  /** The shop's delivery areas (charge per district) and the shared district list they are picked from. */
+  deliveryAreas: ['deliveryAreas'] as const,
+  districts: ['districts'] as const,
   /** The auth user (email verified or not), for the recovery-email prompt. */
   authUser: ['authUser'] as const,
   planLimits: ['planLimits'] as const,

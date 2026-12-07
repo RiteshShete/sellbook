@@ -4,12 +4,16 @@ import { toast } from '../../../components/ui'
 import { queryKeys } from '../../../lib/queryKeys'
 import { useAuth } from '../../auth/useAuth'
 import type { BulkOfferRequest, UpdateShopRequest } from '../../storefront/contract'
+import type { AreaPayload } from '../deliveryAreas'
 import {
   bulkOffer,
   endOffers,
+  fetchDeliveryAreas,
+  fetchDistricts,
   fetchOfferVariants,
   fetchOnlineDetails,
   fetchShop,
+  saveDeliveryAreas,
   saveOnlineDetails,
   setPublished,
   updateShop,
@@ -19,6 +23,32 @@ import type { OnlineDetails } from '../schemas'
 export function useShop() {
   const { client } = useAuth()
   return useQuery({ queryKey: queryKeys.shop, queryFn: () => fetchShop(client) })
+}
+
+export function useDistricts() {
+  const { client } = useAuth()
+  return useQuery({ queryKey: queryKeys.districts, queryFn: () => fetchDistricts(client), staleTime: Infinity })
+}
+
+export function useDeliveryAreas() {
+  const { client } = useAuth()
+  return useQuery({ queryKey: queryKeys.deliveryAreas, queryFn: () => fetchDeliveryAreas(client) })
+}
+
+export function useSaveDeliveryAreas() {
+  const { client } = useAuth()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (arg: { deliverElsewhere: boolean; areas: AreaPayload[] }) =>
+      saveDeliveryAreas(client, arg.deliverElsewhere, arg.areas),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.shop }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.deliveryAreas }),
+      ])
+      toast.success('Delivery areas saved')
+    },
+  })
 }
 
 export function useOfferVariants() {

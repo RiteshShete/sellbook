@@ -32,11 +32,13 @@ export const ShopSchema = z.object({
   theme: ThemeSchema.nullish().transform((v) => v ?? null),
   /** What the shop sells; decides whether food-only product details are offered. */
   sells: z.enum(SELLS).default('both'),
+  /** false = the shop delivers only to its listed districts; true = every other pincode pays the flat charge. */
+  deliver_elsewhere: z.boolean().default(true),
 })
 export type Shop = z.infer<typeof ShopSchema>
 
 export const SHOP_COLUMNS =
-  'slug, tagline, banner_text, city, fssai_no, delivery_note, closed_message, whatsapp, logo_path, is_published, ever_published, accepts_orders, delivery_mode, delivery_fee, min_order, free_delivery_above, lead_time_hours, pay_upi, pay_cod, theme, sells'
+  'slug, tagline, banner_text, city, fssai_no, delivery_note, closed_message, whatsapp, logo_path, is_published, ever_published, accepts_orders, delivery_mode, delivery_fee, min_order, free_delivery_above, lead_time_hours, pay_upi, pay_cod, theme, sells, deliver_elsewhere'
 
 export const shopRules = (s: Shop): ShopRules => ({
   deliveryFee: s.delivery_fee,
@@ -145,3 +147,14 @@ export function parseAllergens(text: string): string[] {
     .filter(Boolean)
     .slice(0, 20)
 }
+
+export const DistrictSchema = z.object({ id: z.number().int(), name: z.string(), state: z.string() })
+
+/** A delivery_areas row with its district (the district is embedded by PostgREST). */
+export const DeliveryAreaRowSchema = z.object({
+  district_id: z.number().int(),
+  fee: dbMoney,
+  free_above: dbMoneyNullable,
+  pin_districts: z.object({ name: z.string(), state: z.string() }),
+})
+export type DeliveryAreaRow = z.infer<typeof DeliveryAreaRowSchema>

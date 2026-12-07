@@ -6,6 +6,7 @@ import {
   ClaimPaymentRequest,
   CustomerOrderSchema,
   CustomerOrdersListResponse,
+  DeliveryQuoteSchema,
   PlaceOrderRequest,
   PlaceOrderResponse,
   StorefrontCatalogSchema,
@@ -40,6 +41,13 @@ export async function fetchStoreCatalog(client: SupabaseClient, slug: string): P
   const { data, error } = await client.rpc('storefront_catalog', { p_slug: slug })
   if (error) fail(error)
   return StorefrontCatalogSchema.nullable().parse(data)
+}
+
+/** What delivering to this pincode costs at this shop (the same lookup place_order uses). */
+export async function fetchDeliveryQuote(client: SupabaseClient, slug: string, pincode: string) {
+  const { data, error } = await client.rpc('delivery_quote', { p_slug: slug, p_pincode: pincode })
+  if (error) fail(error)
+  return DeliveryQuoteSchema.parse(data)
 }
 
 /** The browser sends only variant ids and quantities (the schema rejects anything else); the server prices the order. */
