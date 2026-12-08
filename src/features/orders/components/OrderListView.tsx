@@ -1,6 +1,6 @@
 import { Search } from 'lucide-react'
 import { useState } from 'react'
-import { EmptyArt, EmptyState, ErrorState, SegmentedControl, Skeleton } from '../../../components/ui'
+import { EmptyArt, EmptyState, ErrorState, Skeleton, UnderlineTabs } from '../../../components/ui'
 import { useDebouncedValue } from '../../../lib/useDebouncedValue'
 import { LIST_LIMIT, type OrderTab } from '../api/ordersApi'
 import { useOrders } from '../hooks/useOrders'
@@ -24,6 +24,7 @@ export function OrderListView({ tab, onTab, autoFocusSearch = false }: Props) {
 
   return (
     <div className="flex flex-col gap-3">
+      <UnderlineTabs label="Order status" options={ORDER_TABS} value={tab} onChange={onTab} />
       <label className="relative block">
         <span className="sr-only">Search orders</span>
         <Search className="pointer-events-none absolute top-3 left-3 h-5 w-5 text-muted" />
@@ -33,10 +34,9 @@ export function OrderListView({ tab, onTab, autoFocusSearch = false }: Props) {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           autoFocus={autoFocusSearch}
-          className="min-h-11 w-full rounded-xl border border-border bg-surface pr-4 pl-10 outline-none focus:border-text focus:ring-1 focus:ring-text"
+          className="min-h-11 w-full rounded-xl border border-border bg-surface pr-4 pl-10 outline-none placeholder:text-text/50 focus:border-text focus:ring-1 focus:ring-text"
         />
       </label>
-      <SegmentedControl label="Order status" options={ORDER_TABS} value={tab} onChange={onTab} />
 
       {orders.isPending ? (
         <div className="flex flex-col gap-2" role="status" aria-label="Loading">
@@ -70,7 +70,7 @@ export function OrderListView({ tab, onTab, autoFocusSearch = false }: Props) {
               className={`divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface ${orders.isPlaceholderData ? 'opacity-60' : ''}`}
             >
               {orders.data.map((o) => (
-                <OrderCard key={o.id} order={o} />
+                <OrderCard key={o.id} order={o} showStatus={tab === 'all'} />
               ))}
             </ul>
           )}

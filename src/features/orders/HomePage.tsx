@@ -38,7 +38,7 @@ export function HomePage() {
     <>
       <div className="relative pt-[env(safe-area-inset-top)]">
         <HeaderBackdrop />
-        <header className="relative mx-auto flex min-h-14 max-w-2xl lg:max-w-[75vw] items-center justify-between gap-1 px-4">
+        <header className="relative mx-auto flex max-w-2xl lg:max-w-[75vw] items-center justify-between gap-1.5 px-3 pt-4">
           <h1 className="font-display min-w-0 flex-1 truncate text-2xl leading-[1.6]">Today</h1>
           <SearchLink />
           <ProfileMenu />

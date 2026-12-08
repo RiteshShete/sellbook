@@ -137,7 +137,7 @@ test.describe(`screens (${label})`, () => {
     await mockApi(page)
     await page.goto(`${BASE}/orders/${orderId}`)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(LONG_NAME)
-    await expect(page.getByText(/Order #15 ·/)).toBeVisible()
+    await expect(page.getByText('Order Summary')).toBeVisible()
   })
 
   test('the old /pending address opens the Money screen on Pending', async ({ page }) => {

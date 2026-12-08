@@ -36,16 +36,29 @@ export function OrderActions({ order }: { order: OrderWithItems }) {
 
   return (
     <section className="flex flex-col gap-2">
-      {primary && (
-        <ActionButton
-          kind={actionKindForMove(primary)}
-          block
-          disabled={busy || blocked(primary)}
-          onClick={() => move(primary)}
-        >
-          {primary.label}
-        </ActionButton>
-      )}
+      {/* Figma: the forward move and payment sit side by side, equal width. */}
+      <div className="flex gap-2">
+        {primary && (
+          <ActionButton
+            kind={actionKindForMove(primary)}
+            block
+            disabled={busy || blocked(primary)}
+            onClick={() => move(primary)}
+          >
+            {primary.label}
+          </ActionButton>
+        )}
+        {pay.payment_status === 'pending' ? (
+          <ActionButton kind="paid" block disabled={busy} onClick={() => setPayOpen(true)}>
+            Mark paid
+          </ActionButton>
+        ) : (
+          <Button variant="secondary" block disabled={busy} onClick={() => setPayOpen(true)}>
+            <Check className="h-5 w-5" aria-hidden="true" />
+            {paymentLabel(pay)} · change
+          </Button>
+        )}
+      </div>
       {primary && blocked(primary) && (
         <p className="text-sm text-muted">
           Add at least one item before marking it{' '}
@@ -53,20 +66,10 @@ export function OrderActions({ order }: { order: OrderWithItems }) {
         </p>
       )}
 
-      {pay.payment_status === 'pending' ? (
-        <ActionButton kind="paid" block disabled={busy} onClick={() => setPayOpen(true)}>
-          Mark paid
-        </ActionButton>
-      ) : (
-        <Button variant="secondary" block disabled={busy} onClick={() => setPayOpen(true)}>
-          <Check className="h-5 w-5" aria-hidden="true" />
-          {paymentLabel(pay)} · change
-        </Button>
-      )}
-
       {(others.length > 0 || cancel) && (
-        <details className="group mt-2 rounded-2xl border border-border">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center px-4 font-medium text-body">
+        <details className="group rounded-2xl open:border open:border-border">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center px-4 font-medium text-body underline">
+            {/* Figma: centred, underlined, no frame until opened. */}
             More actions
           </summary>
           <div className="flex flex-col gap-3 border-t border-border p-3">

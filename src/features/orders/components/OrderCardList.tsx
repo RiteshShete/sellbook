@@ -13,22 +13,27 @@ export function OrderCardList({
   orders,
   renderItem,
   tinted = false,
+  flat = false,
 }: {
   orders: OrderListRow[]
   renderItem: (order: OrderListRow) => ReactNode
   /** Home's pale-yellow cards (open orders); Delivery keeps the plain surface. */
   tinted?: boolean
+  /** Today's hand-over list (Figma): plain rows with only a bottom line, no card border or rounding. */
+  flat?: boolean
 }) {
   const leaving = useLeavingRows(orders)
   const leavingIds = new Set(leaving.map((o) => o.id))
-  const tone = tinted
-    ? '[&>li]:border-order-card-border [&>li]:bg-order-card'
-    : '[&>li]:border-border [&>li]:bg-surface'
+  const tone = flat
+    ? '[&>li]:border-b [&>li]:border-border [&>li]:bg-surface'
+    : tinted
+      ? '[&>li]:rounded-2xl [&>li]:border [&>li]:border-order-card-border [&>li]:bg-order-card'
+      : '[&>li]:rounded-2xl [&>li]:border [&>li]:border-border [&>li]:bg-surface'
 
   return (
     // Each <li> is its own card; the list's negative bottom margin cancels the last card's gap.
     <ul
-      className={`stagger-in -mb-3 flex flex-col lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-3 [&>li]:mb-3 [&>li]:overflow-hidden [&>li]:rounded-2xl [&>li]:border ${tone}`}
+      className={`stagger-in -mb-3 flex flex-col lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-3 [&>li]:mb-3 [&>li]:overflow-hidden ${tone}`}
     >
       {sortByDue([...orders, ...leaving]).map((o) =>
         leavingIds.has(o.id) ? (

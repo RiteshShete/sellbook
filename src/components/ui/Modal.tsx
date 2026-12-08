@@ -1,9 +1,12 @@
+import { X } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
 
 export interface ModalProps {
   open: boolean
   onClose: () => void
   title: string
+  /** The visible heading when it should differ from the dialog's accessible name (e.g. "Payment" for "Payment · #64"). */
+  heading?: string
   children: ReactNode
   /** 'center' = dialog, 'bottom' = bottom sheet */
   placement?: 'center' | 'bottom'
@@ -15,7 +18,7 @@ export interface ModalProps {
  * Accessible overlay. Closes on Escape and backdrop tap; locks page scroll behind it (iOS drags
  * the page otherwise) and moves focus into the dialog, returning it on close.
  */
-export function Modal({ open, onClose, title, children, placement = 'center', grabber = false }: ModalProps) {
+export function Modal({ open, onClose, title, heading, children, placement = 'center', grabber = false }: ModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -78,15 +81,15 @@ export function Modal({ open, onClose, title, children, placement = 'center', gr
             <div className="h-[5px] w-[82px] rounded-full bg-muted" />
           </div>
         ) : (
-          <div className="flex items-center justify-between gap-2 border-b border-border px-5 py-3">
-            <h2 className="text-lg font-semibold">{title}</h2>
+          <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
+            <h2 className="text-lg font-semibold">{heading ?? title}</h2>
             <button
               type="button"
               aria-label="Close"
               onClick={onClose}
-              className="flex min-h-11 min-w-11 items-center justify-center text-2xl text-muted"
+              className="-mr-2 flex min-h-11 min-w-11 items-center justify-center text-muted"
             >
-              ×
+              <X className="h-6 w-6" aria-hidden />
             </button>
           </div>
         )}

@@ -32,6 +32,15 @@
   --ochre: #e8b94a;
   --mint: #a4d4c5;
   --coral: #ff6b5a;
+  /* Order-number circles (Figma 843:618, 843:797): soft tints, ink text on them. */
+  /* Bill printer + totals block on the order screen (Figma 843:349). */
+  --printer-body: #e2dac2;
+  --printer-edge: #737373;
+  --total-bg: #f7efd6;
+  --total-line: #bc9a2a;
+  --avatar-peach: #efd9cd;
+  --avatar-lime: #edefcd;
+  --avatar-blue: #cddcef;
   /* Text on the --teal fill (the shop's add button). A shop's own look sets it to whichever of white / near-black reads better. */
   --on-accent: #ffffff;
 
@@ -98,9 +107,9 @@
     linear-gradient(101.6deg, rgb(176 248 219 / 0.6) 3%, rgb(190 242 247 / 0.6) 29.3%, rgb(248 191 185 / 0.6) 68.9%, rgb(244 249 185 / 0.6) 98.6%);
 
   /* Home screen (Figma "Code - /"): overview card gradients, open-order card, tab underline. */
-  --card-prepare: linear-gradient(-36.5deg, #8966e5 18.8%, #ffffff 105%);
-  --card-deliver: linear-gradient(-38.4deg, #ffb084 16.9%, #fff1e9 104.6%);
-  --card-unpaid: linear-gradient(-38.4deg, #ff8484 16.9%, #ffe9e9 104.6%);
+  --card-prepare: #cdbef4;
+  --card-deliver: #ffd9c4;
+  --card-unpaid: #ffa2a2;
   --order-card: #fdfeeb;
   --order-card-border: #d7d73e;
   --tab-line: #bcbcbc;
@@ -157,6 +166,15 @@
   --color-teal: var(--teal);
   --color-lavender: var(--lavender);
   --color-peach: var(--peach);
+  --color-avatar-peach: var(--avatar-peach);
+  --color-printer-body: var(--printer-body);
+  --color-total-bg: var(--total-bg);
+  --color-total-line: var(--total-line);
+  --color-card-prepare: var(--card-prepare);
+  --color-card-deliver: var(--card-deliver);
+  --color-card-unpaid: var(--card-unpaid);
+  --color-avatar-lime: var(--avatar-lime);
+  --color-avatar-blue: var(--avatar-blue);
   --color-ochre: var(--ochre);
   --color-mint: var(--mint);
   --color-coral: var(--coral);

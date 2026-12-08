@@ -2,29 +2,31 @@ import { History, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ActionButton, ConfirmDialog } from '../../../components/ui'
+import { BillRevisionsButton } from '../../billing/components/BillRevisionsButton'
 import { useCanWrite } from '../../plan/hooks/usePlan'
 import { useTrashOrder } from '../hooks/useOrderHistory'
 import type { Order } from '../schemas'
 
-/** History link + Move to Trash (soft delete with Undo). */
-export function OrderMoreActions({ order }: { order: Pick<Order, 'id' | 'order_no'> }) {
+/** History link, Revisions (n) and Move to Trash (soft delete with Undo): one bottom row, as in Figma 843:597. */
+export function OrderMoreActions({ order }: { order: Pick<Order, 'id' | 'order_no' | 'bill_prefix'> }) {
   const navigate = useNavigate()
   const trash = useTrashOrder()
   const canWrite = useCanWrite()
   const [confirm, setConfirm] = useState(false)
 
   return (
-    <div className="flex items-center gap-2 border-t border-border pt-3">
+    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
       <Link
         to={`/orders/${order.id}/history`}
-        className="inline-flex min-h-11 items-center gap-2 rounded-xl px-2 font-medium text-text"
+        className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-border bg-surface px-5 font-medium text-text"
       >
         <History className="h-5 w-5" /> History
       </Link>
+      <BillRevisionsButton order={order} />
       <ActionButton
         kind="cancel"
         icon={Trash2}
-        className="ml-auto"
+        className="px-2!"
         disabled={!canWrite}
         onClick={() => setConfirm(true)}
       >

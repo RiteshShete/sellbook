@@ -1,4 +1,3 @@
-import { Check } from 'lucide-react'
 import { BottomSheet } from '../../../components/ui'
 import { formatINR } from '../../../lib/money'
 import { useOrderBusy, useSetPayment } from '../hooks/useOrderActions'
@@ -32,27 +31,33 @@ export function PaymentSheet({ order, open, onClose }: PaymentSheetProps) {
   }
 
   return (
-    <BottomSheet open={open} onClose={onClose} title={`Payment · #${order.order_no}`}>
-      <p className="mb-3 text-sm text-muted">Total {formatINR(order.total)}</p>
-      <ul className="flex flex-col gap-2">
-        {OPTIONS.map((o) => {
-          const selected = same(o, current)
-          return (
-            <li key={paymentLabel(o)}>
-              <button
-                type="button"
-                onClick={() => choose(o)}
-                disabled={busy}
-                aria-pressed={selected}
-                className={`flex min-h-12 w-full items-center justify-between rounded-xl border px-4 text-left font-medium ${selected ? 'border-text bg-surface-strong' : 'border-border bg-surface'}`}
-              >
-                {paymentLabel(o)}
-                {selected && <Check className="h-5 w-5 text-primary" />}
-              </button>
-            </li>
-          )
-        })}
-      </ul>
+    <BottomSheet open={open} onClose={onClose} title={`Payment · #${order.order_no}`} heading="Payment">
+      {/* Figma 843:917: the Modal body is p-5; -mt-2 makes the top padding 12. */}
+      <div className="-mt-2 flex flex-col">
+        <p className="flex justify-between text-sm text-muted">
+          <span>Total Payment:</span>
+          <span>{formatINR(order.total)}</span>
+        </p>
+        {/* Two buttons a row (paid online, paid cash / not paid), 8 apart; the chosen one gets the ink border. */}
+        <ul className="flex flex-wrap gap-2 pt-3">
+          {OPTIONS.map((o) => {
+            const selected = same(o, current)
+            return (
+              <li key={paymentLabel(o)} className="min-w-[calc(50%-4px)] flex-1">
+                <button
+                  type="button"
+                  onClick={() => choose(o)}
+                  disabled={busy}
+                  aria-pressed={selected}
+                  className={`flex min-h-12 w-full items-center justify-center rounded-xl border px-4 py-3 text-center font-medium ${selected ? 'border-text bg-surface-strong' : 'border-border bg-surface'}`}
+                >
+                  {paymentLabel(o)}
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
     </BottomSheet>
   )
 }

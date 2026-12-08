@@ -1,4 +1,12 @@
-import { ChartBar, House, ListChecks, Storefront, type Icon } from '@phosphor-icons/react'
+import {
+  CalendarCheck,
+  ChartBar,
+  ClipboardText,
+  House,
+  ListChecks,
+  Storefront,
+  type Icon,
+} from '@phosphor-icons/react'
 import { Plus } from 'lucide-react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { useCanWrite } from '../features/plan/hooks/usePlan'
@@ -11,6 +19,9 @@ interface Tab {
   to: string
   label: string
   Icon: Icon
+  /** Figma: the selected tab can use another glyph (and size). */
+  ActiveIcon?: Icon
+  activeSize?: number
   count?: number
 }
 
@@ -21,11 +32,16 @@ function useTabs(): Tab[] {
   const needs = useNeedsAction()
   const waiting = needs.data?.length ?? 0
   return [
-    { id: 'today', to: '/', label: 'Today', Icon: House, count: waiting > 0 ? waiting : fresh.data?.length },
-    { id: 'orders', to: '/orders', label: 'Orders', Icon: ListChecks, count: ready.data?.length },
+    { id: 'today', to: '/', label: 'Today', Icon: House, ActiveIcon: CalendarCheck, activeSize: 24, count: waiting > 0 ? waiting : fresh.data?.length },
+    { id: 'orders', to: '/orders', label: 'Orders', Icon: ClipboardText, ActiveIcon: ListChecks, count: ready.data?.length },
     { id: 'money', to: '/analytics', label: 'Money', Icon: ChartBar },
     { id: 'shop', to: '/catalog', label: 'Shop', Icon: Storefront },
   ]
+}
+
+function TabGlyph({ tab, active }: { tab: Tab; active: boolean }) {
+  const Glyph = active ? (tab.ActiveIcon ?? tab.Icon) : tab.Icon
+  return <Glyph size={active ? (tab.activeSize ?? 20) : 20} weight={active ? 'fill' : 'regular'} aria-hidden />
 }
 
 /** The centre "New order" button, raised above the bar. An ended plan cannot take orders, so it is not offered then. */
@@ -58,9 +74,9 @@ export function TabBar() {
           aria-current={active ? 'page' : undefined}
           className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium ${active ? 'text-text' : 'text-muted'}`}
         >
-          {/* Active tab: the filled icon in ink; inactive: the regular outline in muted. */}
+          {/* Active tab: the filled icon in ink (Today: the 24px calendar, Orders: the checklist); inactive: the regular outline in muted. */}
           <span className="relative flex h-5 w-5 items-center justify-center">
-            <t.Icon size={20} weight={active ? 'fill' : 'regular'} aria-hidden />
+            <TabGlyph tab={t} active={active} />
             {t.count ? (
               <span
                 className="absolute top-[-3px] left-1/2 flex h-4 min-w-4 items-center justify-center rounded-full bg-coral px-1 text-[11px] leading-none font-semibold text-text tabular-nums"
@@ -70,7 +86,7 @@ export function TabBar() {
               </span>
             ) : null}
           </span>
-          <span className="max-w-full truncate px-1 leading-5">{t.label}</span>
+          <span className="max-w-full truncate px-1 leading-[19.2px]">{t.label}</span>
         </NavLink>
       </li>
     )

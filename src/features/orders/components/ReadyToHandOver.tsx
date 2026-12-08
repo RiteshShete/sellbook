@@ -22,7 +22,7 @@ export function ReadyToHandOver() {
       <h2 id="ready-to-hand-over" className="font-display text-xl">
         Ready to hand over
       </h2>
-      <OrderCardList orders={first} renderItem={(o) => <DeliveryCard key={o.id} order={o} />} />
+      <OrderCardList flat orders={first} renderItem={(o) => <DeliveryCard key={o.id} order={o} />} />
       {ready.data.length > PREVIEW && (
         <Link to="/orders?tab=ready" className="inline-flex min-h-11 items-center font-medium underline underline-offset-4">
           See all {ready.data.length} ready orders
