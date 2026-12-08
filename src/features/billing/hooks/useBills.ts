@@ -4,7 +4,7 @@ import { queryKeys } from '../../../lib/queryKeys'
 import { useObjectUrl } from '../../../lib/useObjectUrl'
 import { useAuth } from '../../auth/useAuth'
 import type { Settings } from '../../settings/schemas'
-import { downloadBillImage, fetchBillState, tidyBillImages } from '../api/billsApi'
+import { downloadBillImage, fetchBillState, signBillImage, tidyBillImages } from '../api/billsApi'
 import { generateBill, type GeneratedBill } from '../generateBill'
 
 export function useBillState(orderId: string) {
@@ -28,6 +28,17 @@ export function useBillImage(path: string | null) {
   })
   const url = useObjectUrl(query.data)
   return { blob: query.data, url, isLoading: query.isLoading, error: query.error }
+}
+
+/** The expiring link to a bill picture, made ahead of the tap so opening WhatsApp stays inside the tap. */
+export function useBillLink(path: string | null) {
+  const { client } = useAuth()
+  return useQuery({
+    queryKey: queryKeys.billLink(path ?? ''),
+    queryFn: () => signBillImage(client, path ?? ''),
+    enabled: path !== null,
+    staleTime: 60 * 60_000,
+  })
 }
 
 export function useGenerateBill(orderId: string) {

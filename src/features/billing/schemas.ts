@@ -79,6 +79,7 @@ export function billShareText(
   settings: PaySettings,
   billNo: string,
   total: Paise,
+  billLink?: string | null,
 ): string {
   return billMessage({
     customerName: order.customer_name,
@@ -87,5 +88,6 @@ export function billShareText(
     totalText: formatINR(total),
     upiLink: billUpiLink(order, settings, billNo, total),
     paid: order.payment_status === 'paid',
+    billLink,
   })
 }

@@ -103,3 +103,13 @@ export async function downloadBillImage(client: SupabaseClient, path: string): P
   throwIfError(error)
   return z.instanceof(Blob).parse(data)
 }
+
+/** How long the bill link sent to a customer works. */
+export const BILL_LINK_SECONDS = 7 * 24 * 60 * 60
+
+/** A private link to a stored bill picture that stops working after 7 days (the bucket itself stays private). */
+export async function signBillImage(client: SupabaseClient, path: string): Promise<string> {
+  const { data, error } = await client.storage.from(BUCKET).createSignedUrl(path, BILL_LINK_SECONDS)
+  throwIfError(error)
+  return z.url().parse(data?.signedUrl)
+}

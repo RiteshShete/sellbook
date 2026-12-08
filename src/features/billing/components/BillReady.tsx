@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Button, ConfirmDialog, Modal, Skeleton, toast } from '../../../components/ui'
 import type { OrderWithItems } from '../../orders/schemas'
 import type { Settings } from '../../settings/schemas'
-import { useBillImage } from '../hooks/useBills'
+import { useBillImage, useBillLink } from '../hooks/useBills'
 import { useCanWrite } from '../../plan/hooks/usePlan'
 import { useShareBill } from '../hooks/useShareBill'
 import {
@@ -20,7 +20,6 @@ import { UpiNote } from './UpiNote'
 import { ReceiptPrinter } from './ReceiptPrinter'
 import { formatDateTime } from '../../../lib/dates'
 import { toWaMeLink } from '../../../lib/phone'
-import { canShareFile } from '../../../lib/share'
 import { formatINR } from '../../../lib/money'
 import { isValidVpa, qrMode } from '../../../lib/upi'
 
@@ -38,6 +37,7 @@ export function BillReady({ order, settings, state, regenerating, onRegenerate }
   // A picture removed to save space is not downloaded: the bill can be made again instead.
   const purged = latest?.image_purged_at != null
   const image = useBillImage(purged ? null : (latest?.image_path ?? null))
+  const link = useBillLink(purged ? null : (latest?.image_path ?? null))
   const share = useShareBill()
   // Making the picture again stores a file: off while the plan is read-only.
   const canWrite = useCanWrite()
@@ -52,7 +52,9 @@ export function BillReady({ order, settings, state, regenerating, onRegenerate }
   const billNo = formatBillNo(prefix, latest.bill_no)
   const fileName = billFileName(prefix, latest.bill_no)
   const text = billShareText(order, settings, billNo, latest.total_at_generation)
-  const wa = order.customer_phone ? toWaMeLink(order.customer_phone, text) : null
+  // The chat message carries a private 7-day link to the picture; the share sheet (no phone number) carries the picture itself.
+  const chatText = billShareText(order, settings, billNo, latest.total_at_generation, link.data)
+  const wa = order.customer_phone ? toWaMeLink(order.customer_phone, chatText) : null
   // The dynamic QR on this bill pays this link (null: uploaded/no QR, or the order is paid).
   const upiLink = billUpiLink(order, settings, billNo, latest.total_at_generation)
   const alt = upiLink
@@ -70,13 +72,11 @@ export function BillReady({ order, settings, state, regenerating, onRegenerate }
     )
   }
 
-  // One send button: the picture plus the amount and UPI link. A share sheet cannot pick the
-  // customer's chat, so where files cannot be shared (desktop) the text-only chat link is used instead.
+  // One tap: straight into the customer's WhatsApp chat with the payment message, UPI link and bill link.
+  // Without a phone number on the order, the share sheet takes the picture and the message instead.
   const sendBill = () => {
-    if (!image.blob) return
-    const file = new File([image.blob], fileName, { type: image.blob.type || 'image/png' })
-    if (wa && !canShareFile(file)) window.open(wa, '_blank', 'noreferrer')
-    else share({ blob: image.blob, fileName, title: `Bill ${billNo}`, text })
+    if (wa) window.open(wa, '_blank', 'noreferrer')
+    else if (image.blob) share({ blob: image.blob, fileName, title: `Bill ${billNo}`, text })
   }
 
   return (
@@ -132,7 +132,7 @@ export function BillReady({ order, settings, state, regenerating, onRegenerate }
       <Button
         block
         variant={outdated ? 'secondary' : 'primary'}
-        disabled={!image.blob || regenerating}
+        disabled={!image.blob || regenerating || (wa !== null && link.isLoading)}
         onClick={() => (outdated ? setConfirmOld(true) : sendBill())}
       >
         <MessageCircle className="h-5 w-5" /> Send bill + payment message
