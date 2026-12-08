@@ -149,6 +149,15 @@ describe('billMessage', () => {
   it('falls back to the QR without a UPI link', () => {
     expect(billMessage({ ...msg, upiLink: null })).toContain('Scan the QR on the bill to pay.')
   })
+  it('adds the bill picture link right after the amount, and nothing without one', () => {
+    const m = billMessage({ ...msg, upiLink: 'upi://pay?pa=x', billLink: 'https://x.test/bill?token=1' })
+    expect(m.split('\n').slice(0, 3)).toEqual([
+      'Hi Ravi, here is your bill INV-0007 from Asha Cakes.',
+      'Amount: ₹500',
+      'Bill: https://x.test/bill?token=1',
+    ])
+    expect(billMessage({ ...msg, upiLink: null })).not.toContain('Bill: ')
+  })
   it('thanks instead of asking for money when already paid', () => {
     const m = billMessage({ ...msg, upiLink: null, paid: true })
     expect(m).toContain('Payment received')

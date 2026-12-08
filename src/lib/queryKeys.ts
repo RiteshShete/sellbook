@@ -50,6 +50,7 @@ export const queryKeys = {
   },
   /** Bill PNGs are immutable per path, so they are cached forever. */
   billImage: (path: string) => ['billImage', path] as const,
+  billLink: (path: string) => ['billLink', path] as const,
   customers: {
     all: ['customers'] as const,
     search: (q: string) => ['customers', q] as const,

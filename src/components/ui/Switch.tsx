@@ -18,7 +18,7 @@ export interface SwitchProps {
 const TONE = {
   primary: 'peer-checked:bg-primary',
   lime: 'peer-checked:bg-lime',
-  danger: 'peer-checked:bg-danger-deep after:bg-muted peer-checked:after:bg-white',
+  danger: 'peer-checked:bg-danger-deep',
 } as const
 
 /** On/off toggle with a 44px touch target. */
@@ -36,7 +36,7 @@ export function Switch({
   const track = (
     <span
       aria-hidden="true"
-      className={`relative h-6 w-11 shrink-0 rounded-full bg-border-strong transition-colors ${TONE[tone]} peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-disabled:opacity-50 after:absolute after:top-0.5 after:left-0.5 after:h-5 after:w-5 after:rounded-full ${tone === 'danger' ? '' : 'after:bg-white'} after:transition-transform peer-checked:after:translate-x-5`}
+      className={`relative h-6 w-11 shrink-0 rounded-full bg-border-strong transition-colors ${TONE[tone]} peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-disabled:opacity-50 after:absolute after:top-0.5 after:left-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5`}
     />
   )
   const words = text ?? label

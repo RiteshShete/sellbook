@@ -125,11 +125,14 @@ export function billMessage(opts: {
   upiLink: string | null
   /** The order is already paid: say so instead of asking for money. */
   paid?: boolean
+  /** A private, expiring link to the bill picture (WhatsApp shows it as a preview). */
+  billLink?: string | null
 }): string {
   const lines = [
     `Hi ${opts.customerName}, here is your bill ${opts.billNo} from ${opts.shopName || 'us'}.`,
     `Amount: ${opts.totalText}`,
   ]
+  if (opts.billLink) lines.push(`Bill: ${opts.billLink}`)
   if (opts.paid) lines.push('', 'Payment received. Thank you!')
   else if (opts.upiLink)
     lines.push('', `Pay by UPI: ${opts.upiLink}`, 'or scan the QR on the bill.')
