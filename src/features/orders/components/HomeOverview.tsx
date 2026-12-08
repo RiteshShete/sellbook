@@ -1,7 +1,5 @@
+import { ChefHat, MoneyWavy, Truck, type Icon } from '@phosphor-icons/react'
 import { Link } from 'react-router-dom'
-import cardDeliver from '../../../assets/home/card-deliver.png'
-import cardPrepare from '../../../assets/home/card-prepare.png'
-import cardUnpaid from '../../../assets/home/card-unpaid.png'
 import { Skeleton } from '../../../components/ui'
 import { addMoney, formatINR } from '../../../lib/money'
 import { useAnimatedNumber } from '../../../lib/useAnimatedNumber'
@@ -21,27 +19,28 @@ export function HomeOverview() {
   const pending = usePendingPayments()
   const unpaid = pending.data ? addMoney(...pending.data.map((p) => p.total)) : undefined
 
+  // Flat fills straight from the Figma (there are no tokens for these three tints yet).
   return (
-    <div className="grid grid-cols-3 gap-2">
+    <div className="flex gap-2">
       <Card
-        tone="bg-(image:--card-prepare)"
-        art={{ src: cardPrepare, className: 'top-[-16px] right-[-12px] w-[64%] max-w-[75px]' }}
+        tone="bg-card-prepare"
+        Icon={ChefHat}
         label="To prepare"
         value={fresh.data?.length}
         failed={fresh.isError}
         to="/?view=prep"
       />
       <Card
-        tone="bg-(image:--card-deliver)"
-        art={{ src: cardDeliver, className: 'top-[-6px] right-[-11px] w-[56%] max-w-[65px]' }}
+        tone="bg-card-deliver"
+        Icon={Truck}
         label="To deliver"
         value={ready.data?.length}
         failed={ready.isError}
         to="/orders?tab=ready"
       />
       <Card
-        tone="bg-(image:--card-unpaid)"
-        art={{ src: cardUnpaid, className: 'top-[-11px] right-[-22px] w-[61%] max-w-[71px]' }}
+        tone="bg-card-unpaid"
+        Icon={MoneyWavy}
         label="Unpaid"
         value={unpaid}
         format={formatINR}
@@ -53,10 +52,9 @@ export function HomeOverview() {
 }
 
 interface CardProps {
-  /** Background gradient class. */
+  /** Background fill class. */
   tone: string
-  /** Decorative picture in the top-right corner; placed in % of the card so it scales with it. */
-  art: { src: string; className: string }
+  Icon: Icon
   label: string
   /** Count, or paise for money; rolls to its new value when it changes. */
   value: number | undefined
@@ -66,29 +64,26 @@ interface CardProps {
   to: string
 }
 
-function Card({ tone, art, label, value, format, failed = false, to }: CardProps) {
+function Card({ tone, Icon, label, value, format, failed = false, to }: CardProps) {
   const rolled = useAnimatedNumber(value)
   const text = failed ? '—' : rolled === undefined ? undefined : (format ?? String)(rolled)
   return (
     <Link
       to={to}
       replace={to.startsWith('/?')}
-      className={`relative flex min-h-20 min-w-0 flex-col justify-between overflow-hidden rounded-2xl p-3 text-left text-text ${tone}`}
+      className={`flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl px-3 py-2.5 text-left text-text ${tone}`}
     >
-      <img
-        src={art.src}
-        alt=""
-        aria-hidden
-        className={`pointer-events-none absolute aspect-square object-cover ${art.className}`}
-      />
+      <span className="flex items-center gap-1 text-sm leading-5 font-medium">
+        <Icon size={20} aria-hidden className="shrink-0" />
+        {label}
+      </span>
       {text === undefined ? (
-        <Skeleton className="relative mt-1 h-7 w-12" />
+        <Skeleton className="my-1.5 h-7 w-12" />
       ) : (
-        <span className="relative block truncate text-2xl leading-tight font-semibold tracking-tight tabular-nums">
+        <span className="block h-[40.77px] truncate py-[1.2px] text-2xl leading-[38.4px] font-semibold tracking-[-0.6px] tabular-nums">
           {text}
         </span>
       )}
-      <span className="relative text-sm font-medium text-text/70">{label}</span>
     </Link>
   )
 }

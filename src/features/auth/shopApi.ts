@@ -10,6 +10,12 @@ export async function isSlugAvailable(client: SupabaseClient, slug: string): Pro
   return SlugAvailableResponse.parse(data)
 }
 
+/** Emails an invite code to the signed-in person's own address (the code itself never comes back here). */
+export async function requestInvite(client: SupabaseClient): Promise<void> {
+  const { error } = await client.rpc('request_shop_invite')
+  if (error) throw new Error(sentence(error.message))
+}
+
 /**
  * Creates the signed-in person's shop. Needs an invite code during the pilot. The server's sentences here are written
  * for the shop owner ("this invite code isn't valid", "that web address is not available"), so they are shown as they are.

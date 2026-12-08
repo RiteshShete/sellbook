@@ -7,7 +7,8 @@ import { useSettings } from '../../settings/hooks/useSettings'
 import { useBillState, useGenerateBill } from '../hooks/useBills'
 import { BillReady } from './BillReady'
 
-const card = 'flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4'
+// Figma 843:454: bill section is 16 px padded, 12 px gap, no frame.
+const card = 'flex flex-col gap-3 rounded-2xl bg-surface p-4'
 
 /** Bill section of the order detail: make, preview, regenerate (B7), share, revisions. */
 export function BillCard({ order }: { order: OrderWithItems }) {

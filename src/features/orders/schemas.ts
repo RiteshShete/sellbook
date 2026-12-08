@@ -8,7 +8,7 @@ import {
 } from '../../lib/money'
 import { SizeUnitSchema, dbAmount, type SizeUnit } from '../../lib/measure'
 import { normalizePhone, toNationalPhone } from '../../lib/phone'
-import { variantLabel, weightSummary } from '../../lib/variants'
+import { variantLabel, variantSizeText, weightSummary } from '../../lib/variants'
 import { dbMoney } from '../../lib/zodMoney'
 
 // ---- Rows from the database ----------------------------------------------------------------------
@@ -136,6 +136,16 @@ export const OrderListRowSchema = OrderSchema.extend({
       .map((i) => `${i.quantity}× ${i.product_name} ${itemVariantLabel(i)}`)
       .join(', '),
     weight: weightSummary(items.map((i) => ({ quantity: i.quantity, size: itemSize(i) }))),
+    /** One row per line for the hand-over card: "Retail · 1 × 500 g" (quantity just before the size). */
+    lines: items.map((i) => {
+      const label = itemVariantLabel(i)
+      const size = variantSizeText(i)
+      const meta =
+        size && label.endsWith(size)
+          ? `${label.slice(0, -size.length)}${i.quantity} × ${size}`
+          : `${label} · ${i.quantity} ×`
+      return { name: i.product_name, meta }
+    }),
   }
 })
 export type OrderListRow = z.infer<typeof OrderListRowSchema>

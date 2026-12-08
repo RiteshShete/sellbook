@@ -1,5 +1,5 @@
 import type { OrderTab } from './api/ordersApi'
-import { ORDER_STATUSES, type OrderStatus } from './schemas'
+import type { OrderStatus } from './schemas'
 
 export const STATUS_LABEL: Record<OrderStatus, string> = {
   new: 'New',
@@ -8,11 +8,10 @@ export const STATUS_LABEL: Record<OrderStatus, string> = {
   cancelled: 'Cancelled',
 }
 
-/** All orders screen filters: All first (it is a search screen), then one per status. */
-export const ORDER_TABS: { value: OrderTab; label: string }[] = [
-  { value: 'all', label: 'All' },
-  ...ORDER_STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s] })),
-]
+/** Orders screen tabs (Figma 843:618): Ready, Delivered, Cancelled. New orders live on Today; a search looks through every status. */
+export const ORDER_TABS: { value: OrderTab; label: string }[] = (['ready', 'delivered', 'cancelled'] as const).map(
+  (s) => ({ value: s, label: STATUS_LABEL[s] }),
+)
 
 export const isOrderTab = (v: string | null): v is OrderTab => ORDER_TABS.some((t) => t.value === v)
 

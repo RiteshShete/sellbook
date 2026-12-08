@@ -1,19 +1,18 @@
 import { useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Page } from '../../app/Page'
-import { formatDate } from '../../lib/dates'
 import { Button, EmptyState, ErrorState, Skeleton } from '../../components/ui'
 import { BillCard } from '../billing/components/BillCard'
 import { CustomerOrderPanel } from './components/CustomerOrderPanel'
 import { OrderActions } from './components/OrderActions'
 import { OrderForm } from './components/OrderForm'
 import { OrderMoreActions } from './components/OrderMoreActions'
-import { OrderSummary } from './components/OrderSummary'
+import { OrderPills, OrderSummary } from './components/OrderSummary'
 import { useOrder } from './hooks/useOrders'
 import type { OrderWithItems } from './schemas'
 
 const editLink =
-  'inline-flex min-h-11 items-center rounded-xl border border-border bg-surface px-4 font-medium'
+  'inline-flex min-h-11 items-center rounded-xl border border-border bg-surface px-4 font-medium underline'
 
 /** Loads /orders/:id and renders loading / error / not-found states around `render`. */
 function WithOrder({ title, render }: { title: string; render: (o: OrderWithItems) => ReactNode }) {
@@ -66,8 +65,8 @@ export function OrderDetailPage() {
       render={(o) => (
         <Page
           title={o.customer_name}
-          subtitle={`Order #${o.order_no} · ${formatDate(o.order_date)}`}
           wrapTitle
+          subtitle={<OrderPills order={o} />}
           back="/"
           action={
             <Link to={`/orders/${o.id}/edit`} className={editLink}>

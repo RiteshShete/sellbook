@@ -15,10 +15,8 @@ import {
   formatBillNo,
   isOutdated,
 } from '../schemas'
-import { BillRevisions } from './BillRevisions'
 import { UpiNote } from './UpiNote'
 import { ReceiptPrinter } from './ReceiptPrinter'
-import { formatDateTime } from '../../../lib/dates'
 import { toWaMeLink } from '../../../lib/phone'
 import { canShareFile } from '../../../lib/share'
 import { formatINR } from '../../../lib/money'
@@ -43,7 +41,6 @@ export function BillReady({ order, settings, state, regenerating, onRegenerate }
   const canWrite = useCanWrite()
   const [zoom, setZoom] = useState(false)
   const [confirmOld, setConfirmOld] = useState(false)
-  const [revisionsOpen, setRevisionsOpen] = useState(false)
   if (!latest) return null
 
   const outdated = isOutdated(state)
@@ -81,13 +78,6 @@ export function BillReady({ order, settings, state, regenerating, onRegenerate }
 
   return (
     <>
-      <div className="flex items-baseline justify-between gap-2">
-        <h2 className="font-semibold">Bill {billNo}</h2>
-        <span className="text-sm text-muted">
-          Rev {latest.revision} · {formatDateTime(latest.generated_at)}
-        </span>
-      </div>
-
       {outdated && (
         <div
           role="alert"
@@ -137,22 +127,25 @@ export function BillReady({ order, settings, state, regenerating, onRegenerate }
       >
         <MessageCircle className="h-5 w-5" /> Send bill + payment message
       </Button>
-      <div className="flex flex-wrap gap-2">
+      {/* Revisions (n) moved to the bottom row with History and Trash (BillRevisionsButton), as in Figma. */}
+      <div className="flex gap-2">
         {!outdated && !purged && (
           // Settings (QR mode, payee, UPI ID) are not part of the outdated check, so a bill made
           // before they changed can be remade on purpose: same bill number, next revision.
-          <Button variant="secondary" disabled={regenerating || !canWrite} onClick={onRegenerate}>
+          <Button
+            variant="secondary"
+            className="flex-1 gap-1"
+            disabled={regenerating || !canWrite}
+            onClick={onRegenerate}
+          >
             <RefreshCw className="h-5 w-5" /> {regenerating ? 'Making bill…' : 'Regenerate bill'}
           </Button>
         )}
         {upiLink && !outdated && (
-          <Button variant="secondary" onClick={copyLink}>
-            <Copy className="h-5 w-5" /> Copy UPI payment link
+          <Button variant="secondary" className="flex-1 gap-1" onClick={copyLink}>
+            <Copy className="h-5 w-5" /> Copy payment link
           </Button>
         )}
-        <Button variant="ghost" className="ml-auto" onClick={() => setRevisionsOpen(true)}>
-          Revisions ({state.bills.length})
-        </Button>
       </div>
       {upiLink && <UpiNote />}
       {needsPayee && (
@@ -178,13 +171,6 @@ export function BillReady({ order, settings, state, regenerating, onRegenerate }
           setConfirmOld(false)
           sendBill() // still inside the tap, so the share sheet is allowed
         }}
-      />
-      <BillRevisions
-        open={revisionsOpen}
-        onClose={() => setRevisionsOpen(false)}
-        bills={state.bills}
-        billNo={billNo}
-        fileName={fileName}
       />
     </>
   )

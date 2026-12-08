@@ -10,13 +10,13 @@ import { bucketLabel, summarizeBuckets, type AgeBucket, type PendingRow } from '
 /** Amount colours that warm up as payments get older (the label carries the meaning; all pass AA on the cream page). */
 const BUCKET_TEXT: Record<AgeBucket, string> = {
   '0-7': 'text-success',
-  '8-30': 'text-warning',
-  '31-60': 'text-danger',
+  '8-30': 'text-age-yellow',
+  '31-60': 'text-age-orange',
   '60+': 'text-danger-deep',
 }
 
 /** Soft fills for the order-number bubbles, cycling down the list. */
-const BUBBLES = ['bg-peach/50', 'bg-ochre/40', 'bg-lavender/40', 'bg-mint/50']
+const BUBBLES = ['bg-avatar-peach', 'bg-avatar-lime', 'bg-avatar-blue']
 
 /** Delivered but unpaid orders, all time, oldest first, grouped into ageing buckets (first view of the Money screen). */
 export function PendingBody() {
@@ -80,23 +80,23 @@ function PendingList(props: {
             onClick={() => onBucket(b.bucket)}
             className={`flex min-h-14 flex-col gap-4 rounded-2xl bg-surface p-3 text-left ${bucket === b.bucket ? 'border-2 border-border-strong' : 'border border-border'}`}
           >
-            <span className="text-sm font-semibold text-muted">{bucketLabel(b.bucket)}</span>
+            <span className="text-sm leading-6 font-semibold text-body">{bucketLabel(b.bucket)}</span>
             <span className="flex items-center justify-between">
               <span
-                className={`font-display text-[28px] leading-7 tracking-tight tabular-nums ${BUCKET_TEXT[b.bucket]}`}
+                className={`font-display text-[28px] leading-7 tracking-[-0.02em] tabular-nums ${BUCKET_TEXT[b.bucket]}`}
               >
                 {formatINR(b.total)}
               </span>
-              <span className="text-sm text-text/70">· {b.count}</span>
+              <span className="text-sm leading-5 text-text/70">· {b.count}</span>
             </span>
           </button>
         ))}
       </div>
       <div className="flex flex-col gap-4">
-        <p className="flex items-center justify-between font-semibold">
+        <p className="flex items-center justify-between leading-6 font-semibold">
           <span>Overdue orders</span>
           {aged && (
-            <span className="text-sm text-muted">{bucket ? bucketLabel(bucket) : 'All'}</span>
+            <span className="text-sm font-semibold text-body">{bucket ? bucketLabel(bucket) : 'All'}</span>
           )}
         </p>
         <ul className="flex flex-col gap-2">
@@ -112,7 +112,7 @@ function PendingList(props: {
                   {r.order_no}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-lg font-medium">{r.customer_name}</span>
+                  <span className="block truncate text-lg leading-[25.6px] font-medium">{r.customer_name}</span>
                   <span className="block truncate text-sm text-muted">
                     Delivered {formatDate(r.delivered_at)}
                   </span>

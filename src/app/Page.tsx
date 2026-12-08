@@ -6,7 +6,7 @@ import { ProfileMenu } from '../features/settings/ProfileMenu'
 export interface PageProps {
   title: string
   /** Small line under the title (e.g. "Order #15 · 10 Oct 2026"). */
-  subtitle?: string
+  subtitle?: ReactNode
   /** Let a long title (a customer name) wrap to two lines instead of cutting it off with "…". */
   wrapTitle?: boolean
   /**
@@ -30,11 +30,15 @@ export function Page({ title, subtitle, wrapTitle = false, back, action, menu = 
           {back !== undefined && <BackButton fallback={back} />}
           <div className="min-w-0 flex-1 py-1">
             <h1
-              className={`font-display text-2xl ${wrapTitle ? 'line-clamp-2 leading-snug break-words' : 'truncate'}`}
+              className={`font-display text-2xl ${wrapTitle ? 'line-clamp-2 leading-snug break-words' : 'truncate leading-[38.4px]'}`}
             >
               {title}
             </h1>
-            {subtitle && <p className="truncate text-sm text-muted">{subtitle}</p>}
+            {typeof subtitle === 'string' ? (
+              <p className="truncate text-sm text-muted">{subtitle}</p>
+            ) : (
+              subtitle
+            )}
           </div>
           {(action || menu) && (
             <div className="flex shrink-0 items-center gap-2">
