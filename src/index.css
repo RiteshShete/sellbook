@@ -38,6 +38,9 @@
   --printer-edge: #737373;
   --total-bg: #f7efd6;
   --total-line: #bc9a2a;
+  /* Money > Pending age amounts (Figma 843:797 has #c5d418 and #f54b0b, 1.6:1 and 3.4:1 on cream): same hues, darkened to 4.5:1. */
+  --age-yellow: #70780e;
+  --age-orange: #d13f09;
   --avatar-peach: #efd9cd;
   --avatar-lime: #edefcd;
   --avatar-blue: #cddcef;
@@ -167,6 +170,8 @@
   --color-lavender: var(--lavender);
   --color-peach: var(--peach);
   --color-avatar-peach: var(--avatar-peach);
+  --color-age-yellow: var(--age-yellow);
+  --color-age-orange: var(--age-orange);
   --color-printer-body: var(--printer-body);
   --color-total-bg: var(--total-bg);
   --color-total-line: var(--total-line);

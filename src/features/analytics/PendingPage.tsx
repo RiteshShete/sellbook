@@ -10,8 +10,8 @@ import { bucketLabel, summarizeBuckets, type AgeBucket, type PendingRow } from '
 /** Amount colours that warm up as payments get older (the label carries the meaning; all pass AA on the cream page). */
 const BUCKET_TEXT: Record<AgeBucket, string> = {
   '0-7': 'text-success',
-  '8-30': 'text-warning',
-  '31-60': 'text-danger',
+  '8-30': 'text-age-yellow',
+  '31-60': 'text-age-orange',
   '60+': 'text-danger-deep',
 }
 

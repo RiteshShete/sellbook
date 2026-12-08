@@ -41,6 +41,8 @@ const P = (kind, where, fg, bg, alpha = 1) => ({ kind, where, fg, bg, alpha })
 export const PAIRS = [
   // Page text
   P('text', 'Body text on page', 'text', 'bg'),
+  P('text', 'Pending 8-30 days amount on page', 'age-yellow', 'bg'),
+  P('text', 'Pending 31-60 days amount on page', 'age-orange', 'bg'),
   P('text', 'Body text on cream card (surface-2)', 'text', 'surface-2'),
   P('text', 'Muted text on page', 'muted', 'bg'),
   P('text', 'Muted text on cream card', 'muted', 'surface-2'),

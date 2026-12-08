@@ -20,7 +20,9 @@ interface Props {
 export function OrderListView({ tab, onTab, autoFocusSearch = false }: Props) {
   const [search, setSearch] = useState('')
   const term = useDebouncedValue(search.trim(), 300)
-  const orders = useOrders(tab, term)
+  // A search looks through every status (New orders have no tab here: they are on Today).
+  const shown: OrderTab = term ? 'all' : tab
+  const orders = useOrders(shown, term)
 
   return (
     <div className="flex flex-col gap-3">
@@ -48,8 +50,8 @@ export function OrderListView({ tab, onTab, autoFocusSearch = false }: Props) {
         <ErrorState error={orders.error} onRetry={() => void orders.refetch()} />
       ) : orders.data.length === 0 ? (
         <EmptyState
-          art={tab === 'ready' && !term ? <EmptyArt /> : undefined}
-          title={term ? 'No matching orders' : tab === 'ready' ? 'Nothing to deliver' : 'No orders here'}
+          art={shown === 'ready' && !term ? <EmptyArt /> : undefined}
+          title={term ? 'No matching orders' : shown === 'ready' ? 'Nothing to deliver' : 'No orders here'}
           description={
             term
               ? 'Try another name, phone or number.'
@@ -60,7 +62,7 @@ export function OrderListView({ tab, onTab, autoFocusSearch = false }: Props) {
         />
       ) : (
         <>
-          {tab === 'ready' ? (
+          {shown === 'ready' ? (
             // Ready orders are for handing over: Delivered, call and maps on each card.
             <div className={orders.isPlaceholderData ? 'opacity-60' : ''}>
               <OrderCardList orders={orders.data} renderItem={(o) => <DeliveryCard key={o.id} order={o} />} />
@@ -70,7 +72,7 @@ export function OrderListView({ tab, onTab, autoFocusSearch = false }: Props) {
               className={`divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface ${orders.isPlaceholderData ? 'opacity-60' : ''}`}
             >
               {orders.data.map((o) => (
-                <OrderCard key={o.id} order={o} showStatus={tab === 'all'} />
+                <OrderCard key={o.id} order={o} showStatus={shown === 'all'} />
               ))}
             </ul>
           )}
