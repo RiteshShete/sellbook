@@ -1,10 +1,10 @@
-import { AlertTriangle, Copy, MessageCircle, RefreshCw } from 'lucide-react'
+import { AlertTriangle, Copy, MessageCircle, RefreshCw, Share2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useState } from 'react'
 import { Button, ConfirmDialog, Modal, Skeleton, toast } from '../../../components/ui'
 import type { OrderWithItems } from '../../orders/schemas'
 import type { Settings } from '../../settings/schemas'
-import { useBillImage, useBillLink } from '../hooks/useBills'
+import { useBillImage } from '../hooks/useBills'
 import { useCanWrite } from '../../plan/hooks/usePlan'
 import { useShareBill } from '../hooks/useShareBill'
 import {
@@ -35,12 +35,11 @@ export function BillReady({ order, settings, state, regenerating, onRegenerate }
   // A picture removed to save space is not downloaded: the bill can be made again instead.
   const purged = latest?.image_purged_at != null
   const image = useBillImage(purged ? null : (latest?.image_path ?? null))
-  const link = useBillLink(purged ? null : (latest?.image_path ?? null))
   const share = useShareBill()
   // Making the picture again stores a file: off while the plan is read-only.
   const canWrite = useCanWrite()
   const [zoom, setZoom] = useState(false)
-  const [confirmOld, setConfirmOld] = useState(false)
+  const [confirmOld, setConfirmOld] = useState<'message' | 'bill' | null>(null)
   if (!latest) return null
 
   const outdated = isOutdated(state)
@@ -49,9 +48,7 @@ export function BillReady({ order, settings, state, regenerating, onRegenerate }
   const billNo = formatBillNo(prefix, latest.bill_no)
   const fileName = billFileName(prefix, latest.bill_no)
   const text = billShareText(order, settings, billNo, latest.total_at_generation)
-  // The chat message carries a private 7-day link to the picture; the share sheet (no phone number) carries the picture itself.
-  const chatText = billShareText(order, settings, billNo, latest.total_at_generation, link.data)
-  const wa = order.customer_phone ? toWaMeLink(order.customer_phone, chatText) : null
+  const wa = order.customer_phone ? toWaMeLink(order.customer_phone, text) : null
   // The dynamic QR on this bill pays this link (null: uploaded/no QR, or the order is paid).
   const upiLink = billUpiLink(order, settings, billNo, latest.total_at_generation)
   const alt = upiLink
@@ -69,12 +66,17 @@ export function BillReady({ order, settings, state, regenerating, onRegenerate }
     )
   }
 
-  // One tap: straight into the customer's WhatsApp chat with the payment message, UPI link and bill link.
-  // Without a phone number on the order, the share sheet takes the picture and the message instead.
-  const sendBill = () => {
+  // Two separate actions. The message opens the customer's chat by number (works for unsaved numbers; WhatsApp
+  // cannot attach a picture through a link). The bill picture goes through the share sheet, where you pick the chat.
+  const sendMessage = () => {
     if (wa) window.open(wa, '_blank', 'noreferrer')
-    else if (image.blob) share({ blob: image.blob, fileName, title: `Bill ${billNo}`, text })
   }
+  const shareBill = () => {
+    if (image.blob) share({ blob: image.blob, fileName, title: `Bill ${billNo}` })
+  }
+  const run = (what: 'message' | 'bill') => (what === 'message' ? sendMessage() : shareBill())
+  // An outdated bill asks first (same wording for both actions).
+  const tap = (what: 'message' | 'bill') => (outdated ? setConfirmOld(what) : run(what))
 
   return (
     <>
@@ -119,13 +121,23 @@ export function BillReady({ order, settings, state, regenerating, onRegenerate }
           {regenerating ? 'Making bill…' : 'Regenerate bill'}
         </Button>
       )}
+      {wa && (
+        <Button
+          block
+          variant={outdated ? 'secondary' : 'primary'}
+          disabled={regenerating}
+          onClick={() => tap('message')}
+        >
+          <MessageCircle className="h-5 w-5" /> Send payment message
+        </Button>
+      )}
       <Button
         block
-        variant={outdated ? 'secondary' : 'primary'}
-        disabled={!image.blob || regenerating || (wa !== null && link.isLoading)}
-        onClick={() => (outdated ? setConfirmOld(true) : sendBill())}
+        variant={outdated || wa ? 'secondary' : 'primary'}
+        disabled={!image.blob || regenerating}
+        onClick={() => tap('bill')}
       >
-        <MessageCircle className="h-5 w-5" /> Send bill + payment message
+        <Share2 className="h-5 w-5" /> Share bill
       </Button>
       {/* Revisions (n) moved to the bottom row with History and Trash (BillRevisionsButton), as in Figma. */}
       <div className="flex gap-2">
@@ -162,14 +174,15 @@ export function BillReady({ order, settings, state, regenerating, onRegenerate }
         {image.url && <img src={image.url} alt={alt} className="w-full" />}
       </Modal>
       <ConfirmDialog
-        open={confirmOld}
+        open={confirmOld !== null}
         title="Share the outdated bill?"
         message={`It shows the old amount. Regenerate first to share the current order.`}
         confirmLabel="Share anyway"
-        onCancel={() => setConfirmOld(false)}
+        onCancel={() => setConfirmOld(null)}
         onConfirm={() => {
-          setConfirmOld(false)
-          sendBill() // still inside the tap, so the share sheet is allowed
+          const what = confirmOld
+          setConfirmOld(null)
+          if (what) run(what) // still inside the tap, so the share sheet is allowed
         }}
       />
     </>
