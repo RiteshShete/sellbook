@@ -6,15 +6,15 @@ const blobOf = (bytes: number) => new Blob([new Uint8Array(bytes)])
 
 describe('ratiosFor', () => {
   it('keeps every ratio for a normal bill', () => {
-    expect(ratiosFor(540, 1500)).toEqual([2, 1.5, 1.25, 1, 0.75])
+    expect(ratiosFor(322, 1500)).toEqual([3.35, 2.5, 2, 1.5, 1.25])
   })
   it('drops the sharpest ratios for a very tall bill so the canvas stays safe', () => {
-    // 540 x 5000 CSS px: ratio 2 = 1080 x 10000 = 10.8M (ok); 7000 px tall = 15.1M (too big).
-    expect(ratiosFor(540, 5000)[0]).toBe(2)
-    expect(ratiosFor(540, 7000)[0]).toBe(1.5)
+    // 322 x 3000 CSS px: ratio 3.35 = 1079 x 10050 = 10.8M (ok); 4000 px tall = 14.5M (too big), so 2.5 is the sharpest.
+    expect(ratiosFor(322, 3000)[0]).toBe(3.35)
+    expect(ratiosFor(322, 4000)[0]).toBe(2.5)
   })
   it('always leaves at least the smallest ratio', () => {
-    expect(ratiosFor(540, 100_000)).toEqual([0.75])
+    expect(ratiosFor(322, 100_000)).toEqual([1.25])
   })
 })
 
@@ -30,17 +30,17 @@ describe('fitBill', () => {
       return Promise.resolve(blobOf(100_000))
     })
     expect(blob.size).toBe(100_000)
-    expect(asked).toEqual([2])
+    expect(asked).toEqual([3.35])
   })
 
   it('steps down until the PNG is within the limit', async () => {
-    const sizeAt: Record<number, number> = { 2: 900_000, 1.5: 600_000, 1.25: 480_000, 1: 300_000 }
+    const sizeAt: Record<number, number> = { 3.35: 900_000, 2.5: 600_000, 2: 480_000, 1.5: 300_000 }
     const asked: number[] = []
     const blob = await fitBill((r) => {
       asked.push(r)
       return Promise.resolve(blobOf(sizeAt[r] ?? 0))
     })
-    expect(asked).toEqual([2, 1.5, 1.25])
+    expect(asked).toEqual([3.35, 2.5, 2])
     expect(blob.size).toBe(480_000)
     expect(blob.size).toBeLessThanOrEqual(MAX_BILL_BYTES)
   })

@@ -8,15 +8,16 @@ import ventTexture from '../../../assets/receipt-vent.png'
  */
 export function ReceiptPrinter({ playKey, children }: { playKey: string; children: ReactNode }) {
   return (
-    <div className="rounded-3xl bg-printer-body px-3 pt-4 pb-5">
+    <div className="rounded-3xl bg-printer-body pt-4">
       {/* The vent. z-10 keeps it above the paper so the paper looks like it comes from inside. */}
       <div
         aria-hidden="true"
-        className="relative z-10 h-[26px] rounded-full bg-cover shadow-[inset_0_-9px_0_0_var(--printer-edge)]"
+        className="relative z-10 mx-3 h-[26px] rounded-full bg-cover shadow-[inset_0_-9px_0_0_var(--printer-edge)]"
         style={{ backgroundImage: `url(${ventTexture})` }}
       />
-      <div className="mx-4 -mt-[9px] overflow-hidden">
-        <div key={playKey} className="receipt-paper receipt-edge">
+      {/* The bill picture carries its own printer-coloured frame and punched edges (Figma 852:146), so it fills the width. */}
+      <div className="-mt-[9px] overflow-hidden rounded-b-3xl">
+        <div key={playKey} className="receipt-paper">
           {children}
         </div>
       </div>
