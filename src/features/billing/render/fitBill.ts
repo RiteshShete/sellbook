@@ -1,7 +1,7 @@
 import { MAX_BILL_BYTES } from '../schemas'
 
-/** Sharpest first. 1 = the bill's own 540 px width; 0.75 (405 px) is the last resort for very long bills. */
-export const PIXEL_RATIOS = [2, 1.5, 1.25, 1, 0.75]
+/** Sharpest first. The bill is 322 CSS px wide (Figma): 3.35 gives the 1080 px picture; 1.25 (402 px) is the last resort for very long bills. */
+export const PIXEL_RATIOS = [3.35, 2.5, 2, 1.5, 1.25]
 
 /** iOS Safari fails above ~16.7M canvas pixels; stay well under it. */
 export const MAX_CANVAS_PIXELS = 12_000_000

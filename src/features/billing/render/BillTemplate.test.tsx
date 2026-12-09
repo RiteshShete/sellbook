@@ -28,14 +28,15 @@ function data(over: Partial<BillData> = {}): BillData {
 describe('BillTemplate payment block', () => {
   it('shows the QR with the real amount, and the UPI ID beneath', () => {
     render(<BillTemplate data={data()} />)
-    expect(screen.getByText(/Scan to pay/).textContent).toContain('₹700')
+    expect(screen.getByText('Scan to pay')).toBeTruthy()
     expect(screen.getByAltText('QR code to pay ₹700')).toBeTruthy()
     expect(screen.getByText('UPI: shop@okicici')).toBeTruthy()
   })
 
   it('shows PAID and no QR or UPI ID when the order is paid', () => {
     render(<BillTemplate data={data({ paid: true })} />)
-    expect(screen.getByText(/PAID/).textContent).toContain('₹700')
+    expect(screen.getByText('PAID')).toBeTruthy()
+    expect(screen.getByText('Total').nextSibling?.textContent).toBe('₹700')
     expect(screen.queryByRole('img')).toBeNull()
     expect(screen.queryByText(/UPI:/)).toBeNull()
   })
@@ -47,7 +48,8 @@ describe('BillTemplate payment block', () => {
 
   it('shows "Amount due" without a QR', () => {
     render(<BillTemplate data={data({ qr: null })} />)
-    expect(screen.getByText(/Amount due/).textContent).toContain('₹700')
+    expect(screen.getByText('Amount due')).toBeTruthy()
+    expect(screen.getByText('Total').nextSibling?.textContent).toBe('₹700')
     expect(screen.queryByRole('img')).toBeNull()
   })
 })
@@ -64,7 +66,7 @@ describe('BillTemplate delivery charge and offers', () => {
     render(<BillTemplate data={withItems({ delivery_fee: 4000 })} />)
     expect(screen.getByText('Subtotal')).toBeTruthy()
     expect(screen.getByText('Delivery')).toBeTruthy()
-    expect(screen.getByText('+ ₹40')).toBeTruthy()
+    expect(screen.getByText('₹40')).toBeTruthy()
   })
 
   it('has no delivery or subtotal row for a plain order', () => {
@@ -81,5 +83,21 @@ describe('BillTemplate delivery charge and offers', () => {
   it('shows no savings note for an order without offers', () => {
     render(<BillTemplate data={withItems({ items: [item({ list_price: null })] })} />)
     expect(screen.queryByText(/You saved/)).toBeNull()
+  })
+})
+
+describe('BillTemplate header and free delivery', () => {
+  it('shows the shop name when there is no logo, and the logo instead when there is one', () => {
+    const { unmount } = render(<BillTemplate data={data()} />)
+    expect(screen.getByText('Asha Cakes')).toBeTruthy()
+    unmount()
+    render(<BillTemplate data={data({ logo: 'data:image/png;base64,BBBB' })} />)
+    expect(screen.queryByText('Asha Cakes')).toBeNull()
+  })
+
+  it('says Free when a delivery order was charged nothing', () => {
+    const source = { order_no: 1, customer_name: 'Ravi', customer_phone: null, total: 10000, discount: 0, items: [], fulfilment: 'delivery', delivery_fee: 0 }
+    render(<BillTemplate data={data({ source: source as unknown as BillData['source'] })} />)
+    expect(screen.getByText('Free')).toBeTruthy()
   })
 })
