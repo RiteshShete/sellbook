@@ -35,7 +35,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold transition-colors ${styles[variant]} ${block ? 'w-full' : ''} ${className}`}
+      className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold transition-[color,background-color,border-color,transform] enabled:active:scale-[0.98] ${styles[variant]} ${block ? 'w-full' : ''} ${className}`}
       {...rest}
     />
   )

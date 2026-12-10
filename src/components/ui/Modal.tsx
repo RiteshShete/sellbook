@@ -64,7 +64,7 @@ export function Modal({ open, onClose, title, heading, children, placement = 'ce
   const bottom = placement === 'bottom'
   return (
     <div
-      className={`fixed inset-0 z-50 flex bg-black/40 ${grabber ? 'backdrop-blur-[3px]' : ''} ${bottom ? 'items-end' : 'items-center justify-center p-4'}`}
+      className={`modal-backdrop fixed inset-0 z-50 flex bg-black/40 ${grabber ? 'backdrop-blur-[3px]' : ''} ${bottom ? 'items-end' : 'items-center justify-center p-4'}`}
       onClick={onClose}
     >
       <div
@@ -74,7 +74,7 @@ export function Modal({ open, onClose, title, heading, children, placement = 'ce
         aria-modal="true"
         aria-label={title}
         onClick={(e) => e.stopPropagation()}
-        className={`w-full min-w-0 bg-surface outline-none text-text ${bottom ? `${grabber ? 'max-h-[92dvh]' : 'max-h-[85dvh]'} overflow-y-auto rounded-t-3xl pb-[env(safe-area-inset-bottom)]` : 'max-w-sm rounded-3xl'}`}
+        className={`${bottom ? 'modal-sheet' : 'modal-dialog'} w-full min-w-0 bg-surface outline-none text-text ${bottom ? `${grabber ? 'max-h-[92dvh]' : 'max-h-[85dvh]'} overflow-y-auto rounded-t-3xl pb-[env(safe-area-inset-bottom)]` : 'max-w-sm rounded-3xl'}`}
       >
         {grabber ? (
           <div className="flex justify-center py-3" aria-hidden>
