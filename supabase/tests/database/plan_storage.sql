@@ -43,9 +43,9 @@ select lives_ok($$insert into storage.objects (bucket_id, name, owner_id, metada
 select throws_ok($$insert into storage.objects (bucket_id, name, owner_id, metadata)
   values ('bills', '11111111-1111-1111-1111-111111111111/2026/c.png', '11111111-1111-1111-1111-111111111111', '{"size": 1000}')$$,
   '42501', null, 'the next one is refused: the shop is over its storage');
-select lives_ok($$insert into storage.objects (bucket_id, name, owner_id, metadata)
+select throws_ok($$insert into storage.objects (bucket_id, name, owner_id, metadata)
   values ('assets', '11111111-1111-1111-1111-111111111111/2026/logo.png', '11111111-1111-1111-1111-111111111111', '{"size": 100000}')$$,
-  'QR and logo uploads are not capped');
+  '42501', null, 'QR and logo uploads count toward the cap too: refused while the shop is over it');
 select throws_ok($$insert into storage.objects (bucket_id, name, owner_id, metadata)
   values ('bills', '22222222-2222-2222-2222-222222222222/2026/x.png', '11111111-1111-1111-1111-111111111111', '{"size": 1}')$$,
   '42501', null, 'a shop cannot upload into another shop''s folder');

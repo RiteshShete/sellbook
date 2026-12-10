@@ -17,7 +17,11 @@ export function ShopLogo({ path }: { path: string | null }) {
     mutationFn: async (file: File) => {
       const next = await uploadCatalogImage(client, ownerId, 'logo', file, 'logo')
       await update.mutateAsync({ logo_path: next })
-      if (path) await removeCatalogImages(client, [path], false).catch(() => undefined) // the old file is only clutter
+      // The new logo is saved; a failed clean-up only leaves the old file behind, so tell the owner instead of failing.
+      if (path)
+        await removeCatalogImages(client, [path], false).catch(() =>
+          toast.info('Logo saved. The old picture could not be removed.'),
+        )
     },
     onSuccess: () => toast.success('Logo saved'),
   })
