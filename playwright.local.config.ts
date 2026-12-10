@@ -22,11 +22,14 @@ export default defineConfig({
   testDir: 'e2e-local',
   timeout: 90_000,
   workers: 1,
+  // One retry on CI only: a pass on retry is reported as "flaky", so it stays visible. Locally a failure is a failure.
+  retries: process.env.CI ? 1 : 0,
   reporter: [['list']],
   use: {
     baseURL: `http://127.0.0.1:${port}`,
     viewport: { width: 360, height: 800 },
     hasTouch: true,
+    trace: 'on-first-retry',
     isMobile: true,
     channel: process.env.PW_CHANNEL ?? 'chrome',
   },

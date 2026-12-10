@@ -36,3 +36,11 @@ jobs:
           npx playwright install --with-deps chromium
           export E2E_SUPABASE_URL=http://127.0.0.1:54321 E2E_ANON_KEY="$ANON_KEY" E2E_MAIL_API=http://127.0.0.1:54324 PW_CHANNEL=chromium
           npx playwright test -c playwright.local.config.ts
+      - name: Keep the browser test results of a failed run
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: test-results/
+          retention-days: 7
+          if-no-files-found: ignore
