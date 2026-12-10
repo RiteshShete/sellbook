@@ -34,7 +34,10 @@ export function StoreCatalogPage() {
   if (shop.isError || catalog.isError) {
     return (
       <div className="p-4">
-        <ErrorState error={shop.error ?? catalog.error} onRetry={() => void Promise.all([shop.refetch(), catalog.refetch()])} />
+        <ErrorState
+          error={shop.error ?? catalog.error}
+          onRetry={() => void Promise.all([shop.refetch(), catalog.refetch()])}
+        />
       </div>
     )
   }
@@ -49,11 +52,23 @@ export function StoreCatalogPage() {
         <EmptyState title={t('catalog.empty.title')} description={t('catalog.empty.body')} />
       ) : (
         <>
-          <CatalogFilters catalog={catalog.data} query={query} category={category} onQuery={(q) => { setQuery(q); setPages(1) }} onCategory={(c) => { setCategory(c); setPages(1) }} />
+          <CatalogFilters
+            catalog={catalog.data}
+            query={query}
+            category={category}
+            onQuery={(q) => {
+              setQuery(q)
+              setPages(1)
+            }}
+            onCategory={(c) => {
+              setCategory(c)
+              setPages(1)
+            }}
+          />
           {matches.length === 0 ? (
             <p className="px-4 text-muted">{t('catalog.noMatch')}</p>
           ) : (
-            <ul className="grid grid-cols-2 gap-3 px-4">
+            <ul className="stagger-in grid grid-cols-2 gap-3 px-4">
               {shown.map((p) => (
                 <StoreProductCard key={p.id} slug={slug} product={p} />
               ))}
@@ -61,7 +76,9 @@ export function StoreCatalogPage() {
           )}
           {more && (
             <div className="px-4">
-              <Button variant="secondary" block onClick={() => setPages(pages + 1)}>{t('catalog.more')}</Button>
+              <Button variant="secondary" block onClick={() => setPages(pages + 1)}>
+                {t('catalog.more')}
+              </Button>
             </div>
           )}
         </>

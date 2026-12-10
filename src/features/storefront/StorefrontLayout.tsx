@@ -32,7 +32,10 @@ export function StoreShell({ title, children }: { title: string; children: React
     <main className="mx-auto flex min-h-[calc(100dvh-3.5rem)] max-w-sm flex-col justify-center gap-5 px-6 py-8">
       <h1 className="font-display text-3xl">{title}</h1>
       {children}
-      <Link to={storefrontPath(slug)} className="inline-flex min-h-11 items-center font-medium underline underline-offset-4">
+      <Link
+        to={storefrontPath(slug)}
+        className="inline-flex min-h-11 items-center font-medium underline underline-offset-4"
+      >
         {t('shop.back')}
       </Link>
     </main>
@@ -50,11 +53,26 @@ function StoreHeader({ slug }: { slug: string }) {
           {shop.data?.name || slug}
         </Link>
         <nav className="flex items-center" aria-label="Shop">
-          <Link to={storefrontPath(slug, 'cart')} className="relative grid h-11 w-11 place-items-center" aria-label={`${t('cart.view')}${count > 0 ? `, ${t('cart.items', { n: count })}` : ''}`}>
+          <Link
+            to={storefrontPath(slug, 'cart')}
+            className="relative grid h-11 w-11 place-items-center"
+            aria-label={`${t('cart.view')}${count > 0 ? `, ${t('cart.items', { n: count })}` : ''}`}
+          >
             <ShoppingBag className="h-6 w-6" aria-hidden />
-            {count > 0 && <span className="absolute right-0 top-1 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-xs text-primary-fg">{count}</span>}
+            {count > 0 && (
+              <span
+                key={count}
+                className="bump absolute right-0 top-1 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-xs text-primary-fg"
+              >
+                {count}
+              </span>
+            )}
           </Link>
-          <Link to={storefrontPath(slug, 'account')} className="grid h-11 w-11 place-items-center" aria-label={t('account.title')}>
+          <Link
+            to={storefrontPath(slug, 'account')}
+            className="grid h-11 w-11 place-items-center"
+            aria-label={t('account.title')}
+          >
             <User className="h-6 w-6" aria-hidden />
           </Link>
         </nav>
