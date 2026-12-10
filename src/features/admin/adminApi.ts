@@ -69,6 +69,28 @@ export async function fetchAdminProgress(client: SupabaseClient): Promise<AdminP
   return z.array(AdminProgressSchema).parse(data)
 }
 
+/** One row of admin_deletion_requests(): someone who asked for their account to be deleted. */
+export const DeletionRequestSchema = z.object({
+  user_id: z.guid(),
+  requested_at: z.string(),
+  kind: z.enum(['customer', 'owner']),
+  contact: z.string().nullable(),
+  shop_name: z.string().nullable(),
+})
+export type DeletionRequest = z.infer<typeof DeletionRequestSchema>
+
+export async function fetchDeletionRequests(client: SupabaseClient): Promise<DeletionRequest[]> {
+  const { data, error } = await client.rpc('admin_deletion_requests')
+  throwIfError(error)
+  return z.array(DeletionRequestSchema).parse(data)
+}
+
+/** Customer accounts only: the account and saved addresses go, the shop's orders stay without the person. */
+export async function processDeletion(client: SupabaseClient, userId: string): Promise<void> {
+  const { error } = await client.rpc('admin_process_deletion', { p_user: userId })
+  throwIfError(error)
+}
+
 export async function fetchAdminShops(client: SupabaseClient, query: string): Promise<AdminShop[]> {
   const { data, error } = await client.rpc('admin_list_shops', { p_query: query.trim() || null })
   throwIfError(error)

@@ -32,6 +32,7 @@ export function StoreSignupPage() {
   const [phone, setPhone] = useState('')
   const [password, setPassword] = useState('')
   const [accept, setAccept] = useState(false)
+  const [acceptData, setAcceptData] = useState(false)
   const [captcha, setCaptcha] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -40,7 +41,12 @@ export function StoreSignupPage() {
   const submit = useMutation({
     mutationFn: async (v: { name: string; phone: string; password: string | null }) => {
       if (v.password !== null) {
-        const { signedIn } = await signUpWithId(client, { kind: 'phone', phone: `+${v.phone}` }, v.password, captcha ?? undefined)
+        const { signedIn } = await signUpWithId(
+          client,
+          { kind: 'phone', phone: `+${v.phone}` },
+          v.password,
+          captcha ?? undefined,
+        )
         if (!signedIn) throw new Error('Your account was created. Please sign in.')
       }
       await registerCustomer(client, { name: v.name, phone: v.phone })
@@ -74,6 +80,7 @@ export function StoreSignupPage() {
       if (!checked.ok) found.password = checked.errors.password ?? ''
       else pw = checked.value.password
       if (!accept) found.accept = t('signup.consentError')
+      if (!acceptData) found.acceptData = t('signup.consentError')
       if (captchaRequired && !captcha) found.captcha = 'Please complete the check first.'
     }
     setErrors(found)
@@ -132,20 +139,40 @@ export function StoreSignupPage() {
                   }}
                 />
                 <span className="text-sm">
-                  {t('signup.consent')}{' '}
+                  {t('signup.consentTerms')}{' '}
                   <Link to="/terms" target="_blank" rel="noreferrer" className={link}>
                     {t('terms.link')}
-                  </Link>
-                  {' · '}
-                  <Link to="/privacy" target="_blank" rel="noreferrer" className={link}>
-                    {t('privacy.link')}
                   </Link>
                 </span>
               </label>
               {errors.accept && <p className="mt-1 text-sm text-danger">{errors.accept}</p>}
             </div>
+            <div>
+              <label className="flex min-h-11 items-start gap-3">
+                <input
+                  type="checkbox"
+                  className="mt-1 h-5 w-5 shrink-0"
+                  checked={acceptData}
+                  onChange={(e) => {
+                    setAcceptData(e.target.checked)
+                    clear()
+                  }}
+                />
+                <span className="text-sm">
+                  {t('signup.consentData')}{' '}
+                  <Link to="/privacy" target="_blank" rel="noreferrer" className={link}>
+                    {t('privacy.link')}
+                  </Link>
+                </span>
+              </label>
+              {errors.acceptData && <p className="mt-1 text-sm text-danger">{errors.acceptData}</p>}
+            </div>
             <Captcha key={attempt} onToken={setCaptcha} />
-            {errors.captcha && <p role="alert" className="text-sm text-danger">{errors.captcha}</p>}
+            {errors.captcha && (
+              <p role="alert" className="text-sm text-danger">
+                {errors.captcha}
+              </p>
+            )}
           </>
         )}
         {errors.form && (
@@ -158,7 +185,11 @@ export function StoreSignupPage() {
         </Button>
         {!finishing && <GoogleButton returnTo={`${slug}/signup`} />}
         {!finishing && (
-          <Link to={storefrontPath(slug, 'login')} state={{ from }} className={`inline-flex min-h-11 items-center ${link}`}>
+          <Link
+            to={storefrontPath(slug, 'login')}
+            state={{ from }}
+            className={`inline-flex min-h-11 items-center ${link}`}
+          >
             {t('signup.haveAccount')}
           </Link>
         )}

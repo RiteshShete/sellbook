@@ -80,7 +80,7 @@ export async function newShopOwner(page: Page, stamp: string) {
   await page.goto('/signup')
   await page.getByLabel('Email or mobile number').fill(phone)
   await page.getByLabel('Password (at least 8 characters)').fill(password)
-  await page.getByRole('checkbox').check()
+  for (const box of await page.getByRole('checkbox').all()) await box.check() // terms and privacy are two boxes
   await page.getByRole('button', { name: 'Create account' }).click()
   await expect(page).toHaveURL(/\/create-shop$/)
   const ownerId = sql(`select id from auth.users where phone = '91${phone}'`)

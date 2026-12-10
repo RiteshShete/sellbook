@@ -7,6 +7,7 @@ import { isValidVpa } from '../../lib/upi'
 import { usePlan } from '../plan/hooks/usePlan'
 import { REQUEST_STATUSES, type ConfigKey, type RequestStatus } from './adminApi'
 import { RequestRow } from './components/RequestRow'
+import { DeletionRequests } from './components/DeletionRequests'
 import { ShopsSection } from './components/ShopsSection'
 import { StatsCard } from './components/StatsCard'
 import { useAdminRequests, useIsAdmin, useSetConfig } from './useAdmin'
@@ -43,6 +44,8 @@ export function AdminPage() {
         <Requests status={status} marked={params.get('req')} />
         <h2 className="mt-4 font-display text-xl">Shops and plans</h2>
         <ShopsSection />
+        <h2 className="mt-4 font-display text-xl">Deletion requests</h2>
+        <DeletionRequests />
         <h2 className="mt-4 font-display text-xl">Where shops pay</h2>
         <PayTo />
       </div>
@@ -105,8 +108,7 @@ function ConfigField({ field, saved }: { field: (typeof FIELDS)[number]; saved: 
   const save = useSetConfig()
   const [value, setValue] = useState(saved)
   const trimmed = value.trim()
-  const error =
-    field.key === 'upi_id' && trimmed !== '' && !isValidVpa(trimmed) ? 'Looks like name@bank' : undefined
+  const error = field.key === 'upi_id' && trimmed !== '' && !isValidVpa(trimmed) ? 'Looks like name@bank' : undefined
   return (
     <div className="flex items-end gap-2">
       <div className="min-w-0 flex-1">

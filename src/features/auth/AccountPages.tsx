@@ -17,9 +17,7 @@ const link = 'font-medium underline underline-offset-4'
 function useFieldErrors() {
   const [errors, setErrors] = useState<Record<string, string>>({})
   const clear = (field: string) =>
-    setErrors((prev) =>
-      field in prev ? Object.fromEntries(Object.entries(prev).filter(([k]) => k !== field)) : prev,
-    )
+    setErrors((prev) => (field in prev ? Object.fromEntries(Object.entries(prev).filter(([k]) => k !== field)) : prev))
   return { errors, setErrors, clear }
 }
 
@@ -61,12 +59,12 @@ export function SignupPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [accept, setAccept] = useState(false)
+  const [acceptData, setAcceptData] = useState(false)
   const [captcha, setCaptcha] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
   const { errors, setErrors, clear } = useFieldErrors()
   const signup = useMutation({
-    mutationFn: (v: { id: LoginId; password: string }) =>
-      signUpWithId(client, v.id, v.password, captcha ?? undefined),
+    mutationFn: (v: { id: LoginId; password: string }) => signUpWithId(client, v.id, v.password, captcha ?? undefined),
     // A check token works once: get a fresh one after every try.
     onSettled: () => {
       setCaptcha(null)
@@ -80,12 +78,15 @@ export function SignupPage() {
     return (
       <AuthShell title="Check your email">
         <p>
-          We sent a link to <span className="font-medium break-all">{signup.variables.id.kind === 'email' ? signup.variables.id.email : ''}</span>. Open it to
-          start your free trial.
+          We sent a link to{' '}
+          <span className="font-medium break-all">
+            {signup.variables.id.kind === 'email' ? signup.variables.id.email : ''}
+          </span>
+          . Open it to start your free trial.
         </p>
         <p className="text-sm text-muted">
-          It can take a minute; look in Spam too. If you already have an account with this email, no new
-          email is sent: sign in instead.
+          It can take a minute; look in Spam too. If you already have an account with this email, no new email is sent:
+          sign in instead.
         </p>
       </AuthShell>
     )
@@ -98,9 +99,11 @@ export function SignupPage() {
     const found: Record<string, string> = pw.ok ? {} : pw.errors
     if (!id) found.email = email.trim() ? 'Enter a valid email or mobile number' : 'Enter your email or mobile number'
     if (!accept) found.accept = 'Please accept the terms to continue'
+    if (!acceptData) found.acceptData = 'Please agree to the Privacy policy to continue'
     if (captchaRequired && !captcha) found.captcha = 'Please complete the check first.'
     setErrors(found)
-    if (id && pw.ok && accept && (!captchaRequired || captcha)) signup.mutate({ id, password: pw.value.password })
+    if (id && pw.ok && accept && acceptData && (!captchaRequired || captcha))
+      signup.mutate({ id, password: pw.value.password })
   }
 
   return (
@@ -151,26 +154,47 @@ export function SignupPage() {
               className="mt-1 h-5 w-5 shrink-0"
               checked={accept}
               onChange={(e) => {
-            setAccept(e.target.checked)
-            clear('accept')
-          }}
+                setAccept(e.target.checked)
+                clear('accept')
+              }}
             />
             <span className="text-sm">
               I agree to the{' '}
               <Link to="/terms" target="_blank" rel="noreferrer" className={link}>
                 Terms
-              </Link>{' '}
-              and the{' '}
-              <Link to="/privacy" target="_blank" rel="noreferrer" className={link}>
-                Privacy policy
               </Link>
               .
             </span>
           </label>
           {errors.accept && <p className="mt-1 text-sm text-danger">{errors.accept}</p>}
         </div>
+        <div>
+          <label className="flex min-h-11 items-start gap-3">
+            <input
+              type="checkbox"
+              className="mt-1 h-5 w-5 shrink-0"
+              checked={acceptData}
+              onChange={(e) => {
+                setAcceptData(e.target.checked)
+                clear('acceptData')
+              }}
+            />
+            <span className="text-sm">
+              I agree that my data is used as the{' '}
+              <Link to="/privacy" target="_blank" rel="noreferrer" className={link}>
+                Privacy policy
+              </Link>{' '}
+              explains.
+            </span>
+          </label>
+          {errors.acceptData && <p className="mt-1 text-sm text-danger">{errors.acceptData}</p>}
+        </div>
         <Captcha key={attempt} onToken={setCaptcha} />
-        {errors.captcha && <p role="alert" className="text-sm text-danger">{errors.captcha}</p>}
+        {errors.captcha && (
+          <p role="alert" className="text-sm text-danger">
+            {errors.captcha}
+          </p>
+        )}
         <Button type="submit" variant="lime" block disabled={signup.isPending}>
           {signup.isPending ? 'Creating…' : 'Create account'}
         </Button>

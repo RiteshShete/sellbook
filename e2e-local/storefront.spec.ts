@@ -81,7 +81,7 @@ test('a new visitor browses, orders, and the owner sees it', async ({ page, brow
   await page.getByLabel('Your name', { exact: true }).fill(customer.name)
   await page.getByLabel('Mobile number', { exact: true }).fill(customer.phone)
   await page.getByLabel('Password (at least 8 characters)').fill(customer.password)
-  await page.getByRole('checkbox').check()
+  for (const box of await page.getByRole('checkbox').all()) await box.check() // terms and privacy are two boxes
   await page.getByRole('button', { name: 'Create account' }).click()
   await expect(page).toHaveURL(new RegExp(`/${slug}/checkout$`))
 
