@@ -34,6 +34,10 @@ test('the delivery charge follows the pincode', async ({ page: owner, browser, b
   // ---- a customer fills the cart and reaches checkout
   const ctx = await browser.newContext({ baseURL, viewport: { width: 360, height: 800 }, isMobile: true, hasTouch: true })
   const page = await ctx.newPage()
+  // This step failed now and then on CI with the page staying on /signup; keep the reason if it happens again.
+  page.on('response', (r) => {
+    if (r.status() >= 400) console.log('CUSTOMER HTTP', r.status(), r.request().method(), r.url().replace(/\?.*/, ''))
+  })
   await page.goto(`/${slug}/products`)
   await page.getByRole('link', { name: /Ladoo/ }).click()
   await page.getByRole('button', { name: 'Add to cart' }).click()
@@ -45,7 +49,10 @@ test('the delivery charge follows the pincode', async ({ page: owner, browser, b
   await page.getByLabel('Password (at least 8 characters)').fill(customer.password)
   await page.getByRole('checkbox').check()
   await page.getByRole('button', { name: 'Create account' }).click()
-  await expect(page).toHaveURL(new RegExp(`/${slug}/checkout$`))
+  await expect(page, `still on ${page.url()}; messages: ${await page.getByRole('alert').allInnerTexts()}`).toHaveURL(
+    new RegExp(`/${slug}/checkout$`),
+    { timeout: 15_000 }, // sign-up hashes the password and writes the profile: slower than the 5 s default on a busy runner
+  )
   await page.getByLabel('House, street').fill('12 Market Road')
   await page.getByLabel('City').fill('Pune')
 
