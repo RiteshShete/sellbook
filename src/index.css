@@ -275,6 +275,37 @@ textarea {
   }
 }
 
+/*
+ * Dialogs and bottom sheets used to pop in. Now: the backdrop fades, a sheet rises from the bottom edge, a dialog
+ * fades and grows slightly. Enter only (closing stays instant, so nothing waits on an animation). "Reduce motion" is
+ * handled by the global rule above.
+ */
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+.modal-backdrop {
+  animation: backdrop-in 0.2s ease-out both;
+}
+.modal-sheet {
+  animation: sheet-in 0.28s cubic-bezier(0.22, 0.8, 0.3, 1) both;
+}
+.modal-dialog {
+  animation: dialog-in 0.2s cubic-bezier(0.22, 0.8, 0.3, 1) both;
+}
+
 /* Display headings: Inter 500 with tight tracking, standing in for the spec's display face. */
 .font-display {
   font-weight: 500;
