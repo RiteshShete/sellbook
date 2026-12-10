@@ -44,7 +44,7 @@ function csp(): Plugin {
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
         `img-src 'self' data: blob: ${host}`.trim(),
         "font-src 'self' data: https://fonts.gstatic.com",
-        `connect-src 'self' ${host} ${ws} https://challenges.cloudflare.com`.trim(),
+        `connect-src 'self' ${host} ${ws} https://challenges.cloudflare.com https://nominatim.openstreetmap.org`.trim(),
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'self'",
