@@ -59,6 +59,12 @@ export async function uploadAsset(
   const path = `${settings.owner_id}/${todayIST().slice(0, 4)}/${kind}-${uuid()}.${ext}`
 
   const up = await client.storage.from(BUCKET).upload(path, file, { contentType: file.type })
+  // At the storage cap the new file is refused even when it is smaller than the one it would replace.
+  if (up.error && settings[ASSET_COLUMN[kind]]) {
+    throw new Error(
+      'Could not upload. If your storage is full, remove the current picture first, then add the new one.',
+    )
+  }
   throwIfError(up.error)
 
   const column = ASSET_COLUMN[kind]
