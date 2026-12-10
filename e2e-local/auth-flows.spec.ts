@@ -17,7 +17,7 @@ test.describe.serial('S2 sign-in screens on the local stack', () => {
     await page.goto('/signup')
     await page.getByLabel('Email or mobile number').fill(owner.phone)
     await page.getByLabel('Password (at least 8 characters)').fill(owner.password)
-    await page.getByRole('checkbox').check()
+    for (const box of await page.getByRole('checkbox').all()) await box.check() // terms and privacy are two boxes
     await page.getByRole('button', { name: 'Create account' }).click()
     await expect(page).toHaveURL(/\/create-shop$/)
 
@@ -41,7 +41,7 @@ test.describe.serial('S2 sign-in screens on the local stack', () => {
     await page.goto('/signup')
     await page.getByLabel('Email or mobile number').fill(`9${rand(9)}`)
     await page.getByLabel('Password (at least 8 characters)').fill('Second-pass-1')
-    await page.getByRole('checkbox').check()
+    for (const box of await page.getByRole('checkbox').all()) await box.check() // terms and privacy are two boxes
     await page.getByRole('button', { name: 'Create account' }).click()
     await expect(page).toHaveURL(/\/create-shop$/)
 
@@ -97,7 +97,7 @@ test.describe.serial('S2 sign-in screens on the local stack', () => {
     await page.getByLabel('Your name', { exact: true }).fill(customer.name)
     await page.getByLabel('Mobile number', { exact: true }).fill(customer.phone)
     await page.getByLabel('Password (at least 8 characters)').fill(customer.password)
-    await page.getByRole('checkbox').check()
+    for (const box of await page.getByRole('checkbox').all()) await box.check() // terms and privacy are two boxes
     await page.getByRole('button', { name: 'Create account' }).click()
     await expect(page).toHaveURL(new RegExp(`/${shop.slug}/products$`))
 
@@ -118,7 +118,7 @@ test.describe.serial('S2 sign-in screens on the local stack', () => {
     await page.getByLabel('Your name', { exact: true }).fill('Someone Else')
     await page.getByLabel('Mobile number', { exact: true }).fill(customer.phone)
     await page.getByLabel('Password (at least 8 characters)').fill('Another-pass-1')
-    await page.getByRole('checkbox').check()
+    for (const box of await page.getByRole('checkbox').all()) await box.check() // terms and privacy are two boxes
     await page.getByRole('button', { name: 'Create account' }).click()
     await expect(page.getByText(/already has an account/).first()).toBeVisible()
 

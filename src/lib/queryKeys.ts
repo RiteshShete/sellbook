@@ -30,6 +30,7 @@ export const queryKeys = {
     stats: ['admin', 'stats'] as const,
     requests: (status: string) => ['admin', 'requests', status] as const,
     shops: (query: string) => ['admin', 'shops', query] as const,
+    deletions: ['admin', 'deletions'] as const,
     progress: ['admin', 'progress'] as const,
   },
   asset: (path: string) => ['asset', path] as const,

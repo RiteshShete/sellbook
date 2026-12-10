@@ -7,6 +7,8 @@ import {
   fetchAdminProgress,
   fetchAdminRequests,
   fetchAdminShops,
+  fetchDeletionRequests,
+  processDeletion,
   fetchAdminStats,
   fetchIsAdmin,
   setConfig,
@@ -57,6 +59,24 @@ export function useSetConfig() {
 export function useAdminProgress() {
   const { client } = useAuth()
   return useQuery({ queryKey: queryKeys.admin.progress, queryFn: () => fetchAdminProgress(client) })
+}
+
+export function useDeletionRequests() {
+  const { client } = useAuth()
+  return useQuery({
+    queryKey: queryKeys.admin.deletions,
+    queryFn: () => fetchDeletionRequests(client),
+  })
+}
+
+export function useProcessDeletion() {
+  const { client } = useAuth()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (userId: string) => processDeletion(client, userId),
+    onSuccess: () => toast.success('Account erased.'),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.admin.deletions }),
+  })
 }
 
 export function useAdminShops(query: string) {

@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { AdminShopSchema, AdminStatsSchema, FREE_DB_BYTES, FREE_STORAGE_BYTES, fillLevel, stuckAt } from './adminApi'
+import {
+  AdminShopSchema,
+  DeletionRequestSchema,
+  AdminStatsSchema,
+  FREE_DB_BYTES,
+  FREE_STORAGE_BYTES,
+  fillLevel,
+  stuckAt,
+} from './adminApi'
 
 describe('AdminShopSchema', () => {
   const row = {
@@ -71,5 +79,22 @@ describe('stuckAt', () => {
   })
   it('is null once the shop is ready for customers', () => {
     expect(stuckAt(ready)).toBeNull()
+  })
+})
+
+describe('DeletionRequestSchema', () => {
+  const row = {
+    user_id: '11111111-1111-4111-8111-111111111111',
+    requested_at: '2026-12-11T00:00:00+00:00',
+    kind: 'customer',
+    contact: 'asha@example.com',
+    shop_name: null,
+  }
+  it('parses a customer or an owner request, with or without a contact', () => {
+    expect(DeletionRequestSchema.parse(row).kind).toBe('customer')
+    expect(DeletionRequestSchema.parse({ ...row, kind: 'owner', contact: null, shop_name: 'Meera' }).kind).toBe('owner')
+  })
+  it('rejects an unknown kind', () => {
+    expect(() => DeletionRequestSchema.parse({ ...row, kind: 'admin' })).toThrow()
   })
 })

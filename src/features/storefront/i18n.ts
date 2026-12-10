@@ -20,8 +20,9 @@ const en = {
   'signup.phone': 'Mobile number',
   'signup.phoneError': 'Enter a valid 10-digit mobile number',
   'signup.password': 'Password (at least 8 characters)',
-  'signup.consent':
-    'We share your name, number and address with this shop to fulfil your order. I agree to the Terms and the Privacy policy.',
+  'signup.consentTerms': 'I agree to the',
+  'signup.consentData':
+    'We share your name, number and address with this shop to fulfil your order. I agree to this, as the',
   'signup.consentError': 'Please agree to continue',
   'signup.submit': 'Create account',
   'signup.submitting': 'Creating…',
@@ -38,7 +39,7 @@ const en = {
   'account.delete': 'Delete my account and data',
   'account.deleteTitle': 'Delete your account?',
   'account.deleteBody':
-    'We will remove your account and saved addresses. The shop keeps its order records (your name and number on past orders) for its books.',
+    'We will remove your account and saved addresses. The shop keeps its order records for its books, but without your name, phone number and address.',
   'account.deleteConfirm': 'Send the request',
   'account.deleteDone': 'Request received. We will remove your account.',
   'account.cancel': 'Cancel',
