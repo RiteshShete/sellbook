@@ -173,6 +173,7 @@ export const PRIVACY: TermsSection[] = [
       'Our cloud database and sign-in provider (Supabase) stores the data. Our email provider sends sign-in, reset and payment emails.',
       'If a shop connects a payment gateway, that provider (for example PhonePe) handles the customer’s payment under its own terms and privacy policy.',
       'If you use voice ordering, your phone’s speech service (Google or Apple) hears what you say.',
+      'If a customer taps “Use my current location” at checkout, their position and phone’s IP address go to OpenStreetMap’s public server to suggest an address. We do not store the position.',
       'If a shop picks its own fonts for its pages, a font may be loaded from Google Fonts, so a visitor’s browser contacts Google to show it.',
       'We look inside a shop’s data only when needed to fix a problem or when the law requires it.',
     ],
