@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
+import { useFlipList } from '../../../lib/useFlipList'
 import { sortByDue } from '../dueGroups'
 import { useLeavingRows } from '../hooks/useLeavingRows'
 import type { OrderListRow } from '../schemas'
@@ -24,6 +25,9 @@ export function OrderCardList({
 }) {
   const leaving = useLeavingRows(orders)
   const leavingIds = new Set(leaving.map((o) => o.id))
+  const rows = sortByDue([...orders, ...leaving])
+  const list = useRef<HTMLUListElement>(null)
+  useFlipList(list, rows.map((o) => o.id).join())
   const tone = flat
     ? '[&>li]:border-b [&>li]:border-border [&>li]:bg-surface'
     : tinted
@@ -33,9 +37,10 @@ export function OrderCardList({
   return (
     // Each <li> is its own card; the list's negative bottom margin cancels the last card's gap.
     <ul
+      ref={list}
       className={`stagger-in -mb-3 flex flex-col lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-3 [&>li]:mb-3 [&>li]:overflow-hidden ${tone}`}
     >
-      {sortByDue([...orders, ...leaving]).map((o) =>
+      {rows.map((o) =>
         leavingIds.has(o.id) ? (
           <li key={o.id} aria-hidden inert className="row-out">
             <ul className="min-h-0 overflow-hidden">{renderItem(o)}</ul>

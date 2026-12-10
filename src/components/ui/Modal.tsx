@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
+import { useSheetDrag } from './useSheetDrag'
 
 export interface ModalProps {
   open: boolean
@@ -18,8 +19,19 @@ export interface ModalProps {
  * Accessible overlay. Closes on Escape and backdrop tap; locks page scroll behind it (iOS drags
  * the page otherwise) and moves focus into the dialog, returning it on close.
  */
-export function Modal({ open, onClose, title, heading, children, placement = 'center', grabber = false }: ModalProps) {
+export function Modal({
+  open,
+  onClose,
+  title,
+  heading,
+  children,
+  placement = 'center',
+  grabber = false,
+}: ModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null)
+  const backdropRef = useRef<HTMLDivElement>(null)
+  const handleRef = useRef<HTMLDivElement>(null)
+  useSheetDrag(open && placement === 'bottom', dialogRef, handleRef, backdropRef, onClose)
 
   useEffect(() => {
     if (!open) return
@@ -64,6 +76,7 @@ export function Modal({ open, onClose, title, heading, children, placement = 'ce
   const bottom = placement === 'bottom'
   return (
     <div
+      ref={backdropRef}
       className={`modal-backdrop fixed inset-0 z-50 flex bg-black/40 ${grabber ? 'backdrop-blur-[3px]' : ''} ${bottom ? 'items-end' : 'items-center justify-center p-4'}`}
       onClick={onClose}
     >
@@ -77,11 +90,14 @@ export function Modal({ open, onClose, title, heading, children, placement = 'ce
         className={`${bottom ? 'modal-sheet' : 'modal-dialog'} w-full min-w-0 bg-surface outline-none text-text ${bottom ? `${grabber ? 'max-h-[92dvh]' : 'max-h-[85dvh]'} overflow-y-auto rounded-t-3xl pb-[env(safe-area-inset-bottom)]` : 'max-w-sm rounded-3xl'}`}
       >
         {grabber ? (
-          <div className="flex justify-center py-3" aria-hidden>
+          <div ref={handleRef} className="flex justify-center py-3" aria-hidden>
             <div className="h-[5px] w-[82px] rounded-full bg-muted" />
           </div>
         ) : (
-          <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
+          <div
+            ref={handleRef}
+            className="flex items-center justify-between gap-2 border-b border-border px-4 py-3"
+          >
             <h2 className="text-lg font-semibold">{heading ?? title}</h2>
             <button
               type="button"
