@@ -14,7 +14,30 @@ export interface PushPayload {
 
 const str = (v: unknown, min: number, max: number): v is string => typeof v === 'string' && v.length >= min && v.length <= max
 
-/** The database's request, or null if it is not exactly what the trigger sends. */
+/**
+ * Only a real browser push service may receive a notification, so a shop cannot aim the server at any address it likes.
+ * Same list as the database check push_subscriptions_known_host (migration 20261210100000): FCM (Chrome, Edge, Opera, Brave, Samsung),
+ * Firefox, Safari, Windows. No port, no user name, https only.
+ */
+export function isPushEndpoint(endpoint: string): boolean {
+  let u: URL
+  try {
+    u = new URL(endpoint)
+  } catch {
+    return false
+  }
+  if (u.protocol !== 'https:' || u.port !== '' || u.username !== '' || u.password !== '') return false
+  const h = u.hostname.toLowerCase()
+  return (
+    h === 'fcm.googleapis.com' ||
+    h === 'android.googleapis.com' ||
+    h === 'updates.push.services.mozilla.com' ||
+    /^[a-z0-9-]+\.push\.apple\.com$/.test(h) ||
+    /^([a-z0-9-]+\.)*notify\.windows\.com$/.test(h)
+  )
+}
+
+/** The database's request, or null if it is not exactly what the trigger sends. Devices on other hosts are dropped, not sent to. */
 export function parsePayload(raw: unknown): PushPayload | null {
   if (typeof raw !== 'object' || raw === null) return null
   const r = raw as Record<string, unknown>
@@ -24,9 +47,10 @@ export function parsePayload(raw: unknown): PushPayload | null {
   for (const s of r.subs) {
     if (typeof s !== 'object' || s === null) return null
     const { endpoint, p256dh, auth } = s as Record<string, unknown>
-    if (!str(endpoint, 9, 1000) || !endpoint.startsWith('https://') || !str(p256dh, 20, 200) || !str(auth, 8, 100)) return null
-    subs.push({ endpoint, p256dh, auth })
+    if (!str(endpoint, 9, 1000) || !str(p256dh, 20, 200) || !str(auth, 8, 100)) return null
+    if (isPushEndpoint(endpoint)) subs.push({ endpoint, p256dh, auth }) // an older row on another host is skipped
   }
+  if (subs.length === 0) return null
   return { title: r.title, body: r.body, path: r.path, tag: r.tag, subs }
 }
 
