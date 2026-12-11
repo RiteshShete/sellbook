@@ -21,7 +21,7 @@
     "contrast": "node scripts/contrast.mjs"
   },
   "dependencies": {
-    "@fontsource/hanken-grotesk": "^5.3.0",
+    "@fontsource/hanken-grotesk": "^5.3.1",
     "@fontsource/inter": "^5.3.0",
     "@phosphor-icons/react": "^2.1.10",
     "@supabase/supabase-js": "^2.120.0",
