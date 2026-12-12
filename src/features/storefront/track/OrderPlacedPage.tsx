@@ -2,6 +2,7 @@ import { Link, Navigate, useLocation, useParams } from 'react-router-dom'
 import { ErrorState, Skeleton } from '../../../components/ui'
 import { useAuth } from '../../auth/useAuth'
 import { StorePage } from '../components/StoreBar'
+import { SuccessAnimation } from '../components/SuccessAnimation'
 import { useStoreOrder } from '../hooks/useStore'
 import { storefrontPath } from '../paths'
 import { PaymentPanel } from './PaymentPanel'
@@ -52,13 +53,7 @@ export function OrderPlacedPage() {
 
   return (
     <StorePage slug={slug} cart={false} className="items-center gap-4 px-4 pb-10 pt-6 text-center">
-      <img
-        src={`${import.meta.env.BASE_URL}store/order-placed.png`}
-        alt=""
-        width={180}
-        height={180}
-        className="h-[180px] w-[180px] object-contain"
-      />
+      <SuccessAnimation />
       <p className="text-sm font-semibold tracking-wider text-muted">ORDER {o.order_no}</p>
       <h1 className="font-display text-2xl tracking-[-0.5px]">Order placed successfully</h1>
       <p className="max-w-xs text-sm leading-6 text-muted" role="status">
