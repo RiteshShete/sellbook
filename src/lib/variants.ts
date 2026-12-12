@@ -41,6 +41,11 @@ export function fallbackVariantName(sizeText: string, unit: string, index: numbe
   return size ? `${size} ${unit}` : `Variant ${index + 1}`
 }
 
+/** Clothing sizes: picked under the unit "Size" and stored as the variant's name (no database column needed). */
+export const CLOTHING_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'] as const
+export const isClothingSize = (name: string): boolean =>
+  (CLOTHING_SIZES as readonly string[]).includes(name)
+
 /** Quick picks for the variant name field; the owner can type anything. */
 export const VARIANT_NAME_SUGGESTIONS = ['Retail', 'Wholesale', 'Small', 'Medium', 'Large']
 

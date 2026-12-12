@@ -1,12 +1,19 @@
 import { ArrowDown, ArrowUp, Copy, Trash2 } from 'lucide-react'
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import { Input, Select, Switch } from '../../../components/ui'
 import { INPUT_UNITS } from '../../../lib/measure'
-import { VARIANT_NAME_SUGGESTIONS } from '../../../lib/variants'
+import { CLOTHING_SIZES, isClothingSize, VARIANT_NAME_SUGGESTIONS } from '../../../lib/variants'
 import type { VariantDraft, VariantErrors } from '../schemas'
 
 /** Amounts are stored in g / ml / pcs; kg and L are typed here and converted on save. */
-const UNIT_OPTIONS = INPUT_UNITS.map((u) => ({ value: u, label: u }))
+const UNIT_OPTIONS = [
+  ...INPUT_UNITS.map((u) => ({ value: u, label: u as string })),
+  { value: 'size', label: 'Size' },
+]
+const CLOTHING_OPTIONS = [
+  { value: '', label: 'Choose' },
+  ...CLOTHING_SIZES.map((c) => ({ value: c, label: c })),
+]
 
 const iconBtn =
   'inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-muted active:bg-surface-2 disabled:opacity-40'
@@ -34,37 +41,62 @@ export function VariantFields({
 }: VariantFieldsProps) {
   const listId = useId()
   const what = variant.name || 'variant'
+  // Unit "Size" = clothing size: the choice is the variant's name, there is no number to type.
+  const [clothing, setClothing] = useState(
+    () => isClothingSize(variant.name) && variant.sizeText.trim() === '',
+  )
   return (
     <fieldset className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-3">
-      <Input
-        label="Name (optional)"
-        placeholder="e.g. Retail, Wholesale"
-        list={listId}
-        value={variant.name}
-        onChange={(e) => onChange({ name: e.target.value })}
-        error={errors?.name}
-      />
-      <datalist id={listId}>
-        {VARIANT_NAME_SUGGESTIONS.map((n) => (
-          <option key={n} value={n} />
-        ))}
-      </datalist>
+      {!clothing && (
+        <>
+          <Input
+            label="Name (optional)"
+            placeholder="e.g. Retail, Wholesale"
+            list={listId}
+            value={variant.name}
+            onChange={(e) => onChange({ name: e.target.value })}
+            error={errors?.name}
+          />
+          <datalist id={listId}>
+            {VARIANT_NAME_SUGGESTIONS.map((n) => (
+              <option key={n} value={n} />
+            ))}
+          </datalist>
+        </>
+      )}
       <div className="grid grid-cols-[1fr_6rem] gap-2">
-        <Input
-          label="Size"
-          inputMode="decimal"
-          placeholder="e.g. 500, 1.25"
-          value={variant.sizeText}
-          onChange={(e) => onChange({ sizeText: e.target.value })}
-          error={errors?.size}
-        />
+        {clothing ? (
+          <Select
+            label="Size"
+            value={isClothingSize(variant.name) ? variant.name : ''}
+            options={CLOTHING_OPTIONS}
+            onChange={(e) => onChange({ name: e.target.value, sizeText: '' })}
+            error={errors?.name}
+          />
+        ) : (
+          <Input
+            label="Size"
+            inputMode="decimal"
+            placeholder="e.g. 500, 1.25"
+            value={variant.sizeText}
+            onChange={(e) => onChange({ sizeText: e.target.value })}
+            error={errors?.size}
+          />
+        )}
         <Select
           label="Unit"
-          value={variant.sizeUnit}
+          value={clothing ? 'size' : variant.sizeUnit}
           options={UNIT_OPTIONS}
           onChange={(e) => {
+            if (e.target.value === 'size') {
+              setClothing(true)
+              onChange({ sizeText: '', name: isClothingSize(variant.name) ? variant.name : '' })
+              return
+            }
             const unit = INPUT_UNITS.find((u) => u === e.target.value)
-            if (unit) onChange({ sizeUnit: unit })
+            if (!unit) return
+            setClothing(false)
+            onChange({ sizeUnit: unit, ...(isClothingSize(variant.name) ? { name: '' } : {}) })
           }}
         />
       </div>
