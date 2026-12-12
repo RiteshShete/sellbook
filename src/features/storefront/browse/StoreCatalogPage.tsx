@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { Button, EmptyState, ErrorState, Skeleton } from '../../../components/ui'
 import { ShopNotFound } from '../components/ShopNotFound'
@@ -11,6 +11,9 @@ import { CategoryChips } from './CategoryChips'
 import { OffersRow } from './OffersRow'
 import { ShopInfo } from './ShopInfo'
 import { StoreProductCard } from './StoreProductCard'
+
+// Its own chunk: the first screen does not download the banners code (STOREFRONT_PLAN 9.5 budget).
+const BannerCarousel = lazy(() => import('./BannerCarousel'))
 
 /** /<shop>/products: the public catalogue (Figma 869:161). Loading, not found, error and empty states are all handled. */
 export function StoreCatalogPage() {
@@ -60,6 +63,11 @@ export function StoreCatalogPage() {
           setPages(1)
         }}
       />
+      {query === '' && (
+        <Suspense fallback={null}>
+          <BannerCarousel slug={slug} />
+        </Suspense>
+      )}
       <ShopInfo shop={shop.data} />
       {catalog.data.products.length === 0 ? (
         <EmptyState title={t('catalog.empty.title')} description={t('catalog.empty.body')} />

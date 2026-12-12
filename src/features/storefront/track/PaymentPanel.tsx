@@ -8,6 +8,7 @@ import { queryKeys } from '../../../lib/queryKeys'
 import { buildUpiUri, orderUpiNote } from '../../../lib/upi'
 import { usePaymentActions, useStoreShop } from '../hooks/useStore'
 import { t } from '../i18n'
+import { tp } from '../i18nPages'
 import type { CustomerOrder } from '../types'
 import { ClaimSheet } from './ClaimSheet'
 import { advanceOpen, codBalance, paymentView, payNowAmount } from './paymentView'
@@ -47,29 +48,29 @@ export function PaymentPanel({ order, slug }: { order: CustomerOrder; slug: stri
   if (view === 'none') return null
   if (view === 'paid') {
     return (
-      <section className={box} aria-label={t('pay.title')}>
-        <h2 className="font-medium text-success-ink">{t('pay.confirmed')}</h2>
-        <p>{t('pay.confirmedBody', { amount })}</p>
+      <section className={box} aria-label={tp('pay.title')}>
+        <h2 className="font-medium text-success-ink">{tp('pay.confirmed')}</h2>
+        <p>{tp('pay.confirmedBody', { amount })}</p>
       </section>
     )
   }
   if (view === 'cod') {
     return (
-      <section className={box} aria-label={t('pay.title')}>
-        <h2 className="font-medium">{t('pay.cod')}</h2>
-        <p>{t('pay.codBody', { amount: formatINR(codBalance(order)) })}</p>
+      <section className={box} aria-label={tp('pay.title')}>
+        <h2 className="font-medium">{tp('pay.cod')}</h2>
+        <p>{tp('pay.codBody', { amount: formatINR(codBalance(order)) })}</p>
         {order.payment.advance_paid && <p className="text-sm text-muted">Your advance of {formatINR(order.payment.advance_due ?? 0)} is confirmed.</p>}
       </section>
     )
   }
   if (view === 'online') {
     return (
-      <section className={box} aria-label={t('pay.title')}>
-        <h2 className="font-medium">{t('pay.online')}</h2>
-        <p>{t('pay.onlineBody', { amount })}</p>
+      <section className={box} aria-label={tp('pay.title')}>
+        <h2 className="font-medium">{tp('pay.online')}</h2>
+        <p>{tp('pay.onlineBody', { amount })}</p>
         {pay.isError && (
           <p role="alert" className="text-sm text-danger-ink">
-            {t('pay.onlineFailed')}
+            {tp('pay.onlineFailed')}
           </p>
         )}
         <Button
@@ -77,18 +78,18 @@ export function PaymentPanel({ order, slug }: { order: CustomerOrder; slug: stri
           disabled={pay.isPending}
           onClick={() => pay.mutate(window.location.href, { onSuccess: (url) => window.location.assign(url) })}
         >
-          {pay.isPending ? t('pay.onlineWait') : t('pay.onlineNow', { amount })}
+          {pay.isPending ? tp('pay.onlineWait') : tp('pay.onlineNow', { amount })}
         </Button>
         {shop.data?.pay_cod && (
           <Button variant="secondary" block onClick={() => setSwitching(true)}>
-            {t('pay.codInstead')}
+            {tp('pay.codInstead')}
           </Button>
         )}
         <ConfirmDialog
           open={switching}
-          title={t('pay.codInsteadTitle')}
-          message={t('pay.codInsteadBody')}
-          confirmLabel={t('pay.codInstead')}
+          title={tp('pay.codInsteadTitle')}
+          message={tp('pay.codInsteadBody')}
+          confirmLabel={tp('pay.codInstead')}
           busy={cod.isPending}
           onCancel={() => setSwitching(false)}
           onConfirm={() => cod.mutate(undefined, { onSuccess: () => setSwitching(false) })}
@@ -98,51 +99,51 @@ export function PaymentPanel({ order, slug }: { order: CustomerOrder; slug: stri
   }
   if (view === 'waiting') {
     return (
-      <section className={box} aria-label={t('pay.title')} role="status">
-        <h2 className="font-medium">{t('pay.waiting')}</h2>
-        <p className="text-sm text-muted">{t('pay.waitingBody')}</p>
+      <section className={box} aria-label={tp('pay.title')} role="status">
+        <h2 className="font-medium">{tp('pay.waiting')}</h2>
+        <p className="text-sm text-muted">{tp('pay.waitingBody')}</p>
       </section>
     )
   }
 
   const canClaim = view !== 'limit'
   return (
-    <section className={box} aria-label={t('pay.title')}>
+    <section className={box} aria-label={tp('pay.title')}>
       {view === 'rejected' && (
         <p role="alert" className="rounded-xl bg-danger-soft p-3 text-sm text-danger-ink">
-          <span className="font-medium">{t('pay.rejected')}.</span> {t('pay.rejectedBody', { reason: order.payment_reject_reason ?? '' })}
+          <span className="font-medium">{tp('pay.rejected')}.</span> {tp('pay.rejectedBody', { reason: order.payment_reject_reason ?? '' })}
         </p>
       )}
-      <h2 className="font-medium">{t('pay.amount')}</h2>
+      <h2 className="font-medium">{tp('pay.amount')}</h2>
       <p className="text-3xl font-semibold tabular-nums">{amount}</p>
       {advance && <p className="text-sm text-muted">Advance for Pay on delivery. You pay the other {formatINR(order.total - payNowAmount(order))} when you receive your order.</p>}
-      {order.payment.payee_name && <p className="text-sm text-muted">{t('pay.to', { payee: order.payment.payee_name })}</p>}
+      {order.payment.payee_name && <p className="text-sm text-muted">{tp('pay.to', { payee: order.payment.payee_name })}</p>}
       {link && (
         <a href={link} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-4 font-medium text-primary-fg">
-          <Smartphone className="h-5 w-5" aria-hidden /> {t('pay.upiApp')}
+          <Smartphone className="h-5 w-5" aria-hidden /> {tp('pay.upiApp')}
         </a>
       )}
       <Button variant="secondary" onClick={() => copy(order.payment.upi_id ?? '')}>
-        <Copy className="h-5 w-5" /> {t('pay.copyUpi')}: {order.payment.upi_id}
+        <Copy className="h-5 w-5" /> {tp('pay.copyUpi')}: {order.payment.upi_id}
       </Button>
       <Button variant="secondary" onClick={() => copy(paiseToDecimalString(payNowAmount(order)))}>
-        <Copy className="h-5 w-5" /> {t('pay.copyAmount')}
+        <Copy className="h-5 w-5" /> {tp('pay.copyAmount')}
       </Button>
       {qr.data && (
         <figure className="flex flex-col items-center gap-1">
-          <img src={qr.data} alt={t('pay.qrAlt', { amount })} width={200} height={200} className="rounded-xl border border-border bg-white" />
-          <figcaption className="text-sm text-muted">{t('pay.qrHint')}</figcaption>
+          <img src={qr.data} alt={tp('pay.qrAlt', { amount })} width={200} height={200} className="rounded-xl border border-border bg-white" />
+          <figcaption className="text-sm text-muted">{tp('pay.qrHint')}</figcaption>
         </figure>
       )}
-      <p className="text-sm text-muted">{t('pay.manual', { amount })}</p>
-      <p className="text-sm text-muted">{t('pay.honest')}</p>
+      <p className="text-sm text-muted">{tp('pay.manual', { amount })}</p>
+      <p className="text-sm text-muted">{tp('pay.honest')}</p>
       {canClaim ? (
-        <Button block onClick={() => setTelling(true)}>{view === 'rejected' ? t('pay.tryAgain') : t('pay.paid')}</Button>
+        <Button block onClick={() => setTelling(true)}>{view === 'rejected' ? tp('pay.tryAgain') : tp('pay.paid')}</Button>
       ) : (
-        <p role="alert" className="text-sm text-danger-ink">{t('pay.limit')}</p>
+        <p role="alert" className="text-sm text-danger-ink">{tp('pay.limit')}</p>
       )}
       {view !== 'pay' && !advance && order.payment.method === 'upi' && shop.data?.pay_cod && (
-        <Button variant="secondary" block onClick={() => setSwitching(true)}>{t('pay.codInstead')}</Button>
+        <Button variant="secondary" block onClick={() => setSwitching(true)}>{tp('pay.codInstead')}</Button>
       )}
       <ClaimSheet
         open={telling}
@@ -152,9 +153,9 @@ export function PaymentPanel({ order, slug }: { order: CustomerOrder; slug: stri
       />
       <ConfirmDialog
         open={switching}
-        title={t('pay.codInsteadTitle')}
-        message={t('pay.codInsteadBody')}
-        confirmLabel={t('pay.codInstead')}
+        title={tp('pay.codInsteadTitle')}
+        message={tp('pay.codInsteadBody')}
+        confirmLabel={tp('pay.codInstead')}
         busy={cod.isPending}
         onCancel={() => setSwitching(false)}
         onConfirm={() => cod.mutate(undefined, { onSuccess: () => setSwitching(false) })}

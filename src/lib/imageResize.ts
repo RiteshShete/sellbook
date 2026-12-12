@@ -12,6 +12,8 @@ export interface ResizeSpec {
 export const FULL_SIZE: ResizeSpec = { edge: 1000, cap: 300_000 }
 export const THUMB_SIZE: ResizeSpec = { edge: 400, cap: 80_000 }
 export const LOGO_SIZE: ResizeSpec = { edge: 400, cap: 150_000 }
+/** Shop banners are wide; shown about 2.5 times wider than tall, so a 1200 px edge is plenty. */
+export const BANNER_SIZE: ResizeSpec = { edge: 1200, cap: 200_000 }
 /** A phone photo can be big; refuse only the absurd before decoding it. */
 export const MAX_SOURCE_BYTES = 25 * 1024 * 1024
 

@@ -4,6 +4,7 @@ import { useAuthUser } from '../auth/RecoveryEmail'
 import { useProducts } from '../catalog/hooks/useCatalog'
 import { usePlan } from '../plan/hooks/usePlan'
 import { useSettings } from '../settings/hooks/useSettings'
+import { BannerManager } from './components/BannerManager'
 import { PublishPanel } from './components/PublishPanel'
 import { SetupChecklist } from './components/SetupChecklist'
 import { ShareCard } from './components/ShareCard'
@@ -58,6 +59,7 @@ export function OnlineShopBody() {
       {/* Two different keys: siblings that share a key can be drawn twice after a refresh. */}
       <ShopProfileForm key={`profile-${shop.dataUpdatedAt}`} shop={shop.data} />
       <ThemeForm key={`look-${shop.dataUpdatedAt}`} shop={shop.data} />
+      <BannerManager />
       <Link to="/catalog?view=prices" className="min-h-11 font-medium underline underline-offset-4">
         Prices, offers and delivery
       </Link>

@@ -9,7 +9,7 @@ import { parseLoginId, type LoginId } from '../../auth/loginId'
 import { useMyContext } from '../../auth/myContext'
 import { useAuth } from '../../auth/useAuth'
 import { StoreShell } from '../StorefrontLayout'
-import { t } from '../i18n'
+import { tp } from '../i18nPages'
 import { safeShopReturn, storefrontPath } from '../paths'
 
 const link = 'inline-flex min-h-11 items-center font-medium underline underline-offset-4'
@@ -48,18 +48,18 @@ export function StoreLoginPage() {
     e.preventDefault()
     const parsed = parseLoginId(id)
     const found: Record<string, string> = {}
-    if (!parsed) found.id = t('login.idError')
-    if (!password) found.password = t('login.passwordError')
+    if (!parsed) found.id = tp('login.idError')
+    if (!password) found.password = tp('login.passwordError')
     if (captchaRequired && !captcha) found.captcha = 'Please complete the check first.'
     setErrors(found)
     if (parsed && password && (!captchaRequired || captcha)) login.mutate({ id: parsed, password })
   }
 
   return (
-    <StoreShell title={t('login.title')}>
+    <StoreShell title={tp('login.title')}>
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <Input
-          label={t('login.id')}
+          label={tp('login.id')}
           type="text"
           inputMode="email"
           autoComplete="username"
@@ -73,7 +73,7 @@ export function StoreLoginPage() {
           error={errors.id}
         />
         <Input
-          label={t('login.password')}
+          label={tp('login.password')}
           type="password"
           autoComplete="current-password"
           value={password}
@@ -90,15 +90,15 @@ export function StoreLoginPage() {
           </p>
         )}
         <Button type="submit" block disabled={login.isPending}>
-          {login.isPending ? t('login.submitting') : t('login.submit')}
+          {login.isPending ? tp('login.submitting') : tp('login.submit')}
         </Button>
         <GoogleButton returnTo={`${slug}/login`} />
         <div className="flex justify-between gap-4 text-sm">
           <Link to={storefrontPath(slug, 'signup')} state={{ from }} className={link}>
-            {t('login.noAccount')}
+            {tp('login.noAccount')}
           </Link>
           <Link to={storefrontPath(slug, 'forgot')} className={link}>
-            {t('login.forgot')}
+            {tp('login.forgot')}
           </Link>
         </div>
       </form>
