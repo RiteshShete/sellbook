@@ -1,5 +1,5 @@
 import { Ico } from '../components/Ico'
-import { t } from '../i18n'
+import { tp } from '../i18nPages'
 
 /** Delivery or Pickup (Figma 869:654): two big choices side by side, the chosen one tinted with a dark edge. */
 export function DeliveryToggle({
@@ -13,7 +13,7 @@ export function DeliveryToggle({
 }) {
   return (
     <fieldset className="flex flex-col gap-2.5">
-      <legend className="mb-2.5 font-medium leading-[22px]">{t('checkout.how')}</legend>
+      <legend className="mb-2.5 font-medium leading-[22px]">{tp('checkout.how')}</legend>
       <div className="flex gap-2">
         {options.map((f) => (
           <label
@@ -28,7 +28,7 @@ export function DeliveryToggle({
               onChange={() => onChange(f)}
             />
             <Ico name={f === 'delivery' ? 'truck' : 'storefront'} />
-            {t(f === 'delivery' ? 'checkout.delivery' : 'checkout.pickup')}
+            {tp(f === 'delivery' ? 'checkout.delivery' : 'checkout.pickup')}
           </label>
         ))}
       </div>

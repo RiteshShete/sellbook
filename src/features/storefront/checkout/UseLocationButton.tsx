@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { reverseGeocode, type AddressSuggestion } from '../../../lib/reverseGeocode'
 import { Ico } from '../components/Ico'
-import { t } from '../i18n'
+import { tp } from '../i18nPages'
 
 const COOLDOWN_MS = 3000
 
@@ -46,16 +46,16 @@ export function UseLocationButton({ onFill }: { onFill: (s: AddressSuggestion) =
         className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-teal px-4 text-sm font-medium disabled:opacity-60"
       >
         <Ico name="crosshair" size={22} />
-        {state === 'busy' ? t('checkout.locating') : t('checkout.useLocation')}
+        {state === 'busy' ? tp('checkout.locating') : tp('checkout.useLocation')}
       </button>
       {state === 'filled' && (
         <p role="status" className="text-sm text-muted">
-          {t('checkout.locationFilled')}
+          {tp('checkout.locationFilled')}
         </p>
       )}
       {state === 'failed' && (
         <p role="status" className="text-sm text-muted">
-          {t('checkout.locationFailed')}
+          {tp('checkout.locationFailed')}
         </p>
       )}
     </div>

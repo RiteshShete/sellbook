@@ -9,6 +9,7 @@ import { StorePage } from '../components/StoreBar'
 import { VegMark } from '../components/VegMark'
 import { useStoreCatalog, useStoreShop } from '../hooks/useStore'
 import { t } from '../i18n'
+import { tp } from '../i18nPages'
 import { storefrontPath } from '../paths'
 import { BuyBar } from './BuyBar'
 import { ProductDetails } from './ProductDetails'
@@ -22,7 +23,7 @@ async function sharePage(name: string) {
     if (navigator.share) await navigator.share({ title: name, url })
     else {
       await navigator.clipboard.writeText(url)
-      toast.success(t('order.copied'))
+      toast.success(tp('order.copied'))
     }
   } catch (e) {
     if (!(e instanceof DOMException && e.name === 'AbortError'))
@@ -61,7 +62,7 @@ export function StoreProductPage() {
   if (!product) {
     return (
       <StorePage {...bar} className="px-6 py-8">
-        <p className="mb-3">{t('product.notFound')}</p>
+        <p className="mb-3">{tp('product.notFound')}</p>
         <Link to={storefrontPath(slug)} className="font-medium underline underline-offset-4">
           {t('shop.back')}
         </Link>

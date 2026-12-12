@@ -1,4 +1,4 @@
-import { t } from '../i18n'
+import { tp } from '../i18nPages'
 
 export interface Summary {
   name: string
@@ -17,7 +17,7 @@ export function OrderDetails({ summary }: { summary: Summary }) {
         <p className="text-muted">
           {'Delivery Mode:'}{' '}
           <span className="font-medium">
-            {t(summary.mode === 'delivery' ? 'checkout.delivery' : 'checkout.pickup')}
+            {tp(summary.mode === 'delivery' ? 'checkout.delivery' : 'checkout.pickup')}
           </span>
         </p>
         {summary.address && <p className="text-muted">{summary.address}</p>}

@@ -55,7 +55,7 @@ export function StoreCatalogPage() {
   const matches = filterProducts(catalog.data, query, category)
   const { items: shown, more } = firstPages(matches, pages)
   return (
-    <StorePage slug={slug} className="gap-6 pb-12 pt-4">
+    <StorePage slug={slug} h1 className="gap-6 pb-12 pt-4">
       <CatalogSearch
         query={query}
         onQuery={(q) => {

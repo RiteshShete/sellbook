@@ -1,6 +1,6 @@
 import { formatINR } from '../../../lib/money'
 import { variantLabel } from '../../../lib/variants'
-import { t } from '../i18n'
+import { tp } from '../i18nPages'
 import type { StoreVariant } from '../types'
 
 /** Choose one variant (Figma 869:383, the size row): round-ended chips, the chosen one filled. A radio group underneath. */
@@ -16,7 +16,7 @@ export function VariantPicker({
   return (
     <fieldset className="flex flex-col gap-1.5">
       <legend className="mb-1.5 text-base font-medium leading-5 text-muted">
-        {t('product.chooseOption')}
+        {tp('product.chooseOption')}
       </legend>
       <div className="flex flex-wrap gap-3">
         {variants.map((v) => {

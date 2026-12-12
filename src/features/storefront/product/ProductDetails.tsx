@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { formatINR } from '../../../lib/money'
 import { Ico } from '../components/Ico'
 import { t } from '../i18n'
+import { tp } from '../i18nPages'
 import type { StoreProduct, StoreShop } from '../types'
 
 const NUTRITION_LABELS: Record<string, string> = {
@@ -41,12 +42,12 @@ export function ProductDetails({ product, shop }: { product: StoreProduct; shop:
   ].filter((x): x is string => Boolean(x))
   const rows: { title: string; body: ReactNode }[] = [
     ...(product.ingredients
-      ? [{ title: t('product.ingredients'), body: <p>{product.ingredients}</p> }]
+      ? [{ title: tp('product.ingredients'), body: <p>{product.ingredients}</p> }]
       : []),
     ...(nutrition.length > 0
       ? [
           {
-            title: t('product.nutrition'),
+            title: tp('product.nutrition'),
             body: (
               <table className="w-full text-sm">
                 <tbody>
@@ -65,10 +66,10 @@ export function ProductDetails({ product, shop }: { product: StoreProduct; shop:
         ]
       : []),
     ...(product.allergens.length > 0
-      ? [{ title: t('product.allergens'), body: <p>{product.allergens.join(', ')}</p> }]
+      ? [{ title: tp('product.allergens'), body: <p>{product.allergens.join(', ')}</p> }]
       : []),
     ...(product.shelf_life
-      ? [{ title: t('product.shelfLife'), body: <p>{product.shelf_life}</p> }]
+      ? [{ title: tp('product.shelfLife'), body: <p>{product.shelf_life}</p> }]
       : []),
     ...(terms.length > 0 ? [{ title: 'Delivery', body: <p>{terms.join(' · ')}</p> }] : []),
   ]

@@ -1,10 +1,10 @@
 import { formatINR } from '../../../lib/money'
 import { Ico } from '../components/Ico'
-import { t } from '../i18n'
+import { tp } from '../i18nPages'
 
 type Method = 'upi' | 'cod' | 'online'
 
-const TITLE: Record<Method, Parameters<typeof t>[0]> = {
+const TITLE: Record<Method, Parameters<typeof tp>[0]> = {
   upi: 'checkout.payUpi',
   online: 'checkout.payOnline',
   cod: 'checkout.payCod',
@@ -51,7 +51,7 @@ export function PaymentMethods({
               <Ico name={m === 'cod' ? 'handbag' : 'qr'} />
               <span className="flex min-w-0 flex-col gap-0.5">
                 <span className="flex flex-wrap items-center gap-x-3 gap-y-1 font-semibold">
-                  {t(TITLE[m])}
+                  {tp(TITLE[m])}
                   {m === 'upi' && (
                     <span className="rounded-md bg-success px-1 py-1 text-xs font-medium leading-[13px] text-on-success">
                       Recommended

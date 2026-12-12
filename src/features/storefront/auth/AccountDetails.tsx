@@ -4,7 +4,7 @@ import { BottomSheet, Button, Input, toast } from '../../../components/ui'
 import { normalizePhone, toNationalPhone } from '../../../lib/phone'
 import { useAuth } from '../../auth/useAuth'
 import { updateMyProfile, type CustomerProfile } from '../customerApi'
-import { t } from '../i18n'
+import { tp } from '../i18nPages'
 
 /** Name and mobile, with an Edit sheet. The server refuses a number the account signs in with. */
 export function AccountDetails({ profile }: { profile: CustomerProfile }) {
@@ -19,7 +19,7 @@ export function AccountDetails({ profile }: { profile: CustomerProfile }) {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['customerProfile'] })
       setOpen(false)
-      toast.success(t('account.saved'))
+      toast.success(tp('account.saved'))
     },
   })
   const nameOk = name.trim().length > 0 && name.trim().length <= 100
@@ -27,15 +27,15 @@ export function AccountDetails({ profile }: { profile: CustomerProfile }) {
   return (
     <>
       <dl className="rounded-2xl border border-border bg-surface p-4">
-        <dt className="text-sm text-muted">{t('account.name')}</dt>
+        <dt className="text-sm text-muted">{tp('account.name')}</dt>
         <dd className="mb-2 font-medium">{profile.name}</dd>
-        <dt className="text-sm text-muted">{t('account.phone')}</dt>
+        <dt className="text-sm text-muted">{tp('account.phone')}</dt>
         <dd className="font-medium">+{profile.phone}</dd>
         <Button variant="secondary" className="mt-3" onClick={() => setOpen(true)}>
-          {t('account.edit')}
+          {tp('account.edit')}
         </Button>
       </dl>
-      <BottomSheet open={open} onClose={() => setOpen(false)} title={t('account.editTitle')}>
+      <BottomSheet open={open} onClose={() => setOpen(false)} title={tp('account.editTitle')}>
         <form
           className="flex flex-col gap-3"
           onSubmit={(e) => {
@@ -43,10 +43,10 @@ export function AccountDetails({ profile }: { profile: CustomerProfile }) {
             if (nameOk && national) save.mutate()
           }}
         >
-          <Input label={t('account.name')} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} error={nameOk ? undefined : 'Enter your name'} />
-          <Input label={t('account.phone')} type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} error={national ? undefined : 'Enter a valid 10-digit mobile number'} />
+          <Input label={tp('account.name')} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} error={nameOk ? undefined : 'Enter your name'} />
+          <Input label={tp('account.phone')} type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} error={national ? undefined : 'Enter a valid 10-digit mobile number'} />
           <Button type="submit" block disabled={!nameOk || !national || save.isPending}>
-            {t('account.save')}
+            {tp('account.save')}
           </Button>
         </form>
       </BottomSheet>

@@ -2,6 +2,7 @@ import { formatINR } from '../../../lib/money'
 import { toast } from '../../../components/ui'
 import { useCart } from '../cart/useCart'
 import { t } from '../i18n'
+import { tp } from '../i18nPages'
 import type { StoreProduct, StoreVariant } from '../types'
 
 /**
@@ -48,7 +49,7 @@ export function BuyBar({
             <button
               type="button"
               className={step}
-              aria-label={t('product.less')}
+              aria-label={tp('product.less')}
               onClick={() => set(variant.id, qty - 1, variant.effective_price)}
             >
               -
@@ -59,7 +60,7 @@ export function BuyBar({
             <button
               type="button"
               className={step}
-              aria-label={t('product.more')}
+              aria-label={tp('product.more')}
               onClick={() => set(variant.id, qty + 1, variant.effective_price)}
             >
               +
@@ -76,7 +77,7 @@ export function BuyBar({
             }}
             className="inline-flex min-h-11 w-40 items-center justify-center rounded-xl bg-primary px-5 text-sm font-semibold text-primary-fg disabled:bg-primary-disabled disabled:text-disabled-fg"
           >
-            {variant ? t('product.add') : t('product.chooseOption')}
+            {variant ? tp('product.add') : tp('product.chooseOption')}
           </button>
         )}
       </div>

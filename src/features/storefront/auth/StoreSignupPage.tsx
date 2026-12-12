@@ -12,7 +12,7 @@ import { NewPasswordSchema, validateForm } from '../../auth/schemas'
 import { useAuth } from '../../auth/useAuth'
 import { StoreShell } from '../StorefrontLayout'
 import { registerCustomer } from '../customerApi'
-import { t } from '../i18n'
+
 import { tp } from '../i18nPages'
 import { safeShopReturn, storefrontPath } from '../paths'
 
@@ -142,7 +142,7 @@ export function StoreSignupPage() {
                 <span className="text-sm">
                   {tp('signup.consentTerms')}{' '}
                   <Link to="/terms" target="_blank" rel="noreferrer" className={link}>
-                    {t('terms.link')}
+                    {tp('terms.link')}
                   </Link>
                 </span>
               </label>
@@ -162,7 +162,7 @@ export function StoreSignupPage() {
                 <span className="text-sm">
                   {tp('signup.consentData')}{' '}
                   <Link to="/privacy" target="_blank" rel="noreferrer" className={link}>
-                    {t('privacy.link')}
+                    {tp('privacy.link')}
                   </Link>
                 </span>
               </label>

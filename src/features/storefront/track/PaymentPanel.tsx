@@ -7,14 +7,14 @@ import { upiQrDataUrl } from '../../../lib/qrImage'
 import { queryKeys } from '../../../lib/queryKeys'
 import { buildUpiUri, orderUpiNote } from '../../../lib/upi'
 import { usePaymentActions, useStoreShop } from '../hooks/useStore'
-import { t } from '../i18n'
+
 import { tp } from '../i18nPages'
 import type { CustomerOrder } from '../types'
 import { ClaimSheet } from './ClaimSheet'
 import { advanceOpen, codBalance, paymentView, payNowAmount } from './paymentView'
 
 function copy(text: string) {
-  navigator.clipboard.writeText(text).then(() => toast.success(t('order.copied')), () => toast.error(t('order.copyFailed')))
+  navigator.clipboard.writeText(text).then(() => toast.success(tp('order.copied')), () => toast.error(tp('order.copyFailed')))
 }
 
 const box = 'flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4'

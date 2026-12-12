@@ -1,6 +1,6 @@
 import { Input, Textarea } from '../../../components/ui'
 import { TickBox } from '../components/TickBox'
-import { t } from '../i18n'
+import { tp } from '../i18nPages'
 import { AddressForm } from './AddressForm'
 import { AddressPicker } from './AddressPicker'
 import type { SavedAddress } from './addressText'
@@ -41,7 +41,7 @@ export function DetailsStep(p: Props) {
         <DeliveryToggle options={p.fulfilments} value={p.fulfilment} onChange={p.onFulfilment} />
       )}
       {p.fulfilment === 'pickup' && p.pickupAddress && (
-        <p className="text-sm text-muted">{t('checkout.pickupAt', { address: p.pickupAddress })}</p>
+        <p className="text-sm text-muted">{tp('checkout.pickupAt', { address: p.pickupAddress })}</p>
       )}
       {p.fulfilment === 'delivery' && p.saved.length > 0 && (
         <AddressPicker saved={p.saved} value={p.addressId} onChange={p.onAddressChoice} />
@@ -57,7 +57,7 @@ export function DetailsStep(p: Props) {
       ) : (
         <Section title={'Note'}>
           <Textarea
-            label={t('checkout.notes')}
+            label={tp('checkout.notes')}
             value={p.notes}
             maxLength={300}
             onChange={(e) => p.onNotes(e.target.value)}
@@ -72,7 +72,7 @@ export function DetailsStep(p: Props) {
       )}
       <Section title={'When'}>
         <Input
-          label={t('checkout.date')}
+          label={tp('checkout.date')}
           type="date"
           min={p.range.min}
           max={p.range.max}
@@ -80,11 +80,11 @@ export function DetailsStep(p: Props) {
           onChange={(e) => p.onDate(e.target.value)}
           error={p.errors.date}
         />
-        <p className="-mt-1 text-sm text-muted">{t('checkout.earliest', { date: p.earliest })}</p>
+        <p className="-mt-1 text-sm text-muted">{tp('checkout.earliest', { date: p.earliest })}</p>
       </Section>
       {newAddress && (
         <TickBox checked={p.remember} onChange={p.onRemember}>
-          {t('checkout.saveAddress')}
+          {tp('checkout.saveAddress')}
         </TickBox>
       )}
       <button
