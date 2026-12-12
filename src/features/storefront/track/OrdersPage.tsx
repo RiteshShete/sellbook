@@ -74,7 +74,7 @@ export function OrdersPage() {
                 </div>
                 <Thumbs order={o} />
                 <div className="flex gap-3">
-                  {o.status === 'delivered' && o.can_write_review !== undefined && (
+                  {o.status === 'delivered' && (
                     <button type="button" className={button} onClick={() => setRating(o)}>
                       {o.rating ? tp('orders.rated', { n: o.rating }) : tp('orders.rate')}
                     </button>
