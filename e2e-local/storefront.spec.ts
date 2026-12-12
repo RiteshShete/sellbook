@@ -75,10 +75,13 @@ test('a new visitor browses, orders, and the owner sees it', async ({ page, brow
     .getByRole('link', { name: /Chakli/ })
     .first()
     .click()
+  // the list still shows Chakli twice (Offers row + grid) while the product page loads: wait for the page itself first
+  await expect(page.getByRole('heading', { name: 'Product Details', level: 1 })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Chakli', level: 2 })).toBeVisible()
+  await page.getByText('Ingredients', { exact: true }).click() // the details fold; only the first opens by itself
   await expect(page.getByText('Rice flour, spices')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Choose an option' })).toBeDisabled()
-  await page.getByRole('radio', { name: /Large/ }).check()
+  await page.getByRole('radio', { name: /Large/ }).check({ force: true }) // the radio is visually hidden inside its chip
   await accessible(page, 'a product page')
   await page.getByRole('button', { name: 'Add to cart' }).click()
   await page.getByRole('button', { name: 'One more' }).click()
@@ -131,7 +134,7 @@ test('a new visitor browses, orders, and the owner sees it', async ({ page, brow
   // ---- the order page
   await expect(page.getByRole('heading', { name: /Order #1/ })).toBeVisible()
   await expect(page.getByText(/2 × Chakli/)).toBeVisible()
-  await expect(page.getByText('Total').locator('xpath=following-sibling::dd[1]')).toHaveText('₹260')
+  await expect(page.getByText('Total', { exact: true }).locator('xpath=following-sibling::dd[1]')).toHaveText('₹260')
   await expect(page.getByRole('list', { name: 'Order progress' })).toBeVisible()
   await accessible(page, 'the order page')
 
