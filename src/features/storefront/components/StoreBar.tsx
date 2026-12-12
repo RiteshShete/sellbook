@@ -59,7 +59,7 @@ export function StoreBar({ slug, title, back, cart = true, h1 = false }: Props) 
             >
               {logo && (
                 <img
-                  src={imageUrl(client, logo, true)}
+                  src={imageUrl(client, logo)}
                   alt=""
                   className="h-8 w-8 shrink-0 rounded-lg object-cover"
                 />
