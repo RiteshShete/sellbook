@@ -1,7 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import type { z } from 'zod'
 import { queryKeys } from '../../../lib/queryKeys'
 import { useAuth } from '../../auth/useAuth'
-import { cancelMyOrder, claimPayment, fetchAddresses, fetchDeliveryQuote, fetchMyOrders, fetchOrder, fetchStoreCatalog, fetchStoreShop, startOnlinePayment, switchToCod } from '../api/storefrontApi'
+import { cancelMyOrder, claimPayment, fetchAddresses, fetchDeliveryQuote, fetchMyOrders, fetchOrder, fetchStoreCatalog, fetchStoreShop, rateOrder, startOnlinePayment, switchToCod } from '../api/storefrontApi'
+import type { RateOrderRequest } from '../contract'
 import { isWaitingForOnlinePayment } from '../track/paymentView'
 import { isOrderFinal } from '../track/timeline'
 
@@ -61,6 +63,16 @@ export function useCancelOrder(slug: string) {
         queryClient.invalidateQueries({ queryKey: queryKeys.store.order(id) }),
         queryClient.invalidateQueries({ queryKey: queryKeys.store.orders(slug) }),
       ]),
+  })
+}
+
+/** Rate a delivered order; the list is read again so the button shows the stars. */
+export function useRateOrder(slug: string) {
+  const { client } = useAuth()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (request: z.infer<typeof RateOrderRequest>) => rateOrder(client, request),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.store.orders(slug) }),
   })
 }
 

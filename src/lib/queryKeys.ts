@@ -23,6 +23,8 @@ export const queryKeys = {
   /** The shop's delivery areas (charge per district) and the shared district list they are picked from. */
   deliveryAreas: ['deliveryAreas'] as const,
   banners: ['banners'] as const,
+  /** A customer's star rating (and review) of one delivered order, for the shop owner. */
+  orderReview: (orderId: string) => ['orderReview', orderId] as const,
   districts: ['districts'] as const,
   /** The auth user (email verified or not), for the recovery-email prompt. */
   authUser: ['authUser'] as const,

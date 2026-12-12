@@ -1,7 +1,7 @@
 import type { z } from 'zod'
 import type {
   CustomerOrderSchema,
-  CustomerOrderSummary,
+  CustomerOrderListItem,
   StorefrontCatalogSchema,
   StorefrontProductSchema,
   StorefrontShopSchema,
@@ -14,4 +14,4 @@ export type StoreCatalog = z.infer<typeof StorefrontCatalogSchema>
 export type StoreProduct = z.infer<typeof StorefrontProductSchema>
 export type StoreVariant = z.infer<typeof StorefrontVariantSchema>
 export type CustomerOrder = z.infer<typeof CustomerOrderSchema>
-export type OrderSummary = z.infer<typeof CustomerOrderSummary>
+export type OrderSummary = z.infer<typeof CustomerOrderListItem>
