@@ -6,9 +6,9 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 
-// Budget: the owner approved about 260 kB gzipped for now (the plan said 200). Set BUNDLE_BUDGET_KB to try another figure.
+// Budget: the owner approved 272 kB gzipped (10 Dec 2026, after the gsap and shop-redesign work; it was 270, the plan said 200). Set BUNDLE_BUDGET_KB to try another figure.
 // `--skip-if-missing`: a build without the storefront has no catalogue chunk; say so and pass (used by `npm run check`).
-const BUDGET = Number(process.env.BUNDLE_BUDGET_KB ?? 270) * 1024
+const BUDGET = Number(process.env.BUNDLE_BUDGET_KB ?? 272) * 1024
 const dist = 'dist'
 const assets = join(dist, 'assets')
 if (!existsSync(join(dist, 'index.html'))) {
