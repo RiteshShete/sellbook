@@ -13,6 +13,7 @@ const FIXED: Record<string, string> = {
   SB428: "This invite code isn't valid.",
   SB429: 'Too many orders today. Try again tomorrow.',
   SB433: "This shop doesn't deliver to that pincode.",
+  SB435: 'This shop takes star ratings only.',
   P0002: "We couldn't find that.",
   '42501': "You can't do that with this account.",
 }

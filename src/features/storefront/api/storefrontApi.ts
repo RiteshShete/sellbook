@@ -9,6 +9,7 @@ import {
   DeliveryQuoteSchema,
   PlaceOrderRequest,
   PlaceOrderResponse,
+  RateOrderRequest,
   StorefrontCatalogSchema,
   StorefrontShopResponse,
   UpsertAddressRequest,
@@ -72,6 +73,12 @@ export async function fetchOrder(client: SupabaseClient, id: string): Promise<Cu
 
 export async function cancelMyOrder(client: SupabaseClient, id: string): Promise<void> {
   const { error } = await client.rpc('cancel_my_order', { p_order_id: id })
+  if (error) fail(error)
+}
+
+/** Stars for a delivered order; the written review is accepted only while the shop's plan allows it. */
+export async function rateOrder(client: SupabaseClient, request: z.infer<typeof RateOrderRequest>): Promise<void> {
+  const { error } = await client.rpc('rate_order', RateOrderRequest.parse(request))
   if (error) fail(error)
 }
 

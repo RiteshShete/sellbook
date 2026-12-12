@@ -5,6 +5,7 @@ import { formatINR } from '../../../lib/money'
 import { addressText, advanceInfo, isCustomerOrder, mapsLink } from '../customerOrders'
 import type { Order } from '../schemas'
 import { CustomerOrderActions } from './CustomerOrderActions'
+import { OrderReviewLine } from './OrderReviewLine'
 
 const PAYMENT_LINE: Record<string, string> = {
   none: 'Not paid yet',
@@ -42,6 +43,7 @@ export function CustomerOrderPanel({ order }: { order: Order }) {
         )}
         {a && <a href={mapsLink(a)} target="_blank" rel="noreferrer" className={linkClass}><MapPin className="h-4 w-4" aria-hidden /> Navigate</a>}
       </div>
+      <OrderReviewLine orderId={order.id} delivered={order.status === 'delivered'} />
       <CustomerOrderActions order={order} />
     </section>
   )
