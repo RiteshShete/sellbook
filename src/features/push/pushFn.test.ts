@@ -60,6 +60,13 @@ describe('push helpers in the app', () => {
     expect(bytes[0]).toBe(4)
   })
   it('reports unsupported when the browser has no push', () => {
-    expect(pushSupport({})).toBe('unsupported')
+    expect(pushSupport({}, {})).toBe('unsupported')
+  })
+  it('needs serviceWorker on navigator and PushManager + Notification on window', () => {
+    expect(pushSupport({ PushManager: {}, Notification: {} }, { serviceWorker: {} })).toBe('supported')
+    expect(pushSupport({ PushManager: {}, Notification: {} }, {})).toBe('unsupported')
+    expect(pushSupport({ Notification: {} }, { serviceWorker: {} })).toBe('unsupported')
+    // the old mistake: serviceWorker on window does not count
+    expect(pushSupport({ serviceWorker: {}, PushManager: {}, Notification: {} }, {})).toBe('unsupported')
   })
 })
