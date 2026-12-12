@@ -1,7 +1,7 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { hexToRgb, type Rgb } from '../../../lib/lottieColors'
 import { swapLottieColors } from '../../../lib/lottieSwap'
-import { prefersReducedMotion } from '../../../lib/motion'
+import { Ico } from './Ico'
 
 /** The animation's blues and where they go: big disc to the soft green, small disc to the green, the shadow to the dark green. */
 const SWAPS: [from: Rgb, token: string, fallback: Rgb][] = [
@@ -11,11 +11,19 @@ const SWAPS: [from: Rgb, token: string, fallback: Rgb][] = [
 ]
 
 /**
- * The order-placed tick (Lottie, src/assets/animations/success.json), in the shop's green. Plays once; with "reduce motion"
- * it shows the finished picture. lottie-web loads on first use. If it cannot load, nothing is shown (it is decoration).
+ * The order-placed tick (Lottie, src/assets/animations/success.json) in the shop's green. It says the order went through,
+ * so it is announced as a picture with a label, plays once, and always plays (it is 3 seconds and does not loop or flash).
+ * If lottie-web cannot load, a still green tick takes its place, so the status is never missing.
  */
-export function SuccessAnimation({ className = 'size-44' }: { className?: string }) {
+export function SuccessAnimation({
+  label,
+  className = 'size-44',
+}: {
+  label: string
+  className?: string
+}) {
   const box = useRef<HTMLDivElement>(null)
+  const [failed, setFailed] = useState(false)
   useEffect(() => {
     let cancelled = false
     let destroy: (() => void) | undefined
@@ -31,22 +39,32 @@ export function SuccessAnimation({ className = 'size-44' }: { className?: string
           from,
           hexToRgb(css.getPropertyValue(token)) ?? fallback,
         ])
-        const still = prefersReducedMotion()
         const anim = lottie.default.loadAnimation({
           container: el,
           renderer: 'svg',
           loop: false,
-          autoplay: !still,
+          autoplay: true,
           animationData: swapLottieColors(data.default, colours),
         })
-        if (still) anim.goToAndStop(anim.totalFrames - 1, true)
         destroy = () => anim.destroy()
       })
-      .catch((e: unknown) => console.warn('Success animation unavailable', e))
+      .catch((e: unknown) => {
+        console.warn('Success animation unavailable, showing a still tick', e)
+        if (!cancelled) setFailed(true)
+      })
     return () => {
       cancelled = true
       destroy?.()
     }
   }, [])
-  return <div ref={box} aria-hidden className={className} />
+  if (failed) {
+    return (
+      <div role="img" aria-label={label} className={`${className} grid place-items-center`}>
+        <span className="grid size-28 place-items-center rounded-full bg-success text-on-success">
+          <Ico name="check" size={56} />
+        </span>
+      </div>
+    )
+  }
+  return <div ref={box} role="img" aria-label={label} className={className} />
 }

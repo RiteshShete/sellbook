@@ -53,7 +53,7 @@ export function OrderPlacedPage() {
 
   return (
     <StorePage slug={slug} cart={false} className="items-center gap-4 px-4 pb-10 pt-6 text-center">
-      <SuccessAnimation />
+      <SuccessAnimation label="Order placed" />
       <p className="text-sm font-semibold tracking-wider text-muted">ORDER {o.order_no}</p>
       <h1 className="font-display text-2xl tracking-[-0.5px]">Order placed successfully</h1>
       <p className="max-w-xs text-sm leading-6 text-muted" role="status">
