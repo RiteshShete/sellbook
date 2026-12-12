@@ -1,7 +1,6 @@
-import { LocateFixed } from 'lucide-react'
 import { useRef, useState } from 'react'
-import { Button } from '../../../components/ui'
 import { reverseGeocode, type AddressSuggestion } from '../../../lib/reverseGeocode'
+import { Ico } from '../components/Ico'
 import { t } from '../i18n'
 
 const COOLDOWN_MS = 3000
@@ -40,10 +39,15 @@ export function UseLocationButton({ onFill }: { onFill: (s: AddressSuggestion) =
 
   return (
     <div className="flex flex-col gap-1">
-      <Button type="button" variant="secondary" block disabled={state === 'busy'} onClick={tap}>
-        <LocateFixed className="h-5 w-5" />{' '}
+      <button
+        type="button"
+        disabled={state === 'busy'}
+        onClick={tap}
+        className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-teal px-4 text-sm font-medium disabled:opacity-60"
+      >
+        <Ico name="crosshair" size={22} />
         {state === 'busy' ? t('checkout.locating') : t('checkout.useLocation')}
-      </Button>
+      </button>
       {state === 'filled' && (
         <p role="status" className="text-sm text-muted">
           {t('checkout.locationFilled')}

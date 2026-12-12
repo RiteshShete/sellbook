@@ -3,26 +3,50 @@ import { variantLabel } from '../../../lib/variants'
 import { t } from '../i18n'
 import type { StoreVariant } from '../types'
 
-/** Choose one variant: a radio group of big targets, each with its price (the normal price struck through on an offer). */
-export function VariantPicker({ variants, value, onChange }: { variants: StoreVariant[]; value: string | null; onChange: (id: string) => void }) {
+/** Choose one variant (Figma 869:383, the size row): round-ended chips, the chosen one filled. A radio group underneath. */
+export function VariantPicker({
+  variants,
+  value,
+  onChange,
+}: {
+  variants: StoreVariant[]
+  value: string | null
+  onChange: (id: string) => void
+}) {
   return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className="mb-1 text-sm font-medium text-muted">{t('product.chooseOption')}</legend>
-      {variants.map((v) => {
-        const on = v.effective_price < v.price
-        return (
-          <label key={v.id} className={`flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-xl border px-4 ${value === v.id ? 'border-text bg-surface-2' : 'border-border-strong bg-surface'}`}>
-            <span className="flex items-center gap-3">
-              <input type="radio" name="variant" className="h-5 w-5" checked={value === v.id} onChange={() => onChange(v.id)} />
+    <fieldset className="flex flex-col gap-1.5">
+      <legend className="mb-1.5 text-base font-medium leading-5 text-muted">
+        {t('product.chooseOption')}
+      </legend>
+      <div className="flex flex-wrap gap-3">
+        {variants.map((v) => {
+          const on = v.effective_price < v.price
+          const chosen = value === v.id
+          return (
+            <label
+              key={v.id}
+              className={`flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full border px-4 text-base font-medium focus-within:ring-2 focus-within:ring-teal ${chosen ? 'border-teal bg-teal text-on-accent' : 'border-border-strong text-text'}`}
+            >
+              <input
+                type="radio"
+                name="variant"
+                className="sr-only"
+                checked={chosen}
+                onChange={() => onChange(v.id)}
+              />
               <span>{variantLabel(v)}</span>
-            </span>
-            <span className="text-right">
-              {on && <s className="mr-2 text-sm text-muted">{formatINR(v.price)}</s>}
-              <span className="font-medium">{formatINR(v.effective_price)}</span>
-            </span>
-          </label>
-        )
-      })}
+              <span className="flex items-center gap-1">
+                {on && (
+                  <s className={`text-sm font-normal ${chosen ? 'opacity-80' : 'text-muted'}`}>
+                    {formatINR(v.price)}
+                  </s>
+                )}
+                <span>{formatINR(v.effective_price)}</span>
+              </span>
+            </label>
+          )
+        })}
+      </div>
     </fieldset>
   )
 }
