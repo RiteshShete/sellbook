@@ -8,6 +8,7 @@ export const queryKeys = {
   store: {
     shop: (slug: string) => ['store', 'shop', slug] as const,
     catalog: (slug: string) => ['store', 'catalog', slug] as const,
+    banners: (slug: string) => ['store', 'banners', slug] as const,
     orders: (slug: string) => ['store', 'orders', slug] as const,
     order: (id: string) => ['store', 'order', id] as const,
     addresses: ['store', 'addresses'] as const,
@@ -20,6 +21,7 @@ export const queryKeys = {
   offers: ['offers'] as const,
   /** The shop's delivery areas (charge per district) and the shared district list they are picked from. */
   deliveryAreas: ['deliveryAreas'] as const,
+  banners: ['banners'] as const,
   districts: ['districts'] as const,
   /** The auth user (email verified or not), for the recovery-email prompt. */
   authUser: ['authUser'] as const,

@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { t } from './i18n'
+import { tp } from './i18nPages'
 
 describe('t', () => {
   it('returns the English text', () => {
-    expect(t('login.title')).toBe('Sign in')
+    expect(tp('login.title')).toBe('Sign in')
   })
 
   it('fills placeholders and leaves unknown ones visible', () => {
-    expect(t('signup.intro', { shop: 'A Foods' })).toMatch(/^Order from A Foods and/)
-    expect(t('signup.intro')).toMatch(/\{shop\}/)
+    expect(tp('signup.intro', { shop: 'A Foods' })).toMatch(/^Order from A Foods and/)
+    expect(tp('signup.intro')).toMatch(/\{shop\}/)
   })
 })

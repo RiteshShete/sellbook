@@ -12,7 +12,8 @@ import { NewPasswordSchema, validateForm } from '../../auth/schemas'
 import { useAuth } from '../../auth/useAuth'
 import { StoreShell } from '../StorefrontLayout'
 import { registerCustomer } from '../customerApi'
-import { t } from '../i18n'
+
+import { tp } from '../i18nPages'
 import { safeShopReturn, storefrontPath } from '../paths'
 
 const link = 'font-medium underline underline-offset-4'
@@ -72,15 +73,15 @@ export function StoreSignupPage() {
     e.preventDefault()
     const found: Record<string, string> = {}
     const digits = normalizePhone(phone)
-    if (!name.trim()) found.name = t('signup.nameError')
-    if (!digits) found.phone = t('signup.phoneError')
+    if (!name.trim()) found.name = tp('signup.nameError')
+    if (!digits) found.phone = tp('signup.phoneError')
     let pw: string | null = null
     if (!finishing) {
       const checked = validateForm(NewPasswordSchema, { password })
       if (!checked.ok) found.password = checked.errors.password ?? ''
       else pw = checked.value.password
-      if (!accept) found.accept = t('signup.consentError')
-      if (!acceptData) found.acceptData = t('signup.consentError')
+      if (!accept) found.accept = tp('signup.consentError')
+      if (!acceptData) found.acceptData = tp('signup.consentError')
       if (captchaRequired && !captcha) found.captcha = 'Please complete the check first.'
     }
     setErrors(found)
@@ -89,11 +90,11 @@ export function StoreSignupPage() {
 
   const clear = () => setErrors({})
   return (
-    <StoreShell title={finishing ? t('signup.finishTitle') : t('signup.title')}>
-      <p className="text-muted">{finishing ? t('signup.finishIntro') : t('signup.intro', { shop: slug })}</p>
+    <StoreShell title={finishing ? tp('signup.finishTitle') : tp('signup.title')}>
+      <p className="text-muted">{finishing ? tp('signup.finishIntro') : tp('signup.intro', { shop: slug })}</p>
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <Input
-          label={t('signup.name')}
+          label={tp('signup.name')}
           autoComplete="name"
           value={name}
           onChange={(e) => {
@@ -103,7 +104,7 @@ export function StoreSignupPage() {
           error={errors.name}
         />
         <Input
-          label={t('signup.phone')}
+          label={tp('signup.phone')}
           type="tel"
           inputMode="tel"
           autoComplete="tel"
@@ -117,7 +118,7 @@ export function StoreSignupPage() {
         {!finishing && (
           <>
             <Input
-              label={t('signup.password')}
+              label={tp('signup.password')}
               type="password"
               autoComplete="new-password"
               value={password}
@@ -139,9 +140,9 @@ export function StoreSignupPage() {
                   }}
                 />
                 <span className="text-sm">
-                  {t('signup.consentTerms')}{' '}
+                  {tp('signup.consentTerms')}{' '}
                   <Link to="/terms" target="_blank" rel="noreferrer" className={link}>
-                    {t('terms.link')}
+                    {tp('terms.link')}
                   </Link>
                 </span>
               </label>
@@ -159,9 +160,9 @@ export function StoreSignupPage() {
                   }}
                 />
                 <span className="text-sm">
-                  {t('signup.consentData')}{' '}
+                  {tp('signup.consentData')}{' '}
                   <Link to="/privacy" target="_blank" rel="noreferrer" className={link}>
-                    {t('privacy.link')}
+                    {tp('privacy.link')}
                   </Link>
                 </span>
               </label>
@@ -181,7 +182,7 @@ export function StoreSignupPage() {
           </p>
         )}
         <Button type="submit" block disabled={submit.isPending}>
-          {submit.isPending ? t('signup.submitting') : finishing ? t('signup.finishSubmit') : t('signup.submit')}
+          {submit.isPending ? tp('signup.submitting') : finishing ? tp('signup.finishSubmit') : tp('signup.submit')}
         </Button>
         {!finishing && <GoogleButton returnTo={`${slug}/signup`} />}
         {!finishing && (
@@ -190,7 +191,7 @@ export function StoreSignupPage() {
             state={{ from }}
             className={`inline-flex min-h-11 items-center ${link}`}
           >
-            {t('signup.haveAccount')}
+            {tp('signup.haveAccount')}
           </Link>
         )}
       </form>

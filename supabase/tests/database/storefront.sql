@@ -44,8 +44,8 @@ reset role;
 select is((select array_agg(distinct routine_schema || '.' || routine_name order by routine_schema || '.' || routine_name)
              from information_schema.routine_privileges
             where grantee = 'anon' and routine_schema in ('public', 'app_private') and privilege_type = 'EXECUTE'),
-  array['app_private.slug_available', 'app_private.storefront_catalog', 'app_private.storefront_shop',
-        'public.ping', 'public.slug_available', 'public.storefront_catalog', 'public.storefront_shop'],
+  array['app_private.slug_available', 'app_private.storefront_banners', 'app_private.storefront_catalog', 'app_private.storefront_shop',
+        'public.ping', 'public.slug_available', 'public.storefront_banners', 'public.storefront_catalog', 'public.storefront_shop'],
   'T3 the only functions anon can run');
 
 -- ---- T15 / T16: shop creation, invite, slug ----------------------------------------------------------------

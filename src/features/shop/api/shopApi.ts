@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { throwIfError } from '../../../lib/dbError'
 import { uuid } from '../../../lib/id'
 import {
+  BANNER_SIZE,
   FULL_SIZE,
   LOGO_SIZE,
   THUMB_SIZE,
@@ -141,9 +142,9 @@ export async function uploadCatalogImage(
   ownerId: string,
   folder: string,
   file: File,
-  kind: 'product' | 'logo',
+  kind: 'product' | 'logo' | 'banner',
 ): Promise<string> {
-  const spec: ResizeSpec = kind === 'logo' ? LOGO_SIZE : FULL_SIZE
+  const spec: ResizeSpec = kind === 'logo' ? LOGO_SIZE : kind === 'banner' ? BANNER_SIZE : FULL_SIZE
   const full = await resizeImage(file, spec)
   const thumb = kind === 'product' ? await resizeImage(file, THUMB_SIZE) : null
   const path = `${ownerId}/${folder}/${uuid()}.${fileExtension(full.type)}`

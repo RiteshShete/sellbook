@@ -37,7 +37,7 @@ check('rls', 'anon holds no privilege on any public table', psql(`select table_n
 check('rls', 'no policy is "true" for everyone (three read-only tables for signed-in users are allowed by design: plan prices, where shops pay, the shared district list)', psql(`select tablename || '.' || policyname from pg_policies where schemaname = 'public' and (qual = 'true' or with_check = 'true') and policyname not in ('plan_limits_select_all', 'platform_config_select_all', 'pin_districts_read')`) === '', psql(`select tablename || '.' || policyname from pg_policies where schemaname = 'public' and (qual = 'true' or with_check = 'true')`))
 
 const anonFns = lines(psql(`select distinct routine_schema || '.' || routine_name from information_schema.routine_privileges where grantee = 'anon' and routine_schema in ('public', 'app_private') and privilege_type = 'EXECUTE' order by 1`))
-const wanted = ['app_private.slug_available', 'app_private.storefront_catalog', 'app_private.storefront_shop', 'public.ping', 'public.slug_available', 'public.storefront_catalog', 'public.storefront_shop']
+const wanted = ['app_private.slug_available', 'app_private.storefront_banners', 'app_private.storefront_catalog', 'app_private.storefront_shop', 'public.ping', 'public.slug_available', 'public.storefront_banners', 'public.storefront_catalog', 'public.storefront_shop']
 check('functions', 'anon can run only the public storefront functions and ping', JSON.stringify(anonFns) === JSON.stringify(wanted), anonFns.join(', '))
 
 // Online payments: only the backend (service role) may confirm a payment or read a shop's gateway keys.

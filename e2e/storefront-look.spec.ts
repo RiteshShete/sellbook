@@ -77,6 +77,21 @@ for (const look of LOOKS) {
     await page.route('**/rest/v1/rpc/storefront_catalog', (route) =>
       route.fulfill({ json: CATALOG }),
     )
+    // two rolling banners (one opens a product) so the accessibility check covers the carousel too
+    await page.route('**/rest/v1/rpc/storefront_banners', (route) =>
+      route.fulfill({
+        json: [
+          { id: '77777777-7777-4777-8777-777777777771', image_path: 'o/banners/1.webp', product_id: PRODUCT, product_name: 'Chakli' },
+          { id: '77777777-7777-4777-8777-777777777772', image_path: 'o/banners/2.webp', product_id: null, product_name: null },
+        ],
+      }),
+    )
+    await page.route('**/storage/v1/object/public/catalog/**', (route) =>
+      route.fulfill({
+        contentType: 'image/png',
+        body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64'),
+      }),
+    )
     mkdirSync(outDir, { recursive: true })
 
     for (const [name, path, ready] of [
@@ -89,6 +104,7 @@ for (const look of LOOKS) {
       await page.waitForLoadState('networkidle')
       await page.evaluate(() => document.fonts.ready)
       await page.waitForTimeout(800)
+      if (name === 'list') await expect(page.getByRole('region', { name: 'Highlights' })).toBeVisible()
       await page.screenshot({ path: `${outDir}/look-${look.id}-${name}.png`, fullPage: true })
 
       const results = await new AxeBuilder({ page })

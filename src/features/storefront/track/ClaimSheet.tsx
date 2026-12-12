@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { BottomSheet, Button, Input } from '../../../components/ui'
-import { t } from '../i18n'
+import { tp } from '../i18nPages'
 import { cleanUtr, utrProblem } from './utr'
 
 /** "I have paid": the bank reference (UTR) is optional but, when given, must be 12 digits. */
@@ -8,7 +8,7 @@ export function ClaimSheet({ open, busy, onClose, onSend }: { open: boolean; bus
   const [utr, setUtr] = useState('')
   const [error, setError] = useState(false)
   return (
-    <BottomSheet open={open} onClose={onClose} title={t('pay.sheetTitle')}>
+    <BottomSheet open={open} onClose={onClose} title={tp('pay.sheetTitle')}>
       <form
         className="flex flex-col gap-3"
         onSubmit={(e) => {
@@ -18,7 +18,7 @@ export function ClaimSheet({ open, busy, onClose, onSend }: { open: boolean; bus
         }}
       >
         <Input
-          label={t('pay.utr')}
+          label={tp('pay.utr')}
           inputMode="numeric"
           autoComplete="off"
           value={utr}
@@ -26,11 +26,11 @@ export function ClaimSheet({ open, busy, onClose, onSend }: { open: boolean; bus
             setUtr(cleanUtr(e.target.value))
             setError(false)
           }}
-          error={error ? t('pay.utrError') : undefined}
+          error={error ? tp('pay.utrError') : undefined}
         />
-        <p className="text-sm text-muted">{t('pay.utrHelp')}</p>
+        <p className="text-sm text-muted">{tp('pay.utrHelp')}</p>
         <Button type="submit" block disabled={busy}>
-          {busy ? t('pay.sending') : t('pay.send')}
+          {busy ? tp('pay.sending') : tp('pay.send')}
         </Button>
       </form>
     </BottomSheet>

@@ -1,13 +1,13 @@
 import { useParams } from 'react-router-dom'
 import { ForgotCodeFlow } from '../../auth/ForgotCodeFlow'
 import { StoreShell } from '../StorefrontLayout'
-import { t } from '../i18n'
+import { tp } from '../i18nPages'
 import { storefrontPath } from '../paths'
 
 export function StoreForgotPage() {
   const { slug = '' } = useParams()
   return (
-    <StoreShell title={t('forgot.title')}>
+    <StoreShell title={tp('forgot.title')}>
       <ForgotCodeFlow doneTo={storefrontPath(slug, 'account')} />
     </StoreShell>
   )

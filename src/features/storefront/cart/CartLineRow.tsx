@@ -4,6 +4,7 @@ import { useAuth } from '../../auth/useAuth'
 import { imageUrl } from '../api/storefrontApi'
 import { Ico } from '../components/Ico'
 import { t } from '../i18n'
+import { tp } from '../i18nPages'
 import type { PricedLine } from './priceCart'
 
 interface Props {
@@ -15,7 +16,7 @@ interface Props {
 /** One cart line (Figma 869:526): picture, name and option, the line price, a small stepper and the bin. */
 export function CartLineRow({ line, onQty, onRemove }: Props) {
   const { client } = useAuth()
-  const name = line.product?.name ?? t('cart.gone')
+  const name = line.product?.name ?? tp('cart.gone')
   const option = line.variant ? variantLabel(line.variant) : ''
   const gone = line.status === 'unavailable'
   const cover = line.product?.image_paths[0]
@@ -47,7 +48,7 @@ export function CartLineRow({ line, onQty, onRemove }: Props) {
           </div>
           <button
             type="button"
-            aria-label={t('cart.removeItem', { name: full })}
+            aria-label={tp('cart.removeItem', { name: full })}
             onClick={onRemove}
             className="-mr-2 -mt-2 grid h-11 w-11 shrink-0 place-items-center"
           >
@@ -55,11 +56,11 @@ export function CartLineRow({ line, onQty, onRemove }: Props) {
           </button>
         </div>
         {line.status === 'priceChanged' && (
-          <p className="text-sm text-info-ink">{t('cart.priceUpdated')}</p>
+          <p className="text-sm text-info-ink">{tp('cart.priceUpdated')}</p>
         )}
         {gone && (
           <p role="alert" className="text-sm text-danger-ink">
-            {t('cart.unavailable')}
+            {tp('cart.unavailable')}
           </p>
         )}
         {!gone && (

@@ -10,6 +10,7 @@ import { SavedAddresses } from './SavedAddresses'
 import { StoreShell } from '../StorefrontLayout'
 import { fetchCustomerProfile, requestAccountDeletion } from '../customerApi'
 import { t } from '../i18n'
+import { tp } from '../i18nPages'
 import { storefrontPath } from '../paths'
 
 /** The customer's own details, recovery email, password and the "delete my account" request. */
@@ -28,7 +29,7 @@ export function StoreAccountPage() {
     mutationFn: () => requestAccountDeletion(client),
     onSuccess: () => {
       setConfirming(false)
-      toast.success(t('account.deleteDone'))
+      toast.success(tp('account.deleteDone'))
     },
   })
 
@@ -50,16 +51,16 @@ export function StoreAccountPage() {
         <RecoveryEmailCard />
         <ChangePasswordCard />
         <Button variant="secondary" block disabled={out.isPending} onClick={() => out.mutate()}>
-          {out.isPending ? t('account.signingOut') : t('account.signOut')}
+          {out.isPending ? tp('account.signingOut') : tp('account.signOut')}
         </Button>
         <button type="button" className="min-h-11 text-sm text-danger-ink underline underline-offset-4" onClick={() => setConfirming(true)}>
-          {t('account.delete')}
+          {tp('account.delete')}
         </button>
         <ConfirmDialog
           open={confirming}
-          title={t('account.deleteTitle')}
-          message={t('account.deleteBody')}
-          confirmLabel={t('account.deleteConfirm')}
+          title={tp('account.deleteTitle')}
+          message={tp('account.deleteBody')}
+          confirmLabel={tp('account.deleteConfirm')}
           destructive
           busy={del.isPending}
           onConfirm={() => del.mutate()}

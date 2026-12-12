@@ -9,6 +9,7 @@ import { StepDots } from '../components/StepDots'
 import { StorePage } from '../components/StoreBar'
 import { useStoreCatalog, useStoreShop } from '../hooks/useStore'
 import { t } from '../i18n'
+import { tp } from '../i18nPages'
 import { storefrontPath } from '../paths'
 import { CartLineRow } from './CartLineRow'
 import { CartTotals } from './CartTotals'
@@ -47,8 +48,8 @@ export function CartPage() {
     return (
       <StorePage {...bar}>
         <EmptyState
-          title={t('cart.empty')}
-          description={t('cart.emptyBody')}
+          title={tp('cart.empty')}
+          description={tp('cart.emptyBody')}
           action={
             <Link to={storefrontPath(slug)} className="font-medium underline underline-offset-4">
               {t('shop.back')}
@@ -94,20 +95,20 @@ export function CartPage() {
         ))}
       </ul>
       <CartTotals totals={totals} />
-      <p className="text-sm text-muted">{t('cart.finalNote')}</p>
+      <p className="text-sm text-muted">{tp('cart.finalNote')}</p>
       {toFree > 0 && (
         <p className="rounded-xl bg-info-soft px-3 py-2 text-sm text-info-ink">
-          {t('cart.freeHint', { amount: formatINR(toFree) })}
+          {tp('cart.freeHint', { amount: formatINR(toFree) })}
         </p>
       )}
       {toMin > 0 && (
         <p role="alert" className="rounded-xl bg-danger-soft px-3 py-2 text-sm text-danger-ink">
-          {t('cart.minHint', { amount: formatINR(toMin) })}
+          {tp('cart.minHint', { amount: formatINR(toMin) })}
         </p>
       )}
       {!shop.data.accepts_orders && (
         <p role="alert" className="rounded-xl bg-danger-soft px-3 py-2 text-sm text-danger-ink">
-          {t('cart.closed')}
+          {tp('cart.closed')}
         </p>
       )}
       {unavailable.length > 0 && (
@@ -116,7 +117,7 @@ export function CartPage() {
           block
           onClick={() => unavailable.forEach((l) => remove(l.variantId))}
         >
-          {t('cart.removeUnavailable')}
+          {tp('cart.removeUnavailable')}
         </Button>
       )}
       <div className={`grid gap-4 ${wa ? 'grid-cols-2' : ''}`}>
@@ -128,11 +129,11 @@ export function CartPage() {
         )}
         <Link to={storefrontPath(slug)} className={outline}>
           <Ico name="handbag" />
-          {t('cart.keepShopping')}
+          {tp('cart.keepShopping')}
         </Link>
       </div>
       <Button block disabled={blocked} onClick={proceed}>
-        {t('cart.checkout')}
+        {tp('cart.checkout')}
       </Button>
     </StorePage>
   )

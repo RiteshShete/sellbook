@@ -1,7 +1,7 @@
 import { Button } from '../../../components/ui'
 import type { Totals } from '../../../lib/pricing'
 import { CartTotals } from '../cart/CartTotals'
-import { t } from '../i18n'
+import { tp } from '../i18nPages'
 import { OrderDetails, type Summary } from './OrderDetails'
 import { advanceFor } from './advance'
 import { PaymentMethods } from './PaymentMethods'
@@ -58,7 +58,7 @@ export function PaymentStep({
         </p>
       )}
       <Button block disabled={placing || blocked !== null} onClick={onPlace}>
-        {placing ? t('checkout.placing') : t('checkout.place')}
+        {placing ? tp('checkout.placing') : tp('checkout.place')}
       </Button>
     </>
   )

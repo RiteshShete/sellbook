@@ -11,7 +11,7 @@ import { StepDots } from '../components/StepDots'
 import { StorePage } from '../components/StoreBar'
 import { fetchCustomerProfile } from '../customerApi'
 import { useAddresses, useDeliveryQuote, useStoreCatalog, useStoreShop } from '../hooks/useStore'
-import { t } from '../i18n'
+import { tp } from '../i18nPages'
 import { storefrontPath } from '../paths'
 import { addressLine, shortPhone } from './addressText'
 import { DetailsStep } from './DetailsStep'
@@ -179,7 +179,7 @@ export function CheckoutPage() {
           range={dateRange(shop.data)}
           earliest={shop.data.earliest_date}
           errors={errors}
-          notice={notDelivered ? t('checkout.noDelivery') : null}
+          notice={notDelivered ? tp('checkout.noDelivery') : null}
           onContinue={onContinue}
         />
       ) : (
@@ -189,7 +189,7 @@ export function CheckoutPage() {
           methods={payments}
           method={chosenMethod}
           onMethod={setMethod}
-          blocked={notDelivered ? t('checkout.noDelivery') : stuck ? t('checkout.stuck') : null}
+          blocked={notDelivered ? tp('checkout.noDelivery') : stuck ? tp('checkout.stuck') : null}
           failure={place.isError ? place.error.message : null}
           advancePercent={shop.data.cod_advance_percent ?? 0}
           placing={place.isPending}

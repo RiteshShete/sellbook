@@ -7,7 +7,8 @@ import { formatINR } from '../../../lib/money'
 import { toWaMeLink } from '../../../lib/phone'
 import { useAuth } from '../../auth/useAuth'
 import { useCancelOrder, useStoreOrder } from '../hooks/useStore'
-import { t } from '../i18n'
+
+import { tp } from '../i18nPages'
 import { storefrontPath } from '../paths'
 import { StoreShell } from '../StorefrontLayout'
 import { PaymentPanel } from './PaymentPanel'
@@ -26,15 +27,15 @@ export function OrderPage() {
   if (order.isPending) return <Skeleton className="m-4 h-72" />
   if (order.isError) return <div className="p-4"><ErrorState error={order.error} onRetry={() => void order.refetch()} /></div>
   const o = order.data
-  const wa = o.shop.whatsapp ? toWaMeLink(o.shop.whatsapp, t('order.waText', { no: o.order_no, total: formatINR(o.total), shop: o.shop.name })) : null
+  const wa = o.shop.whatsapp ? toWaMeLink(o.shop.whatsapp, tp('order.waText', { no: o.order_no, total: formatINR(o.total), shop: o.shop.name })) : null
   const canCancel = o.confirmation_status === 'pending' && o.payment_claim_status === 'none' && o.status === 'new'
 
   return (
-    <StoreShell title={t('order.no', { no: o.order_no })}>
+    <StoreShell title={tp('order.no', { no: o.order_no })}>
       <p className="text-sm text-muted">{formatDateTime(o.created_at)}</p>
       <StatusTimeline order={o} />
       {o.decline_reason && <p className="rounded-xl bg-surface-2 p-3">{o.decline_reason}</p>}
-      <section aria-label={t('order.items')}>
+      <section aria-label={tp('order.items')}>
         <ul className="divide-y divide-border">
           {o.items.map((i, n) => (
             <li key={n} className="flex justify-between gap-3 py-2">
@@ -44,30 +45,30 @@ export function OrderPage() {
           ))}
         </ul>
         <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1">
-          <dt>{t('cart.subtotal')}</dt><dd className="text-right">{formatINR(o.breakdown.subtotal)}</dd>
-          {o.breakdown.offer_savings > 0 && (<><dt className="text-success-ink">{t('cart.savings')}</dt><dd className="text-right text-success-ink">{formatINR(o.breakdown.offer_savings)}</dd></>)}
-          <dt>{t('cart.delivery')}</dt><dd className="text-right">{o.breakdown.delivery_fee === 0 ? t('cart.free') : formatINR(o.breakdown.delivery_fee)}</dd>
-          <dt className="border-t border-border pt-2 font-medium">{t('cart.total')}</dt><dd className="border-t border-border pt-2 text-right font-medium">{formatINR(o.total)}</dd>
+          <dt>{tp('cart.subtotal')}</dt><dd className="text-right">{formatINR(o.breakdown.subtotal)}</dd>
+          {o.breakdown.offer_savings > 0 && (<><dt className="text-success-ink">{tp('cart.savings')}</dt><dd className="text-right text-success-ink">{formatINR(o.breakdown.offer_savings)}</dd></>)}
+          <dt>{tp('cart.delivery')}</dt><dd className="text-right">{o.breakdown.delivery_fee === 0 ? tp('cart.free') : formatINR(o.breakdown.delivery_fee)}</dd>
+          <dt className="border-t border-border pt-2 font-medium">{tp('cart.total')}</dt><dd className="border-t border-border pt-2 text-right font-medium">{formatINR(o.total)}</dd>
         </dl>
       </section>
       <section className="text-sm">
-        <p><span className="text-muted">{t('order.when')}</span> {o.requested_for ? formatDate(o.requested_for) : '-'}</p>
-        <p><span className="text-muted">{o.fulfilment === 'delivery' ? t('checkout.delivery') : t('checkout.pickup')}</span>{o.address ? `: ${[o.address.line1, o.address.city, o.address.pincode].join(', ')}` : ''}</p>
-        <p><span className="text-muted">{t('checkout.payment')}</span> {o.payment.method === 'online' ? t('pay.online') : o.payment.method === 'upi' ? t('checkout.payUpi') : t('checkout.payCod')} · {o.payment_status === 'paid' ? t('order.paid') : t('order.unpaid')}</p>
+        <p><span className="text-muted">{tp('order.when')}</span> {o.requested_for ? formatDate(o.requested_for) : '-'}</p>
+        <p><span className="text-muted">{o.fulfilment === 'delivery' ? tp('checkout.delivery') : tp('checkout.pickup')}</span>{o.address ? `: ${[o.address.line1, o.address.city, o.address.pincode].join(', ')}` : ''}</p>
+        <p><span className="text-muted">{tp('checkout.payment')}</span> {o.payment.method === 'online' ? tp('pay.online') : o.payment.method === 'upi' ? tp('checkout.payUpi') : tp('checkout.payCod')} · {o.payment_status === 'paid' ? tp('order.paid') : tp('order.unpaid')}</p>
       </section>
       <PaymentPanel order={o} slug={slug} />
       {wa && (
         <a href={wa} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border-strong px-4 font-medium">
-          <MessageCircle className="h-5 w-5" aria-hidden /> {t('order.messageShop')}
+          <MessageCircle className="h-5 w-5" aria-hidden /> {tp('order.messageShop')}
         </a>
       )}
-      {canCancel && <Button variant="ghost" className="text-danger-ink" onClick={() => setAsking(true)}>{t('order.cancel')}</Button>}
-      <Link to={storefrontPath(slug, 'orders')} className="inline-flex min-h-11 items-center font-medium underline underline-offset-4">{t('orders.title')}</Link>
+      {canCancel && <Button variant="ghost" className="text-danger-ink" onClick={() => setAsking(true)}>{tp('order.cancel')}</Button>}
+      <Link to={storefrontPath(slug, 'orders')} className="inline-flex min-h-11 items-center font-medium underline underline-offset-4">{tp('orders.title')}</Link>
       <ConfirmDialog
         open={asking}
-        title={t('order.cancelTitle')}
-        message={t('order.cancelBody')}
-        confirmLabel={t('order.cancel')}
+        title={tp('order.cancelTitle')}
+        message={tp('order.cancelBody')}
+        confirmLabel={tp('order.cancel')}
         destructive
         busy={cancel.isPending}
         onConfirm={() => cancel.mutate(o.id, { onSuccess: () => setAsking(false) })}

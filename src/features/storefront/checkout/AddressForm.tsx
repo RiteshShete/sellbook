@@ -1,5 +1,5 @@
 import { Input, Textarea } from '../../../components/ui'
-import { t } from '../i18n'
+import { tp } from '../i18nPages'
 import { Section } from './Section'
 import { UseLocationButton } from './UseLocationButton'
 import type { AddressInput, CheckoutErrors } from './validate'
@@ -22,14 +22,14 @@ export function AddressForm({ value, errors, notes, onChange, onNotes }: Props) 
     <>
       <Section title={'Contact details'}>
         <Input
-          label={t('checkout.name')}
+          label={tp('checkout.name')}
           autoComplete="name"
           value={value.name}
           onChange={(e) => onChange({ name: e.target.value })}
           error={errors.name}
         />
         <Input
-          label={t('checkout.phone')}
+          label={tp('checkout.phone')}
           type="tel"
           inputMode="tel"
           autoComplete="tel"
@@ -43,28 +43,28 @@ export function AddressForm({ value, errors, notes, onChange, onNotes }: Props) 
           onFill={(s) => onChange({ line2: s.area, city: s.city, pincode: s.pincode })}
         />
         <Input
-          label={t('checkout.line1')}
+          label={tp('checkout.line1')}
           autoComplete="address-line1"
           value={value.line1}
           onChange={(e) => onChange({ line1: e.target.value })}
           error={errors.line1}
         />
         <Input
-          label={t('checkout.line2')}
+          label={tp('checkout.line2')}
           autoComplete="address-line2"
           value={value.line2}
           onChange={(e) => onChange({ line2: e.target.value })}
         />
         <div className="grid grid-cols-2 gap-3">
           <Input
-            label={t('checkout.city')}
+            label={tp('checkout.city')}
             autoComplete="address-level2"
             value={value.city}
             onChange={(e) => onChange({ city: e.target.value })}
             error={errors.city}
           />
           <Input
-            label={t('checkout.pincode')}
+            label={tp('checkout.pincode')}
             inputMode="numeric"
             autoComplete="postal-code"
             value={value.pincode}
@@ -74,7 +74,7 @@ export function AddressForm({ value, errors, notes, onChange, onNotes }: Props) 
         </div>
         {onNotes && (
           <Textarea
-            label={t('checkout.notes')}
+            label={tp('checkout.notes')}
             value={notes ?? ''}
             maxLength={300}
             onChange={(e) => onNotes(e.target.value)}

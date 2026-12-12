@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useAuth } from '../../auth/useAuth'
 import { imageUrl } from '../api/storefrontApi'
-import { t } from '../i18n'
+import { tp } from '../i18nPages'
 
 /** The big picture and a row of small ones to pick from (Figma 869:383). Up to 5 pictures; each small one is a button. */
 export function ProductGallery({ paths, name }: { paths: string[]; name: string }) {
@@ -19,7 +19,7 @@ export function ProductGallery({ paths, name }: { paths: string[]; name: string 
     >
       <img
         src={imageUrl(client, paths[at] ?? '')}
-        alt={t('product.pictureOf', { n: at + 1, total: paths.length })}
+        alt={tp('product.pictureOf', { n: at + 1, total: paths.length })}
         width={1000}
         height={1000}
         className="aspect-square w-full rounded-2xl bg-surface-2 object-cover"
@@ -30,7 +30,7 @@ export function ProductGallery({ paths, name }: { paths: string[]; name: string 
             <button
               key={p}
               type="button"
-              aria-label={t('product.pictureOf', { n: n + 1, total: paths.length })}
+              aria-label={tp('product.pictureOf', { n: n + 1, total: paths.length })}
               aria-pressed={n === at}
               onClick={() => setI(n)}
               className={`h-14 w-14 shrink-0 overflow-hidden rounded-[3.4px] bg-surface-2 ${n === at ? 'ring-2 ring-teal ring-offset-1 ring-offset-surface' : ''}`}
