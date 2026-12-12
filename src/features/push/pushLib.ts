@@ -8,8 +8,9 @@ export function keyToBytes(key: string): Uint8Array<ArrayBuffer> {
 }
 
 /** Whether this browser can do web push at all (needs HTTPS; iPhones only inside the installed home-screen app). */
-export function pushSupport(win: object): 'supported' | 'unsupported' {
-  return 'serviceWorker' in win && 'PushManager' in win && 'Notification' in win ? 'supported' : 'unsupported'
+// serviceWorker lives on `navigator`, the other two on `window` (checking all three on window said "unsupported" everywhere).
+export function pushSupport(win: object, nav: object = navigator): 'supported' | 'unsupported' {
+  return 'serviceWorker' in nav && 'PushManager' in win && 'Notification' in win ? 'supported' : 'unsupported'
 }
 
 /** The two keys the database stores, from a browser subscription. */
