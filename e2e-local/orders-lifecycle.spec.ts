@@ -51,12 +51,16 @@ async function placeUpiOrder(page: Page, slug: string, utr?: string) {
   await page.getByLabel('Pincode').fill('411001')
   await page.getByRole('button', { name: 'Continue to payment' }).click()
   await page.getByRole('radio', { name: /Pay with UPI/ }).check()
-  // the UPI card is there BEFORE the order is placed
-  await expect(page.getByRole('heading', { name: 'Pay now by UPI' })).toBeVisible()
-  const before = (await page.getByRole('link', { name: /Pay with a UPI app/ }).getAttribute('href')) ?? ''
+  // the chosen UPI card has grown to hold the QR and the buttons BEFORE the order is placed
+  await expect(page.getByText('Pay exactly')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Confirm Payment' })).toBeVisible()
+  const before = (await page.getByRole('link', { name: 'Open UPI app' }).getAttribute('href')) ?? ''
   expect(before).toContain('am=290.00')
   expect(before).not.toMatch(/[?&](tr|mc)=/)
-  if (utr) await page.getByLabel(/UTR or reference number/).fill(utr)
+  if (utr) {
+    await page.getByLabel('UTR Number').fill(utr)
+    await expect(page.getByRole('checkbox', { name: /I have paid/ })).toBeChecked() // typing the UTR ticks it
+  }
   await page.getByRole('button', { name: 'Place Order' }).click()
   await expect(page).toHaveURL(new RegExp(`/${slug}/orders/[0-9a-f-]{36}/placed$`))
   await page.getByRole('link', { name: 'Track Order' }).click()

@@ -7,12 +7,12 @@ import { queryKeys } from '../../../lib/queryKeys'
 import { buildUpiUri } from '../../../lib/upi'
 import { tp } from '../i18nPages'
 
-function copy(text: string) {
+export function copy(text: string) {
   navigator.clipboard.writeText(text).then(() => toast.success(tp('order.copied')), () => toast.error(tp('order.copyFailed')))
 }
 
 /** The UPI deep link for exactly this amount, or null when it cannot be built (then the manual way is shown). */
-function upiLink(vpa: string, payee: string | null, amount: number, note: string): string | null {
+export function upiLink(vpa: string, payee: string | null, amount: number, note: string): string | null {
   if (payee === null) return null
   try {
     return buildUpiUri({ vpa, payeeName: payee, amount, note })
@@ -25,9 +25,13 @@ function upiLink(vpa: string, payee: string | null, amount: number, note: string
  * Where to pay: the payee, the "Pay with a UPI app" link, copy-the-UPI-ID and copy-the-amount (always work, even when a UPI
  * app refuses a prefilled link) and the QR. Used on the payment step before the order is placed and on the order page after.
  */
+export function useUpiQr(link: string | null) {
+  return useQuery({ queryKey: queryKeys.upiQr(link ?? ''), queryFn: () => upiQrDataUrl(link ?? ''), enabled: link !== null, staleTime: Infinity })
+}
+
 export function UpiPayBlock({ amount, vpa, payee, note }: { amount: number; vpa: string; payee: string | null; note: string }) {
   const link = upiLink(vpa, payee, amount, note)
-  const qr = useQuery({ queryKey: queryKeys.upiQr(link ?? ''), queryFn: () => upiQrDataUrl(link ?? ''), enabled: link !== null, staleTime: Infinity })
+  const qr = useUpiQr(link)
   return (
     <>
       {payee && <p className="text-sm text-muted">{tp('pay.to', { payee })}</p>}
