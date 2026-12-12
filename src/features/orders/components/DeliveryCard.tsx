@@ -5,7 +5,7 @@ import { AnimatedActionButton } from '../../../components/ui'
 import { formatINR } from '../../../lib/money'
 import { toTelLink } from '../../../lib/phone'
 import { DueBadge, PaymentBadge } from './OrderBadges'
-import { addressText, isCustomerOrder, mapsLink } from '../customerOrders'
+import { addressText, advanceInfo, isCustomerOrder, mapsLink } from '../customerOrders'
 import { useDeliver, useOrderBusy } from '../hooks/useOrderActions'
 import type { OrderListRow } from '../schemas'
 import { DeliverSheet } from './DeliverSheet'
@@ -64,7 +64,7 @@ export function DeliveryCard({ order }: { order: OrderListRow }) {
           <p className="text-sm">
             <span className="font-medium">{order.fulfilment === 'pickup' ? 'Pickup' : 'Delivery'}</span>
             {order.delivery_address && `: ${addressText(order.delivery_address)}`}
-            {order.payment_method === 'cod' && order.payment_status !== 'paid' && ` · collect ${formatINR(order.total)}`}
+            {order.payment_method === 'cod' && order.payment_status !== 'paid' && ` · collect ${formatINR(advanceInfo(order)?.balance ?? order.total)}`}
           </p>
         )}
       </Link>

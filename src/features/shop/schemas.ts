@@ -3,7 +3,8 @@ import type { ShopRules } from '../../lib/pricing'
 import { SizeUnitSchema, dbAmount } from '../../lib/measure'
 import { dbMoney, dbMoneyNullable } from '../../lib/zodMoney'
 import { ThemeSchema } from '../../lib/shopTheme'
-import { DELIVERY_MODES, NUTRITION_KEYS, PublishChecklistItems } from '../storefront/contract'
+import { DELIVERY_MODES, NUTRITION_KEYS } from '../storefront/contract'
+import { PublishChecklistItems } from '../storefront/contractOwner'
 
 export const SELLS = ['food', 'other', 'both'] as const
 
@@ -28,6 +29,8 @@ export const ShopSchema = z.object({
   lead_time_hours: z.number().int(),
   pay_upi: z.boolean(),
   pay_cod: z.boolean(),
+  /** Percent paid by UPI up front on Pay on delivery orders (0 = off). */
+  cod_advance_percent: z.number().int().default(0),
   /** The shop's own look; null = the standard look. */
   theme: ThemeSchema.nullish().transform((v) => v ?? null),
   /** What the shop sells; decides whether food-only product details are offered. */
@@ -38,7 +41,7 @@ export const ShopSchema = z.object({
 export type Shop = z.infer<typeof ShopSchema>
 
 export const SHOP_COLUMNS =
-  'slug, tagline, banner_text, city, fssai_no, delivery_note, closed_message, whatsapp, logo_path, is_published, ever_published, accepts_orders, delivery_mode, delivery_fee, min_order, free_delivery_above, lead_time_hours, pay_upi, pay_cod, theme, sells, deliver_elsewhere'
+  'slug, tagline, banner_text, city, fssai_no, delivery_note, closed_message, whatsapp, logo_path, is_published, ever_published, accepts_orders, delivery_mode, delivery_fee, min_order, free_delivery_above, lead_time_hours, pay_upi, pay_cod, cod_advance_percent, theme, sells, deliver_elsewhere'
 
 export const shopRules = (s: Shop): ShopRules => ({
   deliveryFee: s.delivery_fee,

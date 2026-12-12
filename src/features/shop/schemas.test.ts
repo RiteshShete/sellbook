@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PublishChecklistItems } from '../storefront/contract'
+import { PublishChecklistItems } from '../storefront/contractOwner'
 import { MISSING_TEXT, OfferVariantSchema, ShopSchema, hasFoodDetails, parseAllergens, parseNutrition, shopRules } from './schemas'
 
 const shopRow = {

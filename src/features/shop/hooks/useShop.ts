@@ -3,7 +3,7 @@ import type { z } from 'zod'
 import { toast } from '../../../components/ui'
 import { queryKeys } from '../../../lib/queryKeys'
 import { useAuth } from '../../auth/useAuth'
-import type { BulkOfferRequest, UpdateShopRequest } from '../../storefront/contract'
+import type { BulkOfferRequest, UpdateShopRequest } from '../../storefront/contractOwner'
 import type { AreaPayload } from '../deliveryAreas'
 import {
   bulkOffer,

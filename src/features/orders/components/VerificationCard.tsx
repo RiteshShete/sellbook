@@ -3,6 +3,7 @@ import { Button, ConfirmDialog, toast } from '../../../components/ui'
 import { formatDateTime } from '../../../lib/dates'
 import { formatINR } from '../../../lib/money'
 import { useOrdersWithUtr, useRejectPayment, useVerifyPayment } from '../hooks/useCustomerOrders'
+import { advanceInfo } from '../customerOrders'
 import type { Order } from '../schemas'
 import { ReasonSheet } from './ReasonSheet'
 import type { TellState } from './TellCustomerSheet'
@@ -24,14 +25,17 @@ export function VerificationCard({ order, onTell, tellLink }: Props) {
   const others = useOrdersWithUtr(order)
   const [sure, setSure] = useState(false)
   const [rejecting, setRejecting] = useState(false)
+  const adv = advanceInfo(order)
+  const amount = adv ? adv.due : order.total
   const busy = verify.isPending || reject.isPending || verify.blocked
 
   return (
     <section className="flex flex-col gap-3 rounded-2xl border border-border-strong bg-surface-2 p-4" aria-label="Payment to check">
       <h3 className="font-medium">The customer says they paid</h3>
       <p className="text-3xl font-semibold tabular-nums" data-testid="claimed-amount">
-        {formatINR(order.total)}
+        {formatINR(amount)}
       </p>
+      {adv && <p className="text-sm text-muted">Advance for a pay-on-delivery order. You collect {formatINR(order.total - adv.due)} when it is delivered.</p>}
       <p className="text-sm text-muted">
         {order.payment_reference ? `UTR ${order.payment_reference}` : 'No UTR given'}
         {order.payment_claimed_at && ` · ${formatDateTime(order.payment_claimed_at)}`}
@@ -51,7 +55,7 @@ export function VerificationCard({ order, onTell, tellLink }: Props) {
 
       <ConfirmDialog
         open={sure}
-        title={`Mark ${formatINR(order.total)} as received?`}
+        title={`Mark ${formatINR(amount)} as received?`}
         message="Only do this when you can see the money in your account. The customer is shown “Payment confirmed”."
         confirmLabel="Yes, I received it"
         busy={verify.isPending}

@@ -9,17 +9,14 @@ import { z } from 'zod'
 import {
   AddressRowSchema,
   CustomerOrderSchema,
-  MyCustomersResponse,
   CustomerOrdersListResponse,
-  DeclineOrderResponse,
   MyContextSchema,
   PlaceOrderResponse,
-  SetShopPublishedResponse,
   SlugAvailableResponse,
   StorefrontCatalogSchema,
   StorefrontShopResponse,
-  VerifyPaymentResponse,
 } from './contract'
+import { DeclineOrderResponse, MyCustomersResponse, SetShopPublishedResponse, VerifyPaymentResponse } from './contractOwner'
 
 const URL_ = process.env.CONTRACT_URL
 const KEY = process.env.CONTRACT_ANON_KEY

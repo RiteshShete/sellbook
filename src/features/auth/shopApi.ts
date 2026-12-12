@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { CreateShopRequest, SlugAvailableResponse } from '../storefront/contract'
+import { SlugAvailableResponse } from '../storefront/contract'
+import { CreateShopRequest } from '../storefront/contractOwner'
 
 const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1) + (text.endsWith('.') ? '' : '.')
 

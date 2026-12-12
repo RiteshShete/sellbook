@@ -3,6 +3,7 @@ import type { Totals } from '../../../lib/pricing'
 import { CartTotals } from '../cart/CartTotals'
 import { t } from '../i18n'
 import { OrderDetails, type Summary } from './OrderDetails'
+import { advanceFor } from './advance'
 import { PaymentMethods } from './PaymentMethods'
 
 interface Props {
@@ -15,6 +16,8 @@ interface Props {
   /** Why the order cannot be placed (a sentence), or null. */
   blocked: string | null
   failure: string | null
+  /** The shop's Pay on delivery advance percent (0 = none). */
+  advancePercent: number
   placing: boolean
   onPlace: () => void
 }
@@ -29,6 +32,7 @@ export function PaymentStep({
   error,
   blocked,
   failure,
+  advancePercent,
   placing,
   onPlace,
 }: Props) {
@@ -36,7 +40,13 @@ export function PaymentStep({
     <>
       <OrderDetails summary={summary} />
       <CartTotals totals={totals} />
-      <PaymentMethods methods={methods} value={method} onChange={onMethod} error={error} />
+      <PaymentMethods
+        methods={methods}
+        value={method}
+        onChange={onMethod}
+        error={error}
+        advance={advancePercent > 0 ? { percent: advancePercent, amount: advanceFor(totals.total, advancePercent) } : undefined}
+      />
       {blocked && (
         <p role="alert" className="text-sm text-danger-ink">
           {blocked}

@@ -5,8 +5,8 @@ import {
   PlaceOrderRequest,
   StorefrontShopSchema,
   StorefrontVariantSchema,
-  UpdateShopRequest,
 } from './contract'
+import { UpdateShopRequest } from './contractOwner'
 import {
   EXAMPLE_PLACE_ORDER,
   EXAMPLE_SHOP,
