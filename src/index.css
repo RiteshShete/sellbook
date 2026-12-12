@@ -53,6 +53,7 @@
    */
   --danger: #dc2626;
   --success: #15803d;
+  --on-success: #ffffff; /* text on a solid success fill (the storefront price tags) */
   --warning: #b45309;
 
   /*
@@ -190,6 +191,7 @@
   --color-mint: var(--mint);
   --color-coral: var(--coral);
   --color-on-accent: var(--on-accent);
+  --color-on-success: var(--on-success);
   --color-kpi-sales: var(--kpi-sales);
   --color-kpi-outstanding: var(--kpi-outstanding);
   --color-kpi-collected: var(--kpi-collected);
@@ -354,6 +356,7 @@ textarea {
   --danger-deep: #fca5a5;
   --danger-soft: #3b1618;
   --success: #4ade80;
+  --on-success: #052e16;
   --success-ink: #86efac;
   --success-soft: #12301b;
   --info-ink: #93c5fd;

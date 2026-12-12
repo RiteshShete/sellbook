@@ -11,11 +11,21 @@ afterEach(cleanup)
 
 // the card only builds a public picture address from the client; no network is touched
 const client = {
-  storage: { from: () => ({ getPublicUrl: (path: string) => ({ data: { publicUrl: `https://files.test/${path}` } }) }) },
+  storage: {
+    from: () => ({
+      getPublicUrl: (path: string) => ({ data: { publicUrl: `https://files.test/${path}` } }),
+    }),
+  },
 } as unknown as SupabaseClient
 const auth: AuthContextValue = {
-  status: 'signedOut', session: null as Session | null, client,
-  signIn: async () => {}, signOut: async () => {}, signUp: async () => {}, resetPassword: async () => {}, updatePassword: async () => {},
+  status: 'signedOut',
+  session: null as Session | null,
+  client,
+  signIn: async () => {},
+  signOut: async () => {},
+  signUp: async () => {},
+  resetPassword: async () => {},
+  updatePassword: async () => {},
 }
 
 function card(p: StoreProduct) {
@@ -32,23 +42,25 @@ function card(p: StoreProduct) {
 const [chakli, ladoo, soldOut] = catalog().products as [StoreProduct, StoreProduct, StoreProduct]
 
 describe('StoreProductCard', () => {
-  it('links to the product page and shows the "from" price with the normal price struck through on an offer', () => {
+  it('links to the product page and shows the lowest price on a tag with the normal price struck through on an offer', () => {
     card(chakli)
-    expect(screen.getByRole('link').getAttribute('href')).toBe(`/a-foods/products/${chakli.id}`)
-    expect(screen.getByText(/from ₹120/)).toBeTruthy()
+    expect(screen.getAllByRole('link')[0]?.getAttribute('href')).toBe(
+      `/a-foods/products/${chakli.id}`,
+    )
+    expect(screen.getByText('₹120')).toBeTruthy()
     expect(screen.getByText('₹150').tagName).toBe('S')
     expect(screen.getByText(/Diwali offer/)).toBeTruthy()
   })
 
   it('shows no offer line or struck price for a normal product', () => {
     card(ladoo)
-    expect(screen.getByText(/from ₹100/)).toBeTruthy()
+    expect(screen.getByText('₹100')).toBeTruthy()
     expect(screen.queryByText(/offer/i)).toBeNull()
   })
 
   it('marks a sold-out product', () => {
     card(soldOut)
-    expect(screen.getByText('Sold out')).toBeTruthy()
+    expect(screen.getAllByText('Sold out').length).toBeGreaterThan(0)
   })
 
   it('uses the small picture, loaded lazily, with empty alt (the name is next to it)', () => {
@@ -70,7 +82,16 @@ describe('StoreProductCard', () => {
     fireEvent.click(screen.getByRole('button', { name: /Add .* to cart/ }))
     expect(window.localStorage.getItem('sb:cart:a-foods')).toContain(single.variants[0]?.id)
     cleanup()
-    card({ ...ladoo, variants: [...ladoo.variants, { ...(ladoo.variants[0] as StoreProduct['variants'][number]), id: '00000000-0000-4000-8000-0000000000ff' }] })
+    card({
+      ...ladoo,
+      variants: [
+        ...ladoo.variants,
+        {
+          ...(ladoo.variants[0] as StoreProduct['variants'][number]),
+          id: '00000000-0000-4000-8000-0000000000ff',
+        },
+      ],
+    })
     expect(screen.queryByRole('button')).toBeNull()
     cleanup()
     card(soldOut)

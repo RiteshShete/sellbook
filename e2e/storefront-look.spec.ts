@@ -43,7 +43,19 @@ const CATALOG = {
   categories: [],
   products: [
     product(PRODUCT, 'Chakli (चकली)'),
-    product('66666666-6666-4666-8666-666666666662', 'Besan Ladoo', { variants: [{ ...variant, id: '22222222-2222-4222-8222-222222222222', price: '100.00', effective_price: '100.00', offer_price: null, offer_label: null, offer_ends_at: null }] }),
+    product('66666666-6666-4666-8666-666666666662', 'Besan Ladoo', {
+      variants: [
+        {
+          ...variant,
+          id: '22222222-2222-4222-8222-222222222222',
+          price: '100.00',
+          effective_price: '100.00',
+          offer_price: null,
+          offer_label: null,
+          offer_ends_at: null,
+        },
+      ],
+    }),
     product('66666666-6666-4666-8666-666666666663', 'Shankarpali', { is_available: false }),
   ],
 }
@@ -54,14 +66,22 @@ for (const look of LOOKS) {
   test(`shop look: ${look.name}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.route('**/rest/v1/rpc/storefront_shop', (route) =>
-      route.fulfill({ json: { ...EXAMPLE_SHOP, name: 'Sellora Demo Store', ...(look.theme ? { theme: look.theme } : {}) } }),
+      route.fulfill({
+        json: {
+          ...EXAMPLE_SHOP,
+          name: 'Sellora Demo Store',
+          ...(look.theme ? { theme: look.theme } : {}),
+        },
+      }),
     )
-    await page.route('**/rest/v1/rpc/storefront_catalog', (route) => route.fulfill({ json: CATALOG }))
+    await page.route('**/rest/v1/rpc/storefront_catalog', (route) =>
+      route.fulfill({ json: CATALOG }),
+    )
     mkdirSync(outDir, { recursive: true })
 
     for (const [name, path, ready] of [
       ['list', '/demo-shop/products', 'Besan Ladoo'],
-      ['product', `/demo-shop/products/${PRODUCT}`, '30 days'],
+      ['product', `/demo-shop/products/${PRODUCT}`, 'Add to cart'],
     ] as const) {
       await page.goto(`${BASE}${path}`)
       await expect(page.getByText(ready).first()).toBeVisible()
@@ -74,9 +94,14 @@ for (const look of LOOKS) {
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
         .analyze()
-      const bad = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
+      const bad = results.violations.filter(
+        (v) => v.impact === 'serious' || v.impact === 'critical',
+      )
       expect(
-        bad.map((v) => `${v.id}: ${v.nodes[0]?.target.join(' ')} | ${v.nodes[0]?.failureSummary?.split('\n')[1] ?? ''}`),
+        bad.map(
+          (v) =>
+            `${v.id}: ${v.nodes[0]?.target.join(' ')} | ${v.nodes[0]?.failureSummary?.split('\n')[1] ?? ''}`,
+        ),
         `${look.name} ${name}`,
       ).toEqual([])
     }

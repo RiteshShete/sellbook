@@ -1,14 +1,12 @@
-import { ShoppingBag, User } from 'lucide-react'
 import { Suspense, useEffect, type ReactNode } from 'react'
-import { Link, Outlet, useParams } from 'react-router-dom'
+import { Link, Outlet, useMatches, useParams } from 'react-router-dom'
 import { themeStyle, type Theme } from '../../lib/shopTheme'
 import { useShopFonts } from '../../lib/useShopFonts'
 import { RESERVED_SLUGS } from '../../lib/slug'
 import { Skeleton } from '../../components/ui'
 import { rememberShop } from '../auth/lastShop'
-import { cartCount } from './cart/cartStore'
-import { useCart } from './cart/useCart'
 import { ShopNotFound } from './components/ShopNotFound'
+import { StoreBar } from './components/StoreBar'
 import { useStoreShop } from './hooks/useStore'
 import { t } from './i18n'
 import { storefrontPath } from './paths'
@@ -42,45 +40,6 @@ export function StoreShell({ title, children }: { title: string; children: React
   )
 }
 
-function StoreHeader({ slug }: { slug: string }) {
-  const shop = useStoreShop(slug)
-  const { cart } = useCart(slug)
-  const count = cartCount(cart)
-  return (
-    <header className="sticky top-0 z-30 border-b border-border bg-surface pt-[env(safe-area-inset-top)]">
-      <div className="mx-auto flex min-h-14 max-w-2xl items-center justify-between gap-2 px-4">
-        <Link to={storefrontPath(slug)} className="min-w-0 truncate font-display text-xl">
-          {shop.data?.name || slug}
-        </Link>
-        <nav className="flex items-center" aria-label="Shop">
-          <Link
-            to={storefrontPath(slug, 'cart')}
-            className="relative grid h-11 w-11 place-items-center"
-            aria-label={`${t('cart.view')}${count > 0 ? `, ${t('cart.items', { n: count })}` : ''}`}
-          >
-            <ShoppingBag className="h-6 w-6" aria-hidden />
-            {count > 0 && (
-              <span
-                key={count}
-                className="bump absolute right-0 top-1 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-xs text-primary-fg"
-              >
-                {count}
-              </span>
-            )}
-          </Link>
-          <Link
-            to={storefrontPath(slug, 'account')}
-            className="grid h-11 w-11 place-items-center"
-            aria-label={t('account.title')}
-          >
-            <User className="h-6 w-6" aria-hidden />
-          </Link>
-        </nav>
-      </div>
-    </header>
-  )
-}
-
 /**
  * The shop's own look, beyond the colour variables on the wrapper: the fonts it chose (see useShopFonts) and the page
  * background behind and around it (overscroll, the browser's form controls). All of it is put back when the customer
@@ -105,13 +64,15 @@ function useShopLook(theme: Theme | undefined) {
 function ShopFrame({ slug }: { slug: string }) {
   const theme = useStoreShop(slug).data?.theme
   useShopLook(theme)
+  // The redesigned shop pages draw their own bar (a title and a back arrow); the rest use the shop-name bar.
+  const ownBar = useMatches().some((m) => (m.handle as { ownBar?: boolean } | undefined)?.ownBar)
   return (
     <div
       className={`min-h-dvh bg-bg${theme ? ' shop-theme' : ''}`}
       data-shop-mode={theme?.mode}
       style={themeStyle(theme)}
     >
-      <StoreHeader slug={slug} />
+      {!ownBar && <StoreBar slug={slug} />}
       <Suspense fallback={<Skeleton className="m-4 h-40" />}>
         <Outlet />
       </Suspense>

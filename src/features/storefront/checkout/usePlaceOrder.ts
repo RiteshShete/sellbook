@@ -36,7 +36,13 @@ export function usePlaceOrder(slug: string) {
       const a = v.input.address
       const phone = normalizePhone(a.phone)
       if (v.remember && v.input.fulfilment === 'delivery' && v.input.addressId === null && phone) {
-        await saveAddress(client, { name: a.name.trim(), phone, line1: a.line1.trim(), city: a.city.trim(), pincode: a.pincode.trim() })
+        await saveAddress(client, {
+          name: a.name.trim(),
+          phone,
+          line1: a.line1.trim(),
+          city: a.city.trim(),
+          pincode: a.pincode.trim(),
+        })
       }
       const key = orderKeyFor(session(), slug, cartSignature(cart), uuid)
       return placeOrder(client, buildPlaceOrder(slug, cart, v.input, key))
@@ -45,7 +51,7 @@ export function usePlaceOrder(slug: string) {
       clearOrderKey(session(), slug)
       clear()
       await queryClient.invalidateQueries({ queryKey: queryKeys.store.orders(slug) })
-      void navigate(`${storefrontPath(slug, 'orders')}/${order.order_id}`, { replace: true })
+      void navigate(`${storefrontPath(slug, 'orders')}/${order.order_id}/placed`, { replace: true })
     },
     onError: (e) => {
       if (e instanceof StoreError && e.code === 'SB422') {
