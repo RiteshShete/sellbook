@@ -13,6 +13,7 @@ export const queryKeys = {
     order: (id: string) => ['store', 'order', id] as const,
     addresses: ['store', 'addresses'] as const,
     quote: (slug: string, pincode: string) => ['store', 'quote', slug, pincode] as const,
+    payDetails: (slug: string) => ['store', 'payDetails', slug] as const,
   },
   /** The shop's own online-shop settings (shops row) and its variants' offers. */
   shop: ['shop'] as const,

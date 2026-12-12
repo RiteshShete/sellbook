@@ -41,9 +41,9 @@ export function upiNote(billNo: string): string {
   return ascii.slice(0, NOTE_MAX).trim()
 }
 
-/** The note for a storefront order: "Order 12 Ritesh Foods", ASCII only and short (Marathi names drop out). */
-export function orderUpiNote(orderNo: number, shopName: string): string {
-  const ascii = `Order ${orderNo} ${shopName}`
+/** The note for a storefront order: "Order 12 Ritesh Foods", ASCII only and short (Marathi names drop out). No number yet (paying before the order is placed): "Order Ritesh Foods". */
+export function orderUpiNote(orderNo: number | null, shopName: string): string {
+  const ascii = `Order ${orderNo ?? ''} ${shopName}`
     .replace(/[^ -~]/g, '')
     .replace(/\s+/g, ' ')
     .trim()

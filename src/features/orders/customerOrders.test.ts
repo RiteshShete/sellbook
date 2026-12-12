@@ -85,6 +85,7 @@ describe('orderUpiNote', () => {
     expect(orderUpiNote(12, 'Ritesh Foods')).toBe('Order 12 Ritesh Foods')
     expect(orderUpiNote(12, 'Café — कण्हेरी Foods')).toBe('Order 12 Caf Foods')
     expect(orderUpiNote(7, 'कण्हेरी')).toBe('Order 7')
+    expect(orderUpiNote(null, 'Ritesh Foods')).toBe('Order Ritesh Foods') // paying before the order exists
     expect(orderUpiNote(1, 'x'.repeat(100)).length).toBeLessThanOrEqual(40)
   })
 })

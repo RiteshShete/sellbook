@@ -42,7 +42,8 @@ async function startCheckout(page: Page, slug: string) {
   await page.goto(`/${slug}/checkout`)
 }
 
-async function placeUpiOrder(page: Page, slug: string) {
+/** With a UTR the customer pays first and types it in the payment step: the claim is filed right after the order is placed. */
+async function placeUpiOrder(page: Page, slug: string, utr?: string) {
   await startCheckout(page, slug)
   await expect(page.getByRole('heading', { name: 'Checkout' })).toBeVisible()
   await page.getByLabel('Flat, house no, building').fill('12 Market Road')
@@ -50,10 +51,17 @@ async function placeUpiOrder(page: Page, slug: string) {
   await page.getByLabel('Pincode').fill('411001')
   await page.getByRole('button', { name: 'Continue to payment' }).click()
   await page.getByRole('radio', { name: /Pay with UPI/ }).check()
+  // the UPI card is there BEFORE the order is placed
+  await expect(page.getByRole('heading', { name: 'Pay now by UPI' })).toBeVisible()
+  const before = (await page.getByRole('link', { name: /Pay with a UPI app/ }).getAttribute('href')) ?? ''
+  expect(before).toContain('am=290.00')
+  expect(before).not.toMatch(/[?&](tr|mc)=/)
+  if (utr) await page.getByLabel(/UTR or reference number/).fill(utr)
   await page.getByRole('button', { name: 'Place Order' }).click()
   await expect(page).toHaveURL(new RegExp(`/${slug}/orders/[0-9a-f-]{36}/placed$`))
   await page.getByRole('link', { name: 'Track Order' }).click()
   await expect(page).toHaveURL(new RegExp(`/${slug}/orders/[0-9a-f-]{36}$`))
+  if (utr) await expect(page.getByText('Waiting for the shop to confirm your payment')).toBeVisible()
 }
 
 async function claim(page: Page, utr: string) {
@@ -220,8 +228,7 @@ test('a customer pays by UPI, the owner confirms and verifies, with every other 
   ).toBe('cod/none')
 
   // ---- order 3: the customer claims, the owner declines: a refund reminder stays on the board
-  await placeUpiOrder(page, slug)
-  await claim(page, '111122223333')
+  await placeUpiOrder(page, slug, '111122223333') // paid first, UTR typed in the payment step: no second "I have paid"
   await owner.goto('/')
   const card3 = owner.getByTestId('needs-action-card').filter({ hasText: '#3' })
   await expect(card3).toBeVisible()
