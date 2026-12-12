@@ -69,6 +69,7 @@ export function CheckoutPage() {
   const [method, setMethod] = useState<'upi' | 'cod' | 'online' | null>(null)
   const [errors, setErrors] = useState<CheckoutErrors>({})
   const [utr, setUtr] = useState('')
+  const [paid, setPaid] = useState(false)
   const savedList = saved.data ?? []
   const addressId = addressChoice === undefined ? (savedList[0]?.id ?? null) : addressChoice
   const quote = useDeliveryQuote(slug, pincodeFor(addressId, savedList, typed.pincode))
@@ -156,7 +157,7 @@ export function CheckoutPage() {
   const payUpi = payDetails.data?.upi_id
   const upi =
     payUpi && upiAmount > 0
-      ? { amount: upiAmount, advance: chosenMethod === 'cod', shopName: shop.data.name, details: { upi_id: payUpi, payee_name: payDetails.data?.payee_name ?? null } }
+      ? { amount: upiAmount, shopName: shop.data.name, details: { upi_id: payUpi, payee_name: payDetails.data?.payee_name ?? null } }
       : null
   const utrError = upi !== null && utrProblem(utr) !== null
 
@@ -210,10 +211,15 @@ export function CheckoutPage() {
           advancePercent={advancePercent}
           upi={upi}
           utr={utr}
-          onUtr={setUtr}
+          onUtr={(v) => {
+            setUtr(v)
+            if (v !== '') setPaid(true) // typing a UTR means they paid
+          }}
           utrError={utrError}
+          paid={paid}
+          onPaid={setPaid}
           placing={place.isPending}
-          onPlace={() => place.mutate({ input, remember, utr: upi ? utr : '' })}
+          onPlace={() => place.mutate({ input, remember, claim: upi && paid ? utr : null })}
         />
       )}
     </StorePage>

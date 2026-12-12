@@ -3,9 +3,9 @@ import type { Totals } from '../../../lib/pricing'
 import { CartTotals } from '../cart/CartTotals'
 import { tp } from '../i18nPages'
 import { OrderDetails, type Summary } from './OrderDetails'
-import { advanceFor } from './advance'
+import { ConfirmPayment } from './ConfirmPayment'
 import { PaymentMethods } from './PaymentMethods'
-import { UpiPayCard } from './UpiPayCard'
+import { UpiMethodPanel } from './UpiMethodPanel'
 
 interface Props {
   summary: Summary
@@ -19,11 +19,13 @@ interface Props {
   failure: string | null
   /** The shop's Pay on delivery advance percent (0 = none). */
   advancePercent: number
-  /** The UPI card shown before Place Order: what to pay now (paise) and the shop's UPI details, or null for no card. */
-  upi: { amount: number; advance: boolean; shopName: string; details: { upi_id: string; payee_name: string | null } } | null
+  /** The UPI payment asked for before Place Order: what to pay now (paise) and the shop's UPI details, or null for none. */
+  upi: { amount: number; shopName: string; details: { upi_id: string; payee_name: string | null } } | null
   utr: string
   onUtr: (v: string) => void
   utrError: boolean
+  paid: boolean
+  onPaid: (v: boolean) => void
   placing: boolean
   onPlace: () => void
 }
@@ -43,6 +45,8 @@ export function PaymentStep({
   utr,
   onUtr,
   utrError,
+  paid,
+  onPaid,
   placing,
   onPlace,
 }: Props) {
@@ -55,9 +59,18 @@ export function PaymentStep({
         value={method}
         onChange={onMethod}
         error={error}
-        advance={advancePercent > 0 ? { percent: advancePercent, amount: advanceFor(totals.total, advancePercent) } : undefined}
+        detail={
+          <>
+            {method === 'cod' && advancePercent > 0 && (
+              <p className="text-[13px] leading-[19.5px] text-muted">{tp('checkout.advanceNote', { percent: advancePercent })}</p>
+            )}
+            {upi && (
+              <UpiMethodPanel amount={upi.amount} shopName={upi.shopName} vpa={upi.details.upi_id} payee={upi.details.payee_name} />
+            )}
+          </>
+        }
       />
-      {upi && <UpiPayCard {...upi} utr={utr} onUtr={onUtr} utrError={utrError} />}
+      {upi && <ConfirmPayment amount={upi.amount} utr={utr} onUtr={onUtr} utrError={utrError} paid={paid} onPaid={onPaid} />}
       {blocked && (
         <p role="alert" className="text-sm text-danger-ink">
           {blocked}

@@ -34,7 +34,7 @@ export function usePlaceOrder(slug: string) {
   const { cart, clear } = useCart(slug)
 
   return useMutation({
-    mutationFn: async (v: { input: CheckoutInput; remember: boolean; utr: string }) => {
+    mutationFn: async (v: { input: CheckoutInput; remember: boolean; claim: string | null }) => {
       const a = v.input.address
       const phone = normalizePhone(a.phone)
       if (v.remember && v.input.fulfilment === 'delivery' && v.input.addressId === null && phone) {
@@ -48,11 +48,11 @@ export function usePlaceOrder(slug: string) {
       }
       const key = orderKeyFor(session(), slug, cartSignature(cart), uuid)
       const order = await placeOrder(client, buildPlaceOrder(slug, cart, v.input, key))
-      // The customer paid first and typed the UTR: tell the shop right away (the owner still confirms). The order is placed
-      // either way; if only this note fails, the order page offers "I have paid" again.
-      if (v.utr !== '') {
+      // The customer ticked "I have paid" (with the UTR if they had it): tell the shop right away (the owner still confirms).
+      // The order is placed either way; if only this note fails, the order page offers "I have paid" again.
+      if (v.claim !== null) {
         try {
-          await claimPayment(client, order.order_id, v.utr)
+          await claimPayment(client, order.order_id, v.claim)
         } catch {
           toast.error(tp('checkout.claimLate'))
         }
