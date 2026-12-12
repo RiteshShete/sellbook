@@ -252,12 +252,11 @@ export const CustomerOrdersListRequest = z.strictObject({
 })
 /** One row of the orders list: the summary plus the first three lines (picture when the product has one), the unit count and the customer's own rating. Owner-approved contract change (Dec 2026). */
 export const CustomerOrderListItem = CustomerOrderSummary.extend({
-  // Optional so the app still works before migration 20261215100000 is applied (no pictures, no rating button).
-  item_count: z.number().int().min(0).default(0),
-  items: z.array(z.strictObject({ name: z.string(), image: z.string().nullable() })).max(3).default([]),
-  rating: z.number().int().min(1).max(5).nullish(),
-  review: z.string().nullish(),
-  can_write_review: z.boolean().optional(),
+  item_count: z.number().int().min(0),
+  items: z.array(z.strictObject({ name: z.string(), image: z.string().nullable() })).max(3),
+  rating: z.number().int().min(1).max(5).nullable(),
+  review: z.string().nullable(),
+  can_write_review: z.boolean(),
 })
 export const CustomerOrdersListResponse = z.array(CustomerOrderListItem)
 
