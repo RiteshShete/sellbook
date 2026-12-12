@@ -147,6 +147,12 @@ const pages = {
   'checkout.payUpi': 'Pay with UPI',
   'checkout.payOnline': 'Pay online now (confirmed automatically)',
   'checkout.payCod': 'Pay on Delivery or pickup',
+  'checkout.upiCard': 'Pay now by UPI',
+  'checkout.upiCardAdvance': 'Pay the advance now by UPI',
+  'checkout.upiCardHint': 'Pay exactly this amount, then place your order. You can also pay after placing it.',
+  'checkout.utr': 'UTR or reference number, if you have paid (optional)',
+  'checkout.utrHelp': 'The shop confirms your payment after it sees it in their account. Add the 12-digit UTR from your UPI app so they can find it.',
+  'checkout.claimLate': 'Your order is placed, but the payment note was not sent. Tap "I have paid" on the next screen.',
   'checkout.place': 'Place Order',
   'checkout.placing': 'Placing your order…',
   'checkout.noDelivery':

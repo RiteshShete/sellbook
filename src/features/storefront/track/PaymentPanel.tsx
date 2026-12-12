@@ -1,33 +1,16 @@
-import { useQuery } from '@tanstack/react-query'
-import { Copy, Smartphone } from 'lucide-react'
 import { useState } from 'react'
-import { Button, ConfirmDialog, toast } from '../../../components/ui'
-import { formatINR, paiseToDecimalString } from '../../../lib/money'
-import { upiQrDataUrl } from '../../../lib/qrImage'
-import { queryKeys } from '../../../lib/queryKeys'
-import { buildUpiUri, orderUpiNote } from '../../../lib/upi'
+import { Button, ConfirmDialog } from '../../../components/ui'
+import { formatINR } from '../../../lib/money'
+import { orderUpiNote } from '../../../lib/upi'
 import { usePaymentActions, useStoreShop } from '../hooks/useStore'
 
 import { tp } from '../i18nPages'
 import type { CustomerOrder } from '../types'
 import { ClaimSheet } from './ClaimSheet'
 import { advanceOpen, codBalance, paymentView, payNowAmount } from './paymentView'
-
-function copy(text: string) {
-  navigator.clipboard.writeText(text).then(() => toast.success(tp('order.copied')), () => toast.error(tp('order.copyFailed')))
-}
+import { UpiPayBlock } from './UpiPayBlock'
 
 const box = 'flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4'
-
-/** The UPI deep link for exactly the order total, or null when it cannot be built (then the manual way is shown). */
-function upiLink(o: CustomerOrder): string | null {
-  if (o.payment.upi_id === null || o.payment.payee_name === null) return null
-  try {
-    return buildUpiUri({ vpa: o.payment.upi_id, payeeName: o.payment.payee_name, amount: payNowAmount(o), note: orderUpiNote(o.order_no, o.shop.name) })
-  } catch {
-    return null
-  }
-}
 
 /**
  * Where the customer pays and tells the shop. The app never sees the bank: "I have paid" only files a claim, and the
@@ -40,8 +23,6 @@ export function PaymentPanel({ order, slug }: { order: CustomerOrder; slug: stri
   const { claim, cod, pay } = usePaymentActions(slug, order.id)
   const [telling, setTelling] = useState(false)
   const [switching, setSwitching] = useState(false)
-  const link = view === 'pay' || view === 'rejected' ? upiLink(order) : null
-  const qr = useQuery({ queryKey: queryKeys.upiQr(link ?? ''), queryFn: () => upiQrDataUrl(link ?? ''), enabled: link !== null, staleTime: Infinity })
   const amount = formatINR(payNowAmount(order))
   const advance = advanceOpen(order)
 
@@ -117,23 +98,8 @@ export function PaymentPanel({ order, slug }: { order: CustomerOrder; slug: stri
       <h2 className="font-medium">{tp('pay.amount')}</h2>
       <p className="text-3xl font-semibold tabular-nums">{amount}</p>
       {advance && <p className="text-sm text-muted">Advance for Pay on delivery. You pay the other {formatINR(order.total - payNowAmount(order))} when you receive your order.</p>}
-      {order.payment.payee_name && <p className="text-sm text-muted">{tp('pay.to', { payee: order.payment.payee_name })}</p>}
-      {link && (
-        <a href={link} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-4 font-medium text-primary-fg">
-          <Smartphone className="h-5 w-5" aria-hidden /> {tp('pay.upiApp')}
-        </a>
-      )}
-      <Button variant="secondary" onClick={() => copy(order.payment.upi_id ?? '')}>
-        <Copy className="h-5 w-5" /> {tp('pay.copyUpi')}: {order.payment.upi_id}
-      </Button>
-      <Button variant="secondary" onClick={() => copy(paiseToDecimalString(payNowAmount(order)))}>
-        <Copy className="h-5 w-5" /> {tp('pay.copyAmount')}
-      </Button>
-      {qr.data && (
-        <figure className="flex flex-col items-center gap-1">
-          <img src={qr.data} alt={tp('pay.qrAlt', { amount })} width={200} height={200} className="rounded-xl border border-border bg-white" />
-          <figcaption className="text-sm text-muted">{tp('pay.qrHint')}</figcaption>
-        </figure>
+      {order.payment.upi_id && (
+        <UpiPayBlock amount={payNowAmount(order)} vpa={order.payment.upi_id} payee={order.payment.payee_name} note={orderUpiNote(order.order_no, order.shop.name)} />
       )}
       <p className="text-sm text-muted">{tp('pay.manual', { amount })}</p>
       <p className="text-sm text-muted">{tp('pay.honest')}</p>

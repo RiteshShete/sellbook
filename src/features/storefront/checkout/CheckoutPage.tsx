@@ -13,7 +13,10 @@ import { fetchCustomerProfile } from '../customerApi'
 import { useAddresses, useDeliveryQuote, useStoreCatalog, useStoreShop } from '../hooks/useStore'
 import { tp } from '../i18nPages'
 import { storefrontPath } from '../paths'
+import { utrProblem } from '../track/utr'
 import { addressLine, shortPhone } from './addressText'
+import { advanceFor } from './advance'
+import { usePayDetails } from './payDetails'
 import { DetailsStep } from './DetailsStep'
 import { PaymentStep } from './PaymentStep'
 import {
@@ -54,6 +57,7 @@ export function CheckoutPage() {
   })
   const { cart } = useCart(slug)
   const place = usePlaceOrder(slug)
+  const payDetails = usePayDetails(slug)
 
   const [step, setStep] = useState<'details' | 'payment'>('details')
   const [fulfilment, setFulfilment] = useState<'delivery' | 'pickup' | null>(null)
@@ -64,6 +68,7 @@ export function CheckoutPage() {
   const [notes, setNotes] = useState('')
   const [method, setMethod] = useState<'upi' | 'cod' | 'online' | null>(null)
   const [errors, setErrors] = useState<CheckoutErrors>({})
+  const [utr, setUtr] = useState('')
   const savedList = saved.data ?? []
   const addressId = addressChoice === undefined ? (savedList[0]?.id ?? null) : addressChoice
   const quote = useDeliveryQuote(slug, pincodeFor(addressId, savedList, typed.pincode))
@@ -144,6 +149,17 @@ export function CheckoutPage() {
     address: delivery ? addressLine(picked ?? address) : (shop.data.pickup_address ?? ''),
   }
 
+  // The UPI card before Place Order: only for a UPI order, or the advance of a Pay on Delivery order, and only when the details loaded.
+  const advancePercent = shop.data.cod_advance_percent ?? 0
+  const upiAmount =
+    chosenMethod === 'upi' ? totals.total : chosenMethod === 'cod' && advancePercent > 0 ? advanceFor(totals.total, advancePercent) : 0
+  const payUpi = payDetails.data?.upi_id
+  const upi =
+    payUpi && upiAmount > 0
+      ? { amount: upiAmount, advance: chosenMethod === 'cod', shopName: shop.data.name, details: { upi_id: payUpi, payee_name: payDetails.data?.payee_name ?? null } }
+      : null
+  const utrError = upi !== null && utrProblem(utr) !== null
+
   function onContinue() {
     const found = shop.data ? validateCheckout(input, shop.data) : {}
     setErrors(found)
@@ -191,9 +207,13 @@ export function CheckoutPage() {
           onMethod={setMethod}
           blocked={notDelivered ? tp('checkout.noDelivery') : stuck ? tp('checkout.stuck') : null}
           failure={place.isError ? place.error.message : null}
-          advancePercent={shop.data.cod_advance_percent ?? 0}
+          advancePercent={advancePercent}
+          upi={upi}
+          utr={utr}
+          onUtr={setUtr}
+          utrError={utrError}
           placing={place.isPending}
-          onPlace={() => place.mutate({ input, remember })}
+          onPlace={() => place.mutate({ input, remember, utr: upi ? utr : '' })}
         />
       )}
     </StorePage>
