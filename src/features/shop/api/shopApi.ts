@@ -27,7 +27,7 @@ import {
   type PublishResult,
   type Shop,
 } from '../schemas'
-import { BulkOfferRequest, UpdateShopRequest } from '../../storefront/contract'
+import { BulkOfferRequest, UpdateShopRequest } from '../../storefront/contractOwner'
 
 export async function fetchShop(client: SupabaseClient): Promise<Shop | null> {
   const { data, error } = await client.from('shops').select(SHOP_COLUMNS).maybeSingle()

@@ -7,7 +7,7 @@ export const isCustomerOrder = (o: Pick<Order, 'source'>): boolean => o.source =
 
 export type ActionReason = 'confirm' | 'verify' | 'refund' | 'collect'
 
-type OrderState = Pick<Order, 'source' | 'status' | 'confirmation_status' | 'payment_status' | 'payment_claim_status'> & Partial<Pick<Order, 'payment_method' | 'refund_done_at'>>
+type OrderState = Pick<Order, 'source' | 'status' | 'confirmation_status' | 'payment_status' | 'payment_claim_status'> & Partial<Pick<Order, 'payment_method' | 'refund_done_at' | 'advance_paid_at'>>
 
 /**
  * Why a customer order needs the shop: it waits to be confirmed, the customer says they paid (check your bank), or it
@@ -16,7 +16,7 @@ type OrderState = Pick<Order, 'source' | 'status' | 'confirmation_status' | 'pay
 export function actionReasons(o: OrderState): ActionReason[] {
   if (!isCustomerOrder(o)) return []
   if (o.confirmation_status === 'declined') {
-    return !o.refund_done_at && (o.payment_status === 'paid' || o.payment_claim_status === 'claimed') ? ['refund'] : []
+    return !o.refund_done_at && (o.payment_status === 'paid' || o.payment_claim_status === 'claimed' || !!o.advance_paid_at) ? ['refund'] : []
   }
   if (o.status === 'cancelled') return []
   const reasons: ActionReason[] = []
@@ -27,9 +27,16 @@ export function actionReasons(o: OrderState): ActionReason[] {
   return reasons
 }
 
+/** Pay on delivery with an advance: what is due up front, whether the owner verified it, and what is left to collect (paise). */
+export function advanceInfo(o: Pick<Order, 'payment_method' | 'advance_due' | 'advance_paid_at' | 'total'>): { due: number; paid: boolean; balance: number } | null {
+  if (o.payment_method !== 'cod' || !o.advance_due || o.advance_due <= 0) return null
+  const paid = !!o.advance_paid_at
+  return { due: o.advance_due, paid, balance: paid ? o.total - o.advance_due : o.total }
+}
+
 /** Server-side filter (PostgREST or()) for the orders that may need action; actionReasons() makes the final call. */
 export const NEEDS_ACTION_FILTER =
-  'and(confirmation_status.eq.pending,status.neq.cancelled),payment_claim_status.eq.claimed,and(confirmation_status.eq.declined,payment_status.eq.paid,refund_done_at.is.null),and(status.eq.ready,payment_method.eq.cod,payment_status.eq.pending)'
+  'and(confirmation_status.eq.pending,status.neq.cancelled),payment_claim_status.eq.claimed,and(confirmation_status.eq.declined,payment_status.eq.paid,refund_done_at.is.null),and(confirmation_status.eq.declined,advance_paid_at.not.is.null,refund_done_at.is.null),and(status.eq.ready,payment_method.eq.cod,payment_status.eq.pending)'
 
 /** "3 h" / "1 day" when a customer order has waited this long for confirmation (2 hours or more), else null. */
 export function waitedLabel(createdAt: string, now: number = Date.now()): string | null {

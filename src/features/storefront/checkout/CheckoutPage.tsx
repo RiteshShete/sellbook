@@ -191,6 +191,7 @@ export function CheckoutPage() {
           onMethod={setMethod}
           blocked={notDelivered ? t('checkout.noDelivery') : stuck ? t('checkout.stuck') : null}
           failure={place.isError ? place.error.message : null}
+          advancePercent={shop.data.cod_advance_percent ?? 0}
           placing={place.isPending}
           onPlace={() => place.mutate({ input, remember })}
         />

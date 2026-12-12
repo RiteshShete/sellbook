@@ -1,3 +1,4 @@
+import { formatINR } from '../../../lib/money'
 import { Ico } from '../components/Ico'
 import { t } from '../i18n'
 
@@ -20,17 +21,20 @@ export function PaymentMethods({
   value,
   onChange,
   error,
+  advance,
 }: {
   methods: Method[]
   value: Method
   onChange: (m: Method) => void
   error?: string
+  /** Pay on delivery with an advance: the shop's percent and what it comes to for this order. */
+  advance?: { percent: number; amount: number }
 }) {
   return (
     <fieldset className="flex flex-col gap-2.5">
       <legend className="mb-2.5 pt-2 font-semibold leading-6">{'Payment'}</legend>
       {methods.map((m) => {
-        const sub = SUB[m]
+        const sub = m === 'cod' && advance ? `Pay ${advance.percent}% (${formatINR(advance.amount)}) now by UPI, the rest on delivery` : SUB[m]
         return (
           <label
             key={m}
@@ -61,6 +65,11 @@ export function PaymentMethods({
           </label>
         )
       })}
+      {value === 'cod' && advance && (
+        <p className="px-1 text-sm text-muted">
+          After you place the order you pay {formatINR(advance.amount)} by UPI first. You pay the rest when you receive it.
+        </p>
+      )}
       {value === 'upi' && (
         <p className="px-1 text-sm text-muted">
           You will see the QR code and the UPI ID right after you place the order.

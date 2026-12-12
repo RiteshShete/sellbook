@@ -10,7 +10,7 @@ import { usePaymentActions, useStoreShop } from '../hooks/useStore'
 import { t } from '../i18n'
 import type { CustomerOrder } from '../types'
 import { ClaimSheet } from './ClaimSheet'
-import { paymentView } from './paymentView'
+import { advanceOpen, codBalance, paymentView, payNowAmount } from './paymentView'
 
 function copy(text: string) {
   navigator.clipboard.writeText(text).then(() => toast.success(t('order.copied')), () => toast.error(t('order.copyFailed')))
@@ -22,7 +22,7 @@ const box = 'flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4
 function upiLink(o: CustomerOrder): string | null {
   if (o.payment.upi_id === null || o.payment.payee_name === null) return null
   try {
-    return buildUpiUri({ vpa: o.payment.upi_id, payeeName: o.payment.payee_name, amount: o.total, note: orderUpiNote(o.order_no, o.shop.name) })
+    return buildUpiUri({ vpa: o.payment.upi_id, payeeName: o.payment.payee_name, amount: payNowAmount(o), note: orderUpiNote(o.order_no, o.shop.name) })
   } catch {
     return null
   }
@@ -41,7 +41,8 @@ export function PaymentPanel({ order, slug }: { order: CustomerOrder; slug: stri
   const [switching, setSwitching] = useState(false)
   const link = view === 'pay' || view === 'rejected' ? upiLink(order) : null
   const qr = useQuery({ queryKey: queryKeys.upiQr(link ?? ''), queryFn: () => upiQrDataUrl(link ?? ''), enabled: link !== null, staleTime: Infinity })
-  const amount = formatINR(order.total)
+  const amount = formatINR(payNowAmount(order))
+  const advance = advanceOpen(order)
 
   if (view === 'none') return null
   if (view === 'paid') {
@@ -56,7 +57,8 @@ export function PaymentPanel({ order, slug }: { order: CustomerOrder; slug: stri
     return (
       <section className={box} aria-label={t('pay.title')}>
         <h2 className="font-medium">{t('pay.cod')}</h2>
-        <p>{t('pay.codBody', { amount })}</p>
+        <p>{t('pay.codBody', { amount: formatINR(codBalance(order)) })}</p>
+        {order.payment.advance_paid && <p className="text-sm text-muted">Your advance of {formatINR(order.payment.advance_due ?? 0)} is confirmed.</p>}
       </section>
     )
   }
@@ -113,6 +115,7 @@ export function PaymentPanel({ order, slug }: { order: CustomerOrder; slug: stri
       )}
       <h2 className="font-medium">{t('pay.amount')}</h2>
       <p className="text-3xl font-semibold tabular-nums">{amount}</p>
+      {advance && <p className="text-sm text-muted">Advance for Pay on delivery. You pay the other {formatINR(order.total - payNowAmount(order))} when you receive your order.</p>}
       {order.payment.payee_name && <p className="text-sm text-muted">{t('pay.to', { payee: order.payment.payee_name })}</p>}
       {link && (
         <a href={link} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-4 font-medium text-primary-fg">
@@ -122,7 +125,7 @@ export function PaymentPanel({ order, slug }: { order: CustomerOrder; slug: stri
       <Button variant="secondary" onClick={() => copy(order.payment.upi_id ?? '')}>
         <Copy className="h-5 w-5" /> {t('pay.copyUpi')}: {order.payment.upi_id}
       </Button>
-      <Button variant="secondary" onClick={() => copy(paiseToDecimalString(order.total))}>
+      <Button variant="secondary" onClick={() => copy(paiseToDecimalString(payNowAmount(order)))}>
         <Copy className="h-5 w-5" /> {t('pay.copyAmount')}
       </Button>
       {qr.data && (
@@ -138,7 +141,7 @@ export function PaymentPanel({ order, slug }: { order: CustomerOrder; slug: stri
       ) : (
         <p role="alert" className="text-sm text-danger-ink">{t('pay.limit')}</p>
       )}
-      {view !== 'pay' && shop.data?.pay_cod && (
+      {view !== 'pay' && !advance && order.payment.method === 'upi' && shop.data?.pay_cod && (
         <Button variant="secondary" block onClick={() => setSwitching(true)}>{t('pay.codInstead')}</Button>
       )}
       <ClaimSheet

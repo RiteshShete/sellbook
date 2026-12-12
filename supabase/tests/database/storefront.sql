@@ -97,7 +97,7 @@ select is((select public.set_shop_published(true) ->> 'published'), 'true', 'B p
 reset role;
 set local role anon;
 select is((select array(select jsonb_object_keys(public.storefront_shop('a-foods')) order by 1)),
-  array['accepts_orders', 'banner_text', 'city', 'closed_message', 'delivery_fee', 'delivery_mode', 'delivery_note',
+  array['accepts_orders', 'banner_text', 'city', 'closed_message', 'cod_advance_percent', 'delivery_fee', 'delivery_mode', 'delivery_note',
         'earliest_date', 'free_delivery_above', 'fssai_no', 'lead_time_hours', 'logo_path', 'min_order', 'name',
         'pay_cod', 'pay_upi', 'pickup_address', 'slug', 'tagline', 'whatsapp'],
   'T17 shop JSON has exactly the allow-listed keys (no upi_id, owner_id)');

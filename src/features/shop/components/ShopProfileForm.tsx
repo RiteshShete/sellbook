@@ -14,6 +14,7 @@ export function ShopProfileForm({ shop }: { shop: Shop }) {
   const [sells, setSells] = useState(shop.sells)
   const [payUpi, setPayUpi] = useState(shop.pay_upi)
   const [payCod, setPayCod] = useState(shop.pay_cod)
+  const [advance, setAdvance] = useState(String(shop.cod_advance_percent))
   const [errors, setErrors] = useState<Record<string, string>>({})
   const save = useUpdateShop('Saved')
 
@@ -23,9 +24,11 @@ export function ShopProfileForm({ shop }: { shop: Shop }) {
     const phone = whatsapp.trim() === '' ? null : normalizePhone(whatsapp)
     if (whatsapp.trim() !== '' && phone === null) found.whatsapp = 'Enter a valid 10-digit mobile number'
     if (!payUpi && !payCod) found.pay = 'Keep at least one way to pay switched on'
+    const pct = payCod && advance.trim() !== '' ? Number(advance) : 0
+    if (!Number.isInteger(pct) || pct < 0 || pct > 90) found.advance = 'Enter a whole number from 0 to 90'
     setErrors(found)
     if (Object.keys(found).length > 0) return
-    save.mutate({ tagline, city, fssai_no: fssai, whatsapp: phone, pay_upi: payUpi, pay_cod: payCod, sells })
+    save.mutate({ tagline, city, fssai_no: fssai, whatsapp: phone, pay_upi: payUpi, pay_cod: payCod, cod_advance_percent: pct, sells })
   }
 
   return (
@@ -55,6 +58,21 @@ export function ShopProfileForm({ shop }: { shop: Shop }) {
       />
       <Switch label="Customers can pay by UPI" checked={payUpi} onChange={setPayUpi} />
       <Switch label="Customers can pay on delivery or pickup" checked={payCod} onChange={setPayCod} />
+      {payCod && (
+        <Input
+          label="Advance for pay on delivery (% paid by UPI first, 0 = none)"
+          type="number"
+          inputMode="numeric"
+          min={0}
+          max={90}
+          value={advance}
+          onChange={(e) => setAdvance(e.target.value)}
+          error={errors.advance}
+        />
+      )}
+      {payCod && (
+        <p className="text-sm text-muted">The customer pays this part by UPI first and you collect the rest on delivery. It needs your UPI ID and payee name in Settings.</p>
+      )}
       {errors.pay && <p className="text-sm text-danger">{errors.pay}</p>}
       <p className="text-sm text-muted">
         Your shop name, UPI ID and payee name are in{' '}
