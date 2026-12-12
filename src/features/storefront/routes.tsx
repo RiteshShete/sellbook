@@ -49,7 +49,7 @@ export const storefrontRoutes: RouteObject[] = [
         handle: OWN_BAR,
         lazy: lazyStore(() => import('./track/OrderPlacedPage'), 'OrderPlacedPage'),
       },
-      { path: 'orders/:orderId', lazy: lazyStore(() => import('./track/OrderPage'), 'OrderPage') },
+      { path: 'orders/:orderId', handle: OWN_BAR, lazy: lazyStore(() => import('./track/OrderPage'), 'OrderPage') },
       { path: 'login', lazy: lazyStore(() => import('./auth/StoreLoginPage'), 'StoreLoginPage') },
       {
         path: 'signup',

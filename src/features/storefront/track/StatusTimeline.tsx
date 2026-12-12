@@ -1,9 +1,9 @@
-import { Check } from 'lucide-react'
+import { Ico } from '../components/Ico'
 import { tp } from '../i18nPages'
 import type { CustomerOrder } from '../types'
 import { orderEnding, orderSteps } from './timeline'
 
-/** Placed, Confirmed, Ready, Delivered, or how the order ended (the shop's reason is shown by the order page). */
+/** Placed, Confirmed, Ready, Delivered (Figma 874:121), or how the order ended (the shop's reason is shown by the order page). */
 export function StatusTimeline({ order }: { order: Pick<CustomerOrder, 'status' | 'confirmation_status'> }) {
   const ending = orderEnding(order)
   if (ending) {
@@ -14,13 +14,16 @@ export function StatusTimeline({ order }: { order: Pick<CustomerOrder, 'status' 
     )
   }
   return (
-    <ol className="flex items-start justify-between gap-1" aria-label={tp('order.progress')}>
-      {orderSteps(order).map((s) => (
-        <li key={s.key} className="flex min-w-0 flex-1 flex-col items-center gap-1 text-center" aria-current={s.state === 'current' ? 'step' : undefined}>
-          <span className={`grid h-8 w-8 place-items-center rounded-full border text-sm ${s.state === 'done' ? 'border-success bg-success-soft text-success-ink' : s.state === 'current' ? 'border-text bg-surface-2' : 'border-border text-muted'}`}>
-            {s.state === 'done' ? <Check className="h-4 w-4" aria-hidden /> : null}
+    <ol className="flex" aria-label={tp('order.progress')}>
+      {orderSteps(order).map((s, i) => (
+        <li key={s.key} className="relative flex min-w-0 flex-1 flex-col items-center gap-1.5 text-center" aria-current={s.state === 'current' ? 'step' : undefined}>
+          {i > 0 && <span aria-hidden className="absolute left-[-50%] right-[50%] top-3 h-0.5 bg-border" />}
+          <span
+            className={`relative grid h-[26px] w-[26px] place-items-center rounded-full ${s.state === 'done' ? 'bg-success text-on-success' : s.state === 'current' ? 'border-[1.5px] border-text bg-surface' : 'border border-border-strong bg-surface'}`}
+          >
+            {s.state === 'done' && <Ico name="check" size={14} />}
           </span>
-          <span className={`text-xs ${s.state === 'todo' ? 'text-muted' : 'font-medium'}`}>{tp(`order.step.${s.key}`)}</span>
+          <span className={`text-xs ${s.state === 'todo' ? 'font-medium text-muted' : 'font-semibold'}`}>{tp(`order.step.${s.key}`)}</span>
           <span className="sr-only">{tp(`order.state.${s.state}`)}</span>
         </li>
       ))}
