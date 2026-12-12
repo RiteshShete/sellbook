@@ -123,6 +123,6 @@ export async function deleteAddress(client: SupabaseClient, id: string): Promise
   if (error) fail(error)
 }
 
-/** Product and logo pictures are public files; the grid asks for the small one. */
+/** Product pictures are public files and the grid asks for the small one. Logos and banners have no thumbnail: ask for the full file. */
 export const imageUrl = (client: SupabaseClient, path: string, thumb = false): string =>
   client.storage.from('catalog').getPublicUrl(thumb ? thumbPath(path) : path).data.publicUrl
