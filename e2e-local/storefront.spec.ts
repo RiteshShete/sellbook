@@ -133,7 +133,7 @@ test('a new visitor browses, orders, and the owner sees it', async ({ page, brow
 
   // ---- the order page
   await expect(page.getByRole('heading', { name: /Order #1/ })).toBeVisible()
-  await expect(page.getByText(/2 × Chakli/)).toBeVisible()
+  await expect(page.getByRole('listitem').filter({ hasText: 'Chakli' }).filter({ hasText: /2 ×/ })).toBeVisible()
   await expect(page.getByText('Total', { exact: true }).locator('xpath=following-sibling::dd[1]')).toHaveText('₹260')
   await expect(page.getByRole('list', { name: 'Order progress' })).toBeVisible()
   await accessible(page, 'the order page')
@@ -143,7 +143,7 @@ test('a new visitor browses, orders, and the owner sees it', async ({ page, brow
   await expect(ownerPage.getByText(customer.name).first()).toBeVisible()
 
   // ---- the customer can cancel while the shop has not confirmed it
-  await page.getByRole('button', { name: 'Cancel this order' }).click()
+  await page.getByRole('button', { name: 'Cancel order', exact: true }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Cancel this order' }).click()
   await expect(page.getByText('This order was cancelled')).toBeVisible()
   expect(sql(`select status::text from public.orders where owner_id = '${ownerId}'`)).toBe(
