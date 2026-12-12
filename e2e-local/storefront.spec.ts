@@ -138,6 +138,13 @@ test('a new visitor browses, orders, and the owner sees it', async ({ page, brow
   await expect(page.getByRole('list', { name: 'Order progress' })).toBeVisible()
   await accessible(page, 'the order page')
 
+  // ---- the orders list
+  await page.getByRole('link', { name: 'Your orders' }).click()
+  await expect(page.getByRole('heading', { name: 'Your orders' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Track Order' })).toBeVisible()
+  await accessible(page, 'the orders list')
+  await page.goBack()
+
   // ---- the owner sees it on the board, another device, no refresh needed beyond opening Home
   await ownerPage.goto('/')
   await expect(ownerPage.getByText(customer.name).first()).toBeVisible()
