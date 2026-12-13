@@ -38,7 +38,7 @@ jobs:
           npx playwright test -c playwright.local.config.ts
       - name: Keep the browser test results of a failed run
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-results
           path: test-results/
