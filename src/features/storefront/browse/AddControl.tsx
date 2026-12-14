@@ -51,7 +51,7 @@ export function AddControl({
           type="button"
           aria-label={t('product.quickAdd', { name: product.name })}
           onClick={() => {
-            add(only.id, only.effective_price)
+            add(only.id, only.effective_price, 1, only.stock_left ?? undefined)
             toast.success(t('product.added'))
           }}
           className={`${pill} border-teal text-teal active:opacity-80`}
@@ -84,7 +84,8 @@ export function AddControl({
           type="button"
           className={step}
           aria-label={t('cart.more', { name: product.name })}
-          onClick={() => set(only.id, qty + 1, only.effective_price)}
+          disabled={only.stock_left != null && qty >= only.stock_left}
+          onClick={() => set(only.id, qty + 1, only.effective_price, only.stock_left ?? undefined)}
         >
           +
         </button>

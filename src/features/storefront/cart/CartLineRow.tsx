@@ -88,6 +88,7 @@ export function CartLineRow({ line, onQty, onRemove }: Props) {
                 type="button"
                 aria-label={t('cart.more', { name: full })}
                 className={`${step} -my-1`}
+                disabled={line.variant?.stock_left != null && line.qty >= line.variant.stock_left}
                 onClick={() => onQty(line.qty + 1)}
               >
                 <Ico name="plus" size={16} />

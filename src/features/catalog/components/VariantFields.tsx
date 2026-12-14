@@ -118,6 +118,17 @@ export function VariantFields({
           error={errors?.cost}
         />
       </div>
+      <Input
+        label="In stock (optional)"
+        inputMode="numeric"
+        placeholder="Not counted"
+        value={variant.stockText ?? ''}
+        onChange={(e) => onChange({ stockText: e.target.value })}
+        error={errors?.stock}
+      />
+      <p className="-mt-2 text-xs text-muted">
+        Leave empty if you don't count pieces. With a number, the shop shows "Only N left" and stops orders at 0.
+      </p>
       <div className="flex flex-wrap items-center gap-1">
         <Switch
           label={variant.is_active ? 'Active' : 'Hidden when taking orders'}

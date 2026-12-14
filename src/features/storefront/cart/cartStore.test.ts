@@ -98,3 +98,19 @@ describe('storage', () => {
     expect(() => saveCart(broken, 's', addLine(EMPTY_CART, A, 1))).not.toThrow()
   })
 })
+
+describe('stock cap', () => {
+  it('cuts a quantity down to the pieces left', () => {
+    const c = addLine(EMPTY_CART, 'v1', 100, 5, 3)
+    expect(c.lines[0]?.qty).toBe(3)
+    expect(setQty(c, 'v1', 9, 100, 2).lines[0]?.qty).toBe(2)
+  })
+  it('adding to an existing line stops at the pieces left', () => {
+    const c = addLine(addLine(EMPTY_CART, 'v1', 100, 2, 3), 'v1', 100, 2, 3)
+    expect(c.lines[0]?.qty).toBe(3)
+  })
+  it('refuses to add a sold-out variant, and has no cap when stock is not counted', () => {
+    expect(addLine(EMPTY_CART, 'v1', 100, 1, 0).lines).toHaveLength(0)
+    expect(addLine(EMPTY_CART, 'v1', 100, 7).lines[0]?.qty).toBe(7)
+  })
+})

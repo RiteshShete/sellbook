@@ -45,21 +45,22 @@ export function saveCart(storage: StorageLike | null, slug: string, cart: Cart):
 }
 
 /** Adds `qty` of a variant (merging with an existing line); caps one line at 50 and the cart at 30 lines. */
-export function addLine(cart: Cart, variantId: string, price: number, qty = 1): Cart {
+export function addLine(cart: Cart, variantId: string, price: number, qty = 1, max?: number): Cart {
   const existing = cart.lines.find((l) => l.variantId === variantId)
   if (existing) {
-    return setQty(cart, variantId, existing.qty + qty, price)
+    return setQty(cart, variantId, existing.qty + qty, price, max)
   }
-  if (cart.lines.length >= LIMITS.maxLines) return cart
-  return { lines: [...cart.lines, { variantId, qty: Math.min(LIMITS.maxQty, Math.max(1, qty)), seen: price }] }
+  if (cart.lines.length >= LIMITS.maxLines || max === 0) return cart
+  return { lines: [...cart.lines, { variantId, qty: Math.min(LIMITS.maxQty, max ?? LIMITS.maxQty, Math.max(1, qty)), seen: price }] }
 }
 
 /** Sets a quantity (0 removes the line). `price` refreshes the price the customer last saw. */
-export function setQty(cart: Cart, variantId: string, qty: number, price?: number): Cart {
+/** `max` = pieces left when the shop counts stock; a quantity above it is cut down to it. */
+export function setQty(cart: Cart, variantId: string, qty: number, price?: number, max?: number): Cart {
   if (qty <= 0) return removeLine(cart, variantId)
   return {
     lines: cart.lines.map((l) =>
-      l.variantId === variantId ? { ...l, qty: Math.min(LIMITS.maxQty, qty), seen: price ?? l.seen } : l,
+      l.variantId === variantId ? { ...l, qty: Math.min(LIMITS.maxQty, max ?? LIMITS.maxQty, qty), seen: price ?? l.seen } : l,
     ),
   }
 }

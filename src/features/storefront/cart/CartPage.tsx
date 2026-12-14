@@ -89,7 +89,7 @@ export function CartPage() {
           <CartLineRow
             key={l.variantId}
             line={l}
-            onQty={(q) => set(l.variantId, q, l.unitPrice)}
+            onQty={(q) => set(l.variantId, q, l.unitPrice, l.variant?.stock_left ?? undefined)}
             onRemove={() => remove(l.variantId)}
           />
         ))}

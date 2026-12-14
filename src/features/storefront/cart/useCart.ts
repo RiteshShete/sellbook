@@ -40,8 +40,10 @@ export function useCart(slug: string) {
   const cart = useSyncExternalStore(subscribe, () => read(slug), () => EMPTY_CART)
   return {
     cart,
-    add: (variantId: string, price: number, qty = 1) => write(slug, addLine(read(slug), variantId, price, qty)),
-    set: (variantId: string, qty: number, price?: number) => write(slug, setQty(read(slug), variantId, qty, price)),
+    add: (variantId: string, price: number, qty = 1, max?: number) =>
+      write(slug, addLine(read(slug), variantId, price, qty, max)),
+    set: (variantId: string, qty: number, price?: number, max?: number) =>
+      write(slug, setQty(read(slug), variantId, qty, price, max)),
     remove: (variantId: string) => write(slug, removeLine(read(slug), variantId)),
     clear: () => write(slug, EMPTY_CART),
   }
