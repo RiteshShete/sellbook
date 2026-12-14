@@ -30,7 +30,7 @@ export function BuyBar({
       <div className="mx-auto flex max-w-2xl items-center justify-between gap-3">
         <p className="flex min-w-0 items-center gap-1.5">
           {price !== null && (
-            <span className="rounded-md bg-success px-[3px] text-[27px] font-semibold leading-[33px] text-on-success">
+            <span className="text-[27px] font-semibold leading-[33px] text-text">
               {formatINR(price)}
             </span>
           )}
