@@ -160,6 +160,7 @@ test.describe(`screens (${label})`, () => {
     await page.getByRole('button', { name: 'Midnight' }).click()
     await expect(preview).toHaveAttribute('data-shop-mode', 'dark')
     await expect(page.getByRole('button', { name: 'Save look' })).toBeEnabled()
+    await page.getByText('Set your own colours and fonts').click() // the colour fields sit in a closed <details>
     await page.getByLabel('Text', { exact: true }).fill('#101418')
     await expect(page.getByRole('alert').filter({ hasText: 'too faint' })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Save look' })).toBeDisabled()

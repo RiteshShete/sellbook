@@ -30,9 +30,9 @@ export function DeliveryCard({ order }: { order: OrderListRow }) {
           <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-avatar-peach text-base font-semibold text-text tabular-nums">
             {order.order_no}
           </span>
-          <span className="flex min-w-0 flex-1 items-center justify-between gap-1.5">
+          <span className="flex min-w-0 flex-1 flex-col gap-1">
             <span className="truncate font-medium">{order.customer_name}</span>
-            <span className="flex shrink-0 items-center gap-1.5">
+            <span className="flex flex-wrap items-center gap-1.5">
               {paid ? (
                 <PaymentBadge order={order} />
               ) : (
@@ -86,7 +86,8 @@ export function DeliveryCard({ order }: { order: OrderListRow }) {
             aria-label={`Call ${order.customer_name}`}
             className={`${ICON_BUTTON} w-40 shrink-0 px-4`}
           >
-            <Phone className="h-5 w-5" />
+            <Phone className="h-5 w-5" aria-hidden />
+            <span className="ml-2 text-sm font-medium">Call</span>
           </a>
         )}
         <AnimatedActionButton

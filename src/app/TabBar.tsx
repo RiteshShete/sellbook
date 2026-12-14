@@ -79,7 +79,7 @@ export function TabBar() {
             <TabGlyph tab={t} active={active} />
             {t.count ? (
               <span
-                className="absolute top-[-3px] left-1/2 flex h-4 min-w-4 items-center justify-center rounded-full bg-teal px-1 text-[11px] leading-none font-semibold text-on-accent tabular-nums"
+                className="absolute top-[-3px] left-1/2 flex h-4 min-w-4 items-center justify-center rounded-full bg-teal px-1 text-xs leading-none font-semibold text-on-accent tabular-nums"
                 aria-label={`${t.count} waiting`}
               >
                 {t.count > 99 ? '99+' : t.count}

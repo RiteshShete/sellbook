@@ -21,7 +21,7 @@ export function NewOrderCard({ order }: { order: OrderListRow }) {
       <Link to={`/orders/${order.id}`} className="flex flex-col gap-1">
         <div className="flex items-center justify-between gap-3">
           <span className="min-w-0 truncate text-lg font-semibold">
-            <span className="text-base font-medium text-muted">#{order.order_no}</span>{' '}
+            <span className="text-base font-medium text-muted">{order.order_no}</span>{' '}
             {order.customer_name}
           </span>
           <span className="shrink-0">
