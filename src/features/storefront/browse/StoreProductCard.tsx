@@ -75,7 +75,7 @@ export function StoreProductCard({
           {from !== null && (
             <p className="flex items-center gap-1">
               <span
-                className={`rounded bg-success px-0.5 font-semibold text-on-success ${compact ? 'text-base leading-5' : 'text-lg leading-[22px]'}`}
+                className={`font-semibold text-text ${compact ? 'text-base leading-5' : 'text-lg leading-[22px]'}`}
               >
                 {formatINR(from)}
               </span>

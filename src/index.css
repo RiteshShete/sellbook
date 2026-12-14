@@ -53,7 +53,7 @@
    */
   --danger: #dc2626;
   --success: #15803d;
-  --on-success: #ffffff; /* text on a solid success fill (the storefront price tags) */
+  --on-success: #ffffff; /* text on a solid success fill (step dots, the Recommended tag) */
   --warning: #b45309;
 
   /*
