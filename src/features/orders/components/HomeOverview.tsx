@@ -73,7 +73,7 @@ function Card({ tone, Icon, label, value, format, failed = false, to }: CardProp
       replace={to.startsWith('/?')}
       className={`flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl px-3 py-2.5 text-left text-text ${tone}`}
     >
-      <span className="flex items-center gap-1 text-sm leading-5 font-medium">
+      <span className="flex flex-col items-start gap-0.5 text-sm leading-5 font-medium whitespace-nowrap">
         <Icon size={20} aria-hidden className="shrink-0" />
         {label}
       </span>
