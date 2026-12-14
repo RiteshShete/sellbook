@@ -16,11 +16,11 @@ function show(v: VariantDraft) {
 }
 
 describe('VariantFields: unit "Size" (clothing)', () => {
-  it('offers XS to XXL once the unit is "Size", and the choice becomes the name', () => {
+  it('offers XS to 6XL once the unit is "Size", and the choice becomes the name', () => {
     const onChange = show(draft())
     fireEvent.change(screen.getByLabelText('Unit'), { target: { value: 'size' } })
     const sizes = screen.getByLabelText('Size') as HTMLSelectElement
-    expect([...sizes.options].map((o) => o.text)).toEqual(['Choose', 'XS', 'S', 'M', 'L', 'XL', 'XXL'])
+    expect([...sizes.options].map((o) => o.text)).toEqual(['Choose', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL', '6XL'])
     expect(screen.queryByLabelText('Name (optional)')).toBeNull()
     fireEvent.change(sizes, { target: { value: 'M' } })
     expect(onChange).toHaveBeenLastCalledWith({ name: 'M', sizeText: '' })
