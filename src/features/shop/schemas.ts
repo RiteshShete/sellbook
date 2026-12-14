@@ -88,7 +88,14 @@ export const MISSING_TEXT: Record<(typeof PublishChecklistItems)[number], string
 }
 
 /** The product's online details and pictures. */
+export const DetailRowSchema = z.object({ label: z.string(), value: z.string() })
+export type DetailRow = z.infer<typeof DetailRowSchema>
+
 export const OnlineDetailsSchema = z.object({
+  /** Label + value rows (Fabric: Cotton); missing before the details migration. */
+  details: z.array(DetailRowSchema).nullish().transform((v) => v ?? []),
+  /** Made to order: ready in this many days (display only). */
+  lead_time_days: z.number().int().nullish().transform((v) => v ?? null),
   description: z.string().nullable(),
   ingredients: z.string().nullable(),
   allergens: z.array(z.string()),
@@ -100,8 +107,37 @@ export const OnlineDetailsSchema = z.object({
 })
 export type OnlineDetails = z.infer<typeof OnlineDetailsSchema>
 
+export const MAX_DETAIL_ROWS = 8
+
+/** The rows as typed -> the rows to save. A row left completely empty is dropped; a half-filled one is an error. */
+export function parseDetailRows(rows: DetailRow[]): { ok: true; value: DetailRow[] } | { ok: false; error: string } {
+  const out: DetailRow[] = []
+  for (const r of rows) {
+    const label = r.label.trim()
+    const value = r.value.trim()
+    if (label === '' && value === '') continue
+    if (label === '' || value === '') return { ok: false, error: 'Fill both the name and the value of every detail, or remove the row.' }
+    if (label.length > 30) return { ok: false, error: 'A detail name can be up to 30 characters.' }
+    if (value.length > 200) return { ok: false, error: 'A detail value can be up to 200 characters.' }
+    out.push({ label, value })
+  }
+  if (out.length > MAX_DETAIL_ROWS) return { ok: false, error: `Up to ${MAX_DETAIL_ROWS} details.` }
+  return { ok: true, value: out }
+}
+
+/** "Made to order" days as typed: empty = not made to order. */
+export function parseLeadDays(text: string): { ok: true; value: number | null } | { ok: false; error: string } {
+  const t = text.trim()
+  if (t === '') return { ok: true, value: null }
+  const n = /^\d{1,2}$/.test(t) ? Number(t) : NaN
+  if (!(n >= 1 && n <= 90)) return { ok: false, error: 'Days: a whole number from 1 to 90, or leave empty.' }
+  return { ok: true, value: n }
+}
+
 /** A product counts as food when any food-only detail is saved; there is no separate flag to keep in sync. */
-export function hasFoodDetails(d: OnlineDetails): boolean {
+export function hasFoodDetails(
+  d: Pick<OnlineDetails, 'veg_type' | 'ingredients' | 'shelf_life' | 'allergens' | 'nutrition'>,
+): boolean {
   return !!(
     d.veg_type ||
     d.ingredients ||

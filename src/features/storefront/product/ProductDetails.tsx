@@ -40,7 +40,25 @@ export function ProductDetails({ product, shop }: { product: StoreProduct; shop:
       : null,
     shop.delivery_note,
   ].filter((x): x is string => Boolean(x))
+  const details = product.details ?? []
   const rows: { title: string; body: ReactNode }[] = [
+    ...(details.length > 0
+      ? [
+          {
+            title: tp('product.detailsTitle'),
+            body: (
+              <dl>
+                {details.map((d) => (
+                  <div key={d.label} className="flex justify-between gap-3 border-b border-border py-1 last:border-b-0">
+                    <dt>{d.label}</dt>
+                    <dd className="text-right text-text">{d.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            ),
+          },
+        ]
+      : []),
     ...(product.ingredients
       ? [{ title: tp('product.ingredients'), body: <p>{product.ingredients}</p> }]
       : []),

@@ -116,7 +116,8 @@ export async function endOffers(client: SupabaseClient, variantIds: string[] | n
 
 // ---- Product online details and pictures ------------------------------------------------------------------------------
 
-const DETAIL_COLUMNS = 'description, ingredients, allergens, veg_type, shelf_life, is_available, image_paths, nutrition'
+const DETAIL_COLUMNS =
+  'description, ingredients, allergens, veg_type, shelf_life, is_available, image_paths, nutrition, details, lead_time_days'
 
 export async function fetchOnlineDetails(client: SupabaseClient, productId: string): Promise<OnlineDetails> {
   const { data, error } = await client.from('products').select(DETAIL_COLUMNS).eq('id', productId).single()

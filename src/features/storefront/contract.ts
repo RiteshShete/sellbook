@@ -148,6 +148,10 @@ export const StorefrontProductSchema = z.strictObject({
   allergens: z.array(z.string()),
   veg_type: z.enum(VEG_TYPES).nullable(),
   shelf_life: z.string().nullable(),
+  /** Label + value rows the owner added (Fabric: Cotton); absent before the details migration. */
+  details: z.array(z.strictObject({ label: z.string(), value: z.string() })).nullish(),
+  /** Made to order: ready in N days; null / absent = ready stock. */
+  lead_time_days: z.number().int().nullish(),
   is_available: z.boolean(),
   image_paths: z.array(z.string()).max(LIMITS.maxImages),
   variants: z.array(StorefrontVariantSchema),

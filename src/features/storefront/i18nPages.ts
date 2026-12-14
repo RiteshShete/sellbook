@@ -91,6 +91,8 @@ const pages = {
   'product.nutrition': 'Nutrition per 100 g',
   'product.allergens': 'Allergens',
   'product.shelfLife': 'Shelf life',
+  'product.detailsTitle': 'Details',
+  'product.madeToOrder': 'Made to order · ready in {n} days',
   'product.pictureOf': 'Picture {n} of {total}',
   'product.notFound': 'This product is not available.',
   'cart.empty': 'Your cart is empty',

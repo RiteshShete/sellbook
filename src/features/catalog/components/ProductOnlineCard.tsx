@@ -13,11 +13,14 @@ import {
   NUTRITION_FIELDS,
   hasFoodDetails,
   parseAllergens,
+  parseDetailRows,
+  parseLeadDays,
   parseNutrition,
   type NutritionKey,
   type OnlineDetails,
   type Shop,
 } from '../../shop/schemas'
+import { DetailsFields } from './DetailsFields'
 import { ProductPhotos } from './ProductPhotos'
 
 function OnlineForm({
@@ -38,6 +41,9 @@ function OnlineForm({
   const [veg, setVeg] = useState(d.veg_type ?? '')
   const [shelf, setShelf] = useState(d.shelf_life ?? '')
   const [available, setAvailable] = useState(d.is_available)
+  const [rows, setRows] = useState(d.details)
+  const [leadDays, setLeadDays] = useState(d.lead_time_days === null ? '' : String(d.lead_time_days))
+  const [detailsError, setDetailsError] = useState<string | undefined>()
   const [nutrition, setNutrition] = useState<Partial<Record<NutritionKey, string>>>(() =>
     Object.fromEntries(Object.entries(d.nutrition ?? {}).map(([k, v]) => [k, String(v)])),
   )
@@ -49,6 +55,10 @@ function OnlineForm({
     const n = food ? parseNutrition(nutrition) : { ok: true as const, value: null }
     if (!n.ok) return setNutritionError(n.error)
     setNutritionError(undefined)
+    const dr = parseDetailRows(rows)
+    const ld = parseLeadDays(leadDays)
+    if (!dr.ok || !ld.ok) return setDetailsError(!dr.ok ? dr.error : !ld.ok ? ld.error : undefined)
+    setDetailsError(undefined)
     // Switching "food item" off clears the food-only details, so a non-food product never carries them.
     save.mutate({
       description: description.trim() || null,
@@ -58,6 +68,8 @@ function OnlineForm({
       shelf_life: food ? shelf.trim() || null : null,
       is_available: available,
       nutrition: n.value,
+      details: dr.value,
+      lead_time_days: ld.value,
     })
   }
 
@@ -69,6 +81,7 @@ function OnlineForm({
         maxLength={2000}
         onChange={(e) => setDescription(e.target.value)}
       />
+      <DetailsFields rows={rows} onRows={setRows} leadDays={leadDays} onLeadDays={setLeadDays} error={detailsError} />
       {/* A non-food shop never sees the switch, unless this product already has food details to clear. */}
       {(sells !== 'other' || hasFoodDetails(d)) && (
         <Switch label="This is a food item" checked={food} onChange={setFood} />
