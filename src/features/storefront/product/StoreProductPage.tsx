@@ -92,6 +92,11 @@ export function StoreProductPage() {
           </button>
         </div>
       </div>
+      {product.lead_time_days != null && (
+        <p className="-mt-2 text-sm font-medium text-info-ink">
+          {tp('product.madeToOrder', { n: product.lead_time_days })}
+        </p>
+      )}
       {product.is_available && product.variants.length > 1 && (
         <VariantPicker variants={product.variants} value={variantId} onChange={setChosen} />
       )}

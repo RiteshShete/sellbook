@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import { PublishChecklistItems } from '../storefront/contractOwner'
-import { MISSING_TEXT, OfferVariantSchema, ShopSchema, hasFoodDetails, parseAllergens, parseNutrition, shopRules } from './schemas'
+import {
+  MISSING_TEXT,
+  OfferVariantSchema,
+  OnlineDetailsSchema,
+  ShopSchema,
+  hasFoodDetails,
+  parseAllergens,
+  parseDetailRows,
+  parseLeadDays,
+  parseNutrition,
+  shopRules,
+} from './schemas'
 
 const shopRow = {
   slug: 'a-foods', tagline: null, banner_text: null, city: 'Pune', fssai_no: null, delivery_note: null,
@@ -79,5 +90,30 @@ describe('hasFoodDetails', () => {
     expect(hasFoodDetails({ ...base, veg_type: 'veg' })).toBe(true)
     expect(hasFoodDetails({ ...base, allergens: ['nuts'] })).toBe(true)
     expect(hasFoodDetails({ ...base, nutrition: { protein_g: 3 } })).toBe(true)
+  })
+})
+
+describe('product details rows', () => {
+  it('drops empty rows and trims the rest', () => {
+    expect(parseDetailRows([{ label: ' Fabric ', value: ' Cotton ' }, { label: '', value: '' }])).toEqual({
+      ok: true,
+      value: [{ label: 'Fabric', value: 'Cotton' }],
+    })
+  })
+  it('refuses a half-filled row, long text and more than 8 rows', () => {
+    expect(parseDetailRows([{ label: 'Fabric', value: '' }]).ok).toBe(false)
+    expect(parseDetailRows([{ label: 'x'.repeat(31), value: 'a' }]).ok).toBe(false)
+    expect(parseDetailRows([{ label: 'a', value: 'x'.repeat(201) }]).ok).toBe(false)
+    expect(parseDetailRows(Array.from({ length: 9 }, (_, i) => ({ label: `L${i}`, value: 'v' }))).ok).toBe(false)
+  })
+  it('reads made-to-order days: empty = ready stock, 1 to 90 only', () => {
+    expect(parseLeadDays('')).toEqual({ ok: true, value: null })
+    expect(parseLeadDays(' 7 ')).toEqual({ ok: true, value: 7 })
+    for (const bad of ['0', '91', '2.5', 'abc', '-3']) expect(parseLeadDays(bad).ok, bad).toBe(false)
+  })
+  it('reads a product row from before the migration (no details, no days)', () => {
+    const d = OnlineDetailsSchema.parse({ description: null, ingredients: null, allergens: [], veg_type: null, shelf_life: null, is_available: true, image_paths: [], nutrition: null })
+    expect(d.details).toEqual([])
+    expect(d.lead_time_days).toBeNull()
   })
 })

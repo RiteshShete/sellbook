@@ -104,8 +104,8 @@ select is((select array(select jsonb_object_keys(public.storefront_shop('a-foods
 select is((public.storefront_shop('A-Foods') ->> 'name'), 'A Foods', 'slug lookup is case-insensitive');
 select is((public.storefront_shop('nope')), null, 'unknown slug looks like an unpublished shop');
 select is((select array(select jsonb_object_keys(public.storefront_catalog('a-foods') -> 'products' -> 0) order by 1)),
-  array['allergens', 'category_id', 'description', 'id', 'image_paths', 'ingredients', 'is_available', 'name',
-        'nutrition', 'shelf_life', 'variants', 'veg_type'], 'T17 product JSON keys');
+  array['allergens', 'category_id', 'description', 'details', 'id', 'image_paths', 'ingredients', 'is_available', 'lead_time_days',
+        'name', 'nutrition', 'shelf_life', 'variants', 'veg_type'], 'T17 product JSON keys');
 select is((select array(select jsonb_object_keys(public.storefront_catalog('a-foods') -> 'products' -> 0 -> 'variants' -> 0) order by 1)),
   array['effective_price', 'id', 'name', 'offer_ends_at', 'offer_label', 'offer_price', 'price', 'size_amount', 'size_unit', 'stock_left'],
   'T17 variant JSON has no cost_price (stock_left is the pieces left, null when not counted)');
