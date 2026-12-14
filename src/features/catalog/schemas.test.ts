@@ -222,3 +222,45 @@ describe('validateProductDraft', () => {
     if (!r.ok) expect(r.errors.byVariant.a?.size).toBe('Must be more than 0')
   })
 })
+
+describe('stock in the payload', () => {
+  const base = { key: 'a', name: 'M', price: '10', cost: '', sizeText: '', sizeUnit: 'g' as const, is_active: true }
+  const payload = (v: Partial<typeof base> & { id?: string; stockText?: string; stockOrig?: string }) => {
+    const r = validateProductDraft({ name: 'Shirt', is_active: true, variants: [{ ...base, ...v }] })
+    if (!r.ok) throw new Error('should be valid: ' + JSON.stringify(r.errors))
+    return r.payload.variants[0]
+  }
+
+  it('sends nothing for a variant that is not counted', () => {
+    expect(payload({})).not.toHaveProperty('stock_qty')
+  })
+  it('sends the number for a new counted variant', () => {
+    expect(payload({ stockText: ' 5 ' })).toMatchObject({ stock_qty: 5 })
+    expect(payload({ stockText: '0' })).toMatchObject({ stock_qty: 0 })
+  })
+  it('does not resend an unchanged number (orders may have landed since the form opened)', () => {
+    expect(payload({ id: 'x', stockText: '3', stockOrig: '3' })).not.toHaveProperty('stock_qty')
+  })
+  it('sends the new number when it changed, and null when it was cleared', () => {
+    expect(payload({ id: 'x', stockText: '8', stockOrig: '3' })).toMatchObject({ stock_qty: 8 })
+    expect(payload({ id: 'x', stockText: '', stockOrig: '3' })).toMatchObject({ stock_qty: null })
+  })
+  it('refuses anything that is not a whole number', () => {
+    for (const bad of ['abc', '-1', '2.5', '1000001']) {
+      const r = validateProductDraft({ name: 'Shirt', is_active: true, variants: [{ ...base, stockText: bad }] })
+      expect(r.ok, bad).toBe(false)
+      if (!r.ok) expect(r.errors.byVariant.a?.stock).toBe('Whole number, 0 or more')
+    }
+  })
+  it('opens the form with the number left, not the number once typed', () => {
+    const p = ProductSchema.parse({
+      id: V1,
+      name: 'Shirt',
+      sort_order: 0,
+      is_active: true,
+      variants: [{ id: V1, product_id: V1, name: 'M', price: '10.00', cost_price: null, size_amount: null, size_unit: null,
+        sort_order: 0, is_active: true, deleted_at: null, stock_qty: 10, stock_left: 7 }],
+    })
+    expect(draftFromProduct(p).variants[0]).toMatchObject({ stockText: '7', stockOrig: '7' })
+  })
+})

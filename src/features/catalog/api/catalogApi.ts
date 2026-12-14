@@ -12,16 +12,26 @@ import {
   type UpsertProductPayload,
 } from '../schemas'
 
-const VARIANT_COLUMNS =
-  'variants (id, product_id, name, price, cost_price, size_amount, size_unit, sort_order, is_active, deleted_at)'
+const VARIANT_COLUMNS_BASE = 'id, product_id, name, price, cost_price, size_amount, size_unit, sort_order, is_active, deleted_at'
+const VARIANT_COLUMNS = `variants (${VARIANT_COLUMNS_BASE}, stock_qty)`
 const PRODUCT_SELECT = `id, name, sort_order, is_active, is_available, category_id, ${VARIANT_COLUMNS}`
 /** Without category_id: for a database where the categories migration is not applied yet. */
-const PRODUCT_SELECT_LEGACY = `id, name, sort_order, is_active, ${VARIANT_COLUMNS}`
+const PRODUCT_SELECT_LEGACY = `id, name, sort_order, is_active, variants (${VARIANT_COLUMNS_BASE})`
 
 /** Postgres / PostgREST codes for "this column / table does not exist (yet)". */
 const MISSING_SCHEMA = new Set(['42703', '42P01', 'PGRST204', 'PGRST205'])
 const isMissingSchema = (error: { code?: string } | null) =>
   error !== null && error.code !== undefined && MISSING_SCHEMA.has(error.code)
+
+/** Adds the number left to every counted variant (one call for all of them; none when nothing is counted). */
+async function withStockLeft(client: SupabaseClient, products: Product[]): Promise<Product[]> {
+  const ids = products.flatMap((p) => p.variants.filter((v) => v.stock_qty != null).map((v) => v.id))
+  if (ids.length === 0) return products
+  const { data, error } = await client.rpc('stock_left_for', { p_ids: ids })
+  throwIfError(error)
+  const left = z.record(z.string(), z.number().int().nullable()).parse(data)
+  return products.map((p) => ({ ...p, variants: p.variants.map((v) => ({ ...v, stock_left: left[v.id] ?? null })) }))
+}
 
 /** All live products (active and inactive) with their live variants. */
 export async function fetchProducts(client: SupabaseClient): Promise<Product[]> {
@@ -32,10 +42,11 @@ export async function fetchProducts(client: SupabaseClient): Promise<Product[]> 
   if (isMissingSchema(error)) ({ data, error } = await run(PRODUCT_SELECT_LEGACY))
   throwIfError(error)
   // The server orders by sort_order then name in its own collation; ties are re-sorted Marathi-aware.
-  return z
+  const products = z
     .array(ProductSchema)
     .parse(data)
     .sort((a, b) => a.sort_order - b.sort_order || compareNames(a.name, b.name))
+  return withStockLeft(client, products)
 }
 
 /** One live product, or null if it doesn't exist / is in Trash. */
@@ -45,7 +56,9 @@ export async function fetchProduct(client: SupabaseClient, id: string): Promise<
   let { data, error } = await run(PRODUCT_SELECT)
   if (isMissingSchema(error)) ({ data, error } = await run(PRODUCT_SELECT_LEGACY))
   throwIfError(error)
-  return data === null ? null : ProductSchema.parse(data)
+  if (data === null) return null
+  const [product] = await withStockLeft(client, [ProductSchema.parse(data)])
+  return product ?? null
 }
 
 /** Live categories in the owner's order. `available: false` = the migration is not applied yet. */

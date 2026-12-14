@@ -25,6 +25,10 @@ export const VariantSchema = z.object({
   sort_order: z.number().int(),
   is_active: z.boolean(),
   deleted_at: z.string().nullable(),
+  /** Pieces the owner counts (null = not tracked). Missing before the stock migration. */
+  stock_qty: z.number().int().nullable().optional(),
+  /** Pieces left now (stock minus orders since it was set); filled in by the API for tracked variants. */
+  stock_left: z.number().int().nullable().optional(),
 })
 export type Variant = z.infer<typeof VariantSchema>
 
@@ -77,6 +81,10 @@ export interface VariantDraft {
   /** Size as typed, e.g. "1.25" with unit "kg"; empty = no size. */
   sizeText: string
   sizeUnit: InputUnit
+  /** Pieces in stock as typed; empty = not tracked. Starts as the number left now. */
+  stockText?: string
+  /** What stockText was when the form opened: stock is saved only when it changed (orders may land meanwhile). */
+  stockOrig?: string
   is_active: boolean
 }
 
@@ -102,6 +110,8 @@ export interface UpsertProductPayload {
     size_amount: string | null
     size_unit: SizeUnit | null
     is_active: boolean
+    /** Present only when the owner changed it; null = stop counting. */
+    stock_qty?: number | null
   }[]
 }
 
@@ -110,6 +120,7 @@ export interface VariantErrors {
   price?: string
   cost?: string
   size?: string
+  stock?: string
 }
 
 export interface ProductErrors {
@@ -122,6 +133,11 @@ export type ProductValidation =
   { ok: true; payload: UpsertProductPayload } | { ok: false; errors: ProductErrors }
 
 const paiseText = (p: Paise) => String(fromPaise(p))
+
+const stockText = (v: Variant): string =>
+  v.stock_qty === null || v.stock_qty === undefined ? '' : String(v.stock_left ?? v.stock_qty)
+
+const STOCK_MAX = 1_000_000
 
 export function draftFromProduct(p: Product): ProductDraft {
   return {
@@ -138,6 +154,8 @@ export function draftFromProduct(p: Product): ProductDraft {
         cost: v.cost_price === null ? '' : paiseText(v.cost_price),
         sizeText: size.text,
         sizeUnit: size.unit,
+        stockText: stockText(v),
+        stockOrig: stockText(v),
         is_active: v.is_active,
       }
     }),
@@ -169,6 +187,9 @@ export function validateProductDraft(draft: ProductDraft, id?: string): ProductV
     if (v.cost.trim() !== '' && cost === null) e.cost = 'Invalid amount'
 
     const size = parseSizeInput(v.sizeText, v.sizeUnit)
+    const stockTyped = (v.stockText ?? '').trim()
+    const stock = stockTyped === '' ? null : /^\d{1,7}$/.test(stockTyped) ? Number(stockTyped) : undefined
+    if (stock === undefined || (stock !== null && stock > STOCK_MAX)) e.stock = 'Whole number, 0 or more'
     if (!size.ok) e.size = size.error
     else {
       // Same name AND same size twice in one product is a duplicate (the same name with another size is fine).
@@ -177,7 +198,7 @@ export function validateProductDraft(draft: ProductDraft, id?: string): ProductV
       seen.add(id)
     }
 
-    if (e.name || e.price || e.cost || e.size) errors.byVariant[v.key] = e
+    if (e.name || e.price || e.cost || e.size || e.stock) errors.byVariant[v.key] = e
     else if (price !== null && size.ok) {
       variants.push({
         ...(v.id ? { id: v.id } : {}),
@@ -187,6 +208,8 @@ export function validateProductDraft(draft: ProductDraft, id?: string): ProductV
         size_amount: size.size?.size_amount ?? null,
         size_unit: size.size?.size_unit ?? null,
         is_active: v.is_active,
+        // Only when changed: sending an unchanged number would overwrite orders placed since the form opened.
+        ...(stockTyped !== (v.stockOrig ?? '').trim() && stock !== undefined ? { stock_qty: stock } : {}),
       })
     }
   }

@@ -9,6 +9,8 @@ const blankVariant = (): VariantDraft => ({
   cost: '',
   sizeText: '',
   sizeUnit: 'g',
+  stockText: '',
+  stockOrig: '',
   is_active: true,
 })
 
@@ -38,7 +40,7 @@ export function useProductDraft(initial?: ProductDraft) {
         const i = d.variants.findIndex((v) => v.key === key)
         const src = d.variants[i]
         if (!src) return d
-        const copy: VariantDraft = { ...src, key: uuid() }
+        const copy: VariantDraft = { ...src, key: uuid(), stockText: '', stockOrig: '' }
         delete copy.id
         return { ...d, variants: d.variants.toSpliced(i + 1, 0, copy) }
       }),

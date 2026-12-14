@@ -107,8 +107,8 @@ select is((select array(select jsonb_object_keys(public.storefront_catalog('a-fo
   array['allergens', 'category_id', 'description', 'id', 'image_paths', 'ingredients', 'is_available', 'name',
         'nutrition', 'shelf_life', 'variants', 'veg_type'], 'T17 product JSON keys');
 select is((select array(select jsonb_object_keys(public.storefront_catalog('a-foods') -> 'products' -> 0 -> 'variants' -> 0) order by 1)),
-  array['effective_price', 'id', 'name', 'offer_ends_at', 'offer_label', 'offer_price', 'price', 'size_amount', 'size_unit'],
-  'T17 variant JSON has no cost_price');
+  array['effective_price', 'id', 'name', 'offer_ends_at', 'offer_label', 'offer_price', 'price', 'size_amount', 'size_unit', 'stock_left'],
+  'T17 variant JSON has no cost_price (stock_left is the pieces left, null when not counted)');
 select is((select (public.storefront_catalog('a-foods')::text like '%cost%')), false, 'T17 the word cost never appears');
 
 -- ---- T14: customers --------------------------------------------------------------------------------------------

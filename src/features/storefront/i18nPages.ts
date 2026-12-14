@@ -84,6 +84,8 @@ const pages = {
   'product.add': 'Add to cart',
   'product.chooseOption': 'Choose an option',
   'product.less': 'One less',
+  'product.onlyLeft': 'Only {n} left',
+  'product.optionSoldOut': 'Sold out',
   'product.more': 'One more',
   'product.ingredients': 'Ingredients',
   'product.nutrition': 'Nutrition per 100 g',

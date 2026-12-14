@@ -38,7 +38,7 @@ export function BuyBar({
             <s className="text-[21px] leading-[33px] text-muted">{formatINR(list)}</s>
           )}
         </p>
-        {!product.is_available ? (
+        {!product.is_available || variant?.stock_left === 0 ? (
           <p className="font-medium">{t('product.soldOut')}</p>
         ) : qty > 0 && variant ? (
           <div
@@ -61,7 +61,8 @@ export function BuyBar({
               type="button"
               className={step}
               aria-label={tp('product.more')}
-              onClick={() => set(variant.id, qty + 1, variant.effective_price)}
+              disabled={variant.stock_left != null && qty >= variant.stock_left}
+              onClick={() => set(variant.id, qty + 1, variant.effective_price, variant.stock_left ?? undefined)}
             >
               +
             </button>
@@ -72,7 +73,7 @@ export function BuyBar({
             disabled={!variant}
             onClick={() => {
               if (!variant) return
-              add(variant.id, variant.effective_price)
+              add(variant.id, variant.effective_price, 1, variant.stock_left ?? undefined)
               toast.success(t('product.added'))
             }}
             className="inline-flex min-h-11 w-40 items-center justify-center rounded-xl bg-primary px-5 text-sm font-semibold text-primary-fg disabled:bg-primary-disabled disabled:text-disabled-fg"

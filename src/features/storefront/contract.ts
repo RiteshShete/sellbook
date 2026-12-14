@@ -134,6 +134,8 @@ export const StorefrontVariantSchema = z.strictObject({
   offer_ends_at: Timestamp.nullable(),
   /** effective_price(variant, now()): the only price the cart may show. */
   effective_price: dbMoney,
+  /** Pieces left when the shop counts stock; null / absent = not counted (no limit). */
+  stock_left: z.number().int().nullish(),
 })
 
 export const StorefrontProductSchema = z.strictObject({
