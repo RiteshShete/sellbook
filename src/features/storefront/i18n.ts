@@ -31,6 +31,7 @@ const en = {
   'product.chooseShort': 'Options',
   'cart.add': 'Add',
   'cart.view': 'View cart',
+  'shop.whatsapp': 'Message the shop on WhatsApp',
   'cart.items': '{n} items',
   'cart.remove': 'Remove',
   'cart.less': 'One less {name}',

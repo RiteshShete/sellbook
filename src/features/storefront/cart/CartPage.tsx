@@ -1,7 +1,6 @@
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Button, EmptyState, ErrorState, Skeleton } from '../../../components/ui'
 import { formatINR } from '../../../lib/money'
-import { toWaMeLink } from '../../../lib/phone'
 import { fulfilmentOptions } from '../checkout/validate'
 import { Ico } from '../components/Ico'
 import { ShopNotFound } from '../components/ShopNotFound'
@@ -71,7 +70,6 @@ export function CartPage() {
       : 0
   const toMin = totals.belowMinimum ? shop.data.min_order - totals.subtotal : 0
   const blocked = !shop.data.accepts_orders || unavailable.length > 0 || totals.belowMinimum
-  const wa = shop.data.whatsapp ? toWaMeLink(shop.data.whatsapp, `Hi ${shop.data.name}`) : null
   const outline =
     'flex min-h-11 items-center justify-center gap-2 rounded-xl border border-teal px-4 font-medium'
 
@@ -120,18 +118,10 @@ export function CartPage() {
           {tp('cart.removeUnavailable')}
         </Button>
       )}
-      <div className={`grid gap-4 ${wa ? 'grid-cols-2' : ''}`}>
-        {wa && (
-          <a href={wa} target="_blank" rel="noreferrer" className={outline}>
-            <Ico name="chat" size={20} />
-            {'Contact Shop'}
-          </a>
-        )}
-        <Link to={storefrontPath(slug)} className={outline}>
-          <Ico name="handbag" />
-          {tp('cart.keepShopping')}
-        </Link>
-      </div>
+      <Link to={storefrontPath(slug)} className={outline}>
+        <Ico name="handbag" />
+        {tp('cart.keepShopping')}
+      </Link>
       <Button block disabled={blocked} onClick={proceed}>
         {tp('cart.checkout')}
       </Button>
