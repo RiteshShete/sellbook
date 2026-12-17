@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { toWaMeLink } from '../../../lib/phone'
 import { useAuth } from '../../auth/useAuth'
 import { imageUrl } from '../api/storefrontApi'
 import { cartCount } from '../cart/cartStore'
@@ -32,6 +33,7 @@ export function StoreBar({ slug, title, back, cart = true, h1 = false }: Props) 
   const { cart: lines } = useCart(slug)
   const count = cartCount(lines)
   const logo = shop.data?.logo_path
+  const wa = shop.data?.whatsapp ? toWaMeLink(shop.data.whatsapp, `Hi ${shop.data.name}`) : null
   const arrow = 'grid h-11 w-11 place-items-center -ml-3'
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-surface pt-[env(safe-area-inset-top)]">
@@ -69,6 +71,18 @@ export function StoreBar({ slug, title, back, cart = true, h1 = false }: Props) 
           </ShopName>
         )}
         <nav className="flex shrink-0 items-center" aria-label="Shop">
+          {wa && (
+            <a
+              href={wa}
+              target="_blank"
+              rel="noreferrer"
+              className="grid h-11 w-11 place-items-center"
+              aria-label={t('shop.whatsapp')}
+            >
+              {/* the real WhatsApp logo, in its own colours (not a themed icon) */}
+              <img src={`${import.meta.env.BASE_URL}store/whatsapp.svg`} alt="" width={28} height={28} />
+            </a>
+          )}
           {cart && (
             <Link
               to={storefrontPath(slug, 'cart')}

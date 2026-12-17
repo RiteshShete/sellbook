@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ErrorState, Skeleton, toast } from '../../../components/ui'
-import { toWaMeLink } from '../../../lib/phone'
+import { formatINR } from '../../../lib/money'
 import { fromPriceOf } from '../browse/catalogView'
 import { Ico } from '../components/Ico'
 import { ShopNotFound } from '../components/ShopNotFound'
@@ -74,7 +74,7 @@ export function StoreProductPage() {
   const variantId =
     chosen ?? (product.variants.length === 1 ? (product.variants[0]?.id ?? null) : null)
   const variant = product.variants.find((v) => v.id === variantId)
-  const wa = shop.data.whatsapp ? toWaMeLink(shop.data.whatsapp, `Hi ${shop.data.name}`) : null
+  const price = variant?.effective_price ?? fromPriceOf(product)
   return (
     <StorePage {...bar} className="gap-4 px-4 pb-28 pt-4">
       <ProductGallery paths={product.image_paths} name={product.name} />
@@ -92,6 +92,12 @@ export function StoreProductPage() {
           </button>
         </div>
       </div>
+      {price !== null && (
+        <p className="-mt-2 flex items-baseline gap-2">
+          <span className="text-2xl font-semibold text-text">{formatINR(price)}</span>
+          {variant && variant.price > price && <s className="text-lg text-muted">{formatINR(variant.price)}</s>}
+        </p>
+      )}
       {product.lead_time_days != null && (
         <p className="-mt-2 text-sm font-medium text-info-ink">
           {tp('product.madeToOrder', { n: product.lead_time_days })}
@@ -101,17 +107,7 @@ export function StoreProductPage() {
         <VariantPicker variants={product.variants} value={variantId} onChange={setChosen} />
       )}
       <ProductDetails product={product} shop={shop.data} />
-      {wa && (
-        <a
-          href={wa}
-          target="_blank"
-          rel="noreferrer"
-          className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-teal px-4 font-medium"
-        >
-          <Ico name="chat" size={20} /> {'Contact Shop'}
-        </a>
-      )}
-      <BuyBar slug={slug} product={product} variant={variant} from={fromPriceOf(product)} />
+      <BuyBar slug={slug} product={product} variant={variant} />
     </StorePage>
   )
 }
